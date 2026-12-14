@@ -701,7 +701,7 @@
     async function llamarServidorAPI(accion, payload) {
       var url = (API_APPS_SCRIPT_URL || '').trim();
       if (!url || url.indexOf('TU_ID_DE_IMPLEMENTACION') !== -1) {
-        throw new Error('Falta configurar API_APPS_SCRIPT_URL en index.html con tu URL /exec.');
+        throw new Error('Falta pegar tu URL /exec de Google Apps Script en la línea var API_APPS_SCRIPT_URL dentro de index.html.');
       }
       url = url.replace(/^https:\/\/script\.google\.com\/a\/[^\/]+\/macros\/s\//i, 'https://script.google.com/macros/s/');
 
@@ -1202,8 +1202,7 @@
           para: para,
           cc: cc,
           asunto: asunto,
-          cuerpoHtml: '<p>' + cuerpo.replace(/
-/g, '<br>') + '</p>'
+          cuerpoHtml: '<p>' + cuerpo.replace(/\n/g, '<br>') + '</p>'
         });
         mostrarToast((r && r.mensaje) || 'Correo enviado.');
         if (r && r.status === 'OK') {
