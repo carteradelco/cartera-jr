@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light">
+  <meta name="theme-color" content="#064e3b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cartera JR">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+  <title>Cartera JR · App Móvil</title>
+  <style>
+    :root {
+      color-scheme: light only;
+      --primary: #064e3b;
+      --primary-light: #0f766e;
+      --accent: #10b981;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior-y: contain; } body { margin: 0; padding: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* LOGIN SCREEN */
+    .login-screen { position: fixed; inset: 0; background: linear-gradient(145deg, #052e2b 0%, #064e3b 50%, #0f766e 100%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999; }
+    .login-screen.hidden { display: none; }
+    .login-box { background: #fff; width: 100%; max-width: 390px; border-radius: 20px; padding: 28px 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.35); text-align: center; }
+    .login-badge { display: inline-block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .login-title { margin: 0; font-size: 20px; font-weight: 900; color: var(--primary); }
+    .login-sub { margin: 4px 0 18px 0; font-size: 12.5px; color: var(--muted); }
+    .field-grp { text-align: left; margin-bottom: 12px; }
+    .field-grp label { display: block; font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 5px; }
+    .inp { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: #f8fafc; color: var(--text); outline: none; }
+    .inp:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(16,185,129,0.18); }
+    .btn-main { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0f766e 0%, #10b981 100%); color: #fff; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; cursor: pointer; box-shadow: 0 6px 16px rgba(15,118,110,0.28); }
+    .btn-main:disabled { opacity: 0.6; }
+    .err-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); font-size: 12px; font-weight: 700; padding: 9px 12px; border-radius: 8px; margin-bottom: 12px; text-align: left; }
+
+    /* TOP BAR */
+    .app-header { background: var(--primary); color: #fff; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+    .app-header-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .app-header-sub { font-size: 10.5px; color: #a7f3d0; font-weight: 600; }
+    .hdr-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+
+    /* MAIN VIEWPORT */
+    .app-body { flex: 1; padding: 12px 12px calc(115px + env(safe-area-inset-bottom, 24px)) 12px; max-width: 680px; width: 100%; margin: 0 auto; }
+    .view-section { display: none; flex-direction: column; gap: 12px; }
+    .view-section.active { display: flex; }
+
+    /* HOME SELECTOR CARDS */
+    .selector-card { background: #fff; border: 2px solid var(--primary); border-radius: 16px; padding: 18px; display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer; box-shadow: 0 6px 18px rgba(15,23,42,0.07); }
+    .selector-card:active { transform: scale(0.98); background: #ecfdf5; }
+    .selector-icon { font-size: 32px; flex-shrink: 0; }
+    .selector-title { font-size: 16px; font-weight: 900; color: var(--primary); }
+    .selector-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* CARDS & FORMS */
+    .card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15,23,42,0.05); }
+    .search-row { display: flex; gap: 8px; margin-top: 6px; }
+    .btn-sm { padding: 11px 14px; border: none; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; background: var(--primary-light); white-space: nowrap; }
+    .btn-gray { background: #64748b; }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+
+    /* CLIENT RESULT CARD */
+    .client-banner { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .client-name { font-size: 15px; font-weight: 900; color: #064e3b; margin: 4px 0; }
+    .client-meta { font-size: 12px; color: #047857; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; }
+    .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+    .field-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .field-val { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 2px; word-break: break-word; }
+
+    details.hist-box { margin-top: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    details.hist-box summary { font-size: 12.5px; font-weight: 800; color: var(--primary); cursor: pointer; }
+    .ev-item { background: #fff; border-left: 3px solid var(--accent); border-radius: 6px; padding: 8px; margin-top: 7px; font-size: 11.5px; border: 1px solid #e2e8f0; }
+
+    /* COMPROMISOS LIST */
+    .comp-card { background: #fff; border: 1.5px solid #cbd5e1; border-left: 5px solid #0f766e; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .comp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .badge-est { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .badge-est.ok { background: #dcfce7; color: #166534; }
+    .badge-est.bad { background: #fee2e2; color: #991b1b; }
+    .comp-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .comp-actions button { flex: 1; padding: 8px; border: none; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: #fff; cursor: pointer; }
+
+    /* BOTTOM FIXED BAR */
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; min-height: 68px; height: auto; background: var(--primary); border-top: 2px solid var(--accent); display: flex; align-items: center; justify-content: space-around; z-index: 500; box-shadow: 0 -4px 16px rgba(0,0,0,0.22); padding: 6px 6px calc(14px + env(safe-area-inset-bottom, 12px)) 6px; }
+    .b-btn { background: transparent; border: none; color: #a7f3d0; flex: 1; height: 52px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+    .b-btn.active { color: #fff; background: rgba(255,255,255,0.14); }
+    .b-btn .ico { font-size: 18px; }
+    .b-act { background: rgba(255,255,255,0.12); border: 1px solid rgba(167,243,208,0.35); color: #fff; margin: 0 3px; }
+
+    /* VER MAS POPUP */
+    .ver-mas-menu { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom, 12px)); right: 10px; background: #fff; border: 2px solid var(--primary); border-radius: 14px; box-shadow: 0 14px 30px rgba(0,0,0,0.3); padding: 10px; display: none; flex-direction: column; gap: 7px; z-index: 600; min-width: 220px; }
+    .ver-mas-menu.open { display: flex; }
+    .ver-mas-menu button, .ver-mas-menu a { width: 100%; text-align: left; padding: 10px 12px; border: none; border-radius: 8px; font-size: 13px; font-weight: 800; color: #fff; text-decoration: none; cursor: pointer; display: block; }
+
+    /* MODALS */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center; z-index: 1000; }
+    .modal-bg.open { display: flex; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 540px; border-radius: 20px 20px 0 0; padding: 20px 16px 24px 16px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.22s ease-out; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-hdr h3 { margin: 0; font-size: 16px; color: var(--primary); }
+    .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 900; font-size: 15px; cursor: pointer; }
+    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 2000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25); max-width: 92vw; text-align: center; }
+  </style>
+</head>
+<body>
+
+    <!-- BANNER DE ACTUALIZACIÓN EN VIVO (SIN DESINSTALAR) -->
+  <div id="otaUpdateBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#065f46,#0284c7);color:#ffffff;padding:10px 14px;z-index:10000;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,0.3);font-size:12.5px;font-weight:800;">
+    <span>🚀 Nueva versión de la App disponible</span>
+    <button type="button" onclick="aplicarActualizacionOTA()" style="background:#ffffff;color:#064e3b;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">Actualizar ahora</button>
+  </div>
+
+  <div id="toastMsg" class="toast"></div>
+
+  <!-- PANTALLA DE LOGIN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <img src="icon-192.png" alt="JR Almacenes" style="width:68px;height:68px;border-radius:16px;margin:0 auto 10px auto;display:block;box-shadow:0 6px 16px rgba(185,28,28,0.28);">
+      <div class="login-badge">📱 APP MÓVIL OFICIAL</div>
+      <h1 class="login-title">Cartera & Compromisos JR</h1>
+      <p class="login-sub">Conectado en tiempo real con Google Sheets</p>
+      <div id="loginErr" class="err-box"></div>
+      <form onsubmit="iniciarSesionApp(event)">
+        <div class="field-grp">
+          <label>👤 Usuario</label>
+          <input type="text" id="inpUser" class="inp" placeholder="Tu usuario..." autocomplete="username" required>
+        </div>
+        <div class="field-grp">
+          <label>🔑 Contraseña</label>
+          <input type="password" id="inpPass" class="inp" placeholder="Tu contraseña..." autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="btnLogin" class="btn-main">🔐 Ingresar</button>
+        <button type="button" id="btnInstalarPwaLogin" onclick="instalarPwaNativa()" style="display:block;width:100%;margin-top:10px;padding:11px;border:1.5px solid #0f766e;border-radius:12px;background:#ecfdf5;color:#064e3b;font-size:13px;font-weight:800;cursor:pointer;">📲 Instalar APK / App en este Celular</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CABECERA APP -->
+  <header class="app-header">
+    <div>
+      <div class="app-header-title" id="hdrTitle">📱 Cartera JR App</div>
+      <div class="app-header-sub" id="hdrUser">Sin sesión</div>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" id="btnInstalarPwaHdr" class="icon-pill" style="display:none;background:#10b981;border-color:#a7f3d0;color:#052e2b;font-weight:900;" onclick="instalarPwaNativa()">📲 Instalar</button>
+      <span id="netStatusPill" class="icon-pill" style="cursor:default;background:rgba(16,185,129,0.28);border-color:#34d399;">🟢 Online</span>
+      <button type="button" id="btnColaSyncHdr" class="icon-pill" style="display:none;background:#f59e0b;border-color:#fde68a;color:#0f172a;font-weight:900;" onclick="procesarColaOfflineApp(true)">⏳ 0 pend.</button>
+      <button type="button" class="icon-pill" onclick="cerrarSesionApp()">🚪 Salir</button>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="app-body">
+
+    <!-- 1. INICIO SELECTOR (MANTIENE ESENCIA ORIGINAL + TODOS LOS MÓDULOS OPERATIVOS SEGÚN PERMISOS) -->
+    <section id="viewInicio" class="view-section active">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <h3 style="margin:0 0 3px 0;color:#064e3b;">👋 ¿Qué deseas gestionar hoy?</h3>
+            <p style="margin:0;font-size:12px;color:#64748b;">Selecciona una opción disponible para tu perfil:</p>
+          </div>
+          <span id="badgeMetaDiariaInicio" style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;">🎯 Hoy: --</span>
+        </div>
+      </div>
+
+      <button type="button" id="cardModCartera" class="selector-card" onclick="cambiarVistaApp('cartera')">
+        <span class="selector-icon">🔎</span>
+        <div>
+          <div class="selector-title">Cartera Cliente</div>
+          <div class="selector-desc">Consultar deudores y codeudores, compromisos, anotaciones, correo, WhatsApp, fotos y GPS.</div>
+        </div>
+      </button>
+
+      <button type="button" id="cardModCompromisos" class="selector-card" style="border-color:#0f766e;" onclick="cambiarVistaApp('compromisos')">
+        <span class="selector-icon">🤝</span>
+        <div>
+          <div class="selector-title" style="color:#0f766e;">Compromisos Activos</div>
+          <div class="selector-desc">Ver compromisos pendientes, marcar cumplidos, incumplidos o reprogramar fecha.</div>
+        </div>
+      </button>
+
+      <button type="button" id="cardModMetas" class="selector-card" style="border-color:#10b981;" onclick="cambiarVistaApp('metas')">
+        <span class="selector-icon">🎯</span>
+        <div>
+          <div class="selector-title" style="color:#065f46;">Meta Recaudo CREDIJR</div>
+          <div class="selector-desc">Consultar el valor faltante de la meta asignada y detalle por sucursal/cobrador.</div>
+        </div>
+      </button>
+
+      <button type="button" id="cardModColaWa" class="selector-card" style="border-color:#16a34a;" onclick="cambiarVistaApp('colawa')">
+        <span class="selector-icon">📲</span>
+        <div>
+          <div class="selector-title" style="color:#15803d;">Cola Rápida WhatsApp</div>
+          <div class="selector-desc">Listado priorizado de clientes en mora para gestión rápida por WhatsApp y correo.</div>
+        </div>
+      </button>
+
+      <button type="button" id="cardModHistoria" class="selector-card" style="border-color:#0284c7;" onclick="cambiarVistaApp('historia')">
+        <span class="selector-icon">🔔</span>
+        <div>
+          <div class="selector-title" style="color:#0369a1;">Historia de Notificaciones</div>
+          <div class="selector-desc">Ver aperturas de correos en tiempo real (Hot Leads) y marcarlos como gestionados.</div>
+        </div>
+      </button>
+
+      <button type="button" id="cardModRespuestas" class="selector-card" style="border-color:#d97706;" onclick="cambiarVistaApp('respuestas')">
+        <span class="selector-icon">⚡</span>
+        <div>
+          <div class="selector-title" style="color:#b45309;">Respuestas Rápidas Clientes</div>
+          <div class="selector-desc">Revisar respuestas recibidas desde botones del correo (Ya pagué / Solicito acuerdo).</div>
+        </div>
+      </button>
+
+      <button type="button" id="cardModEnvioUnico" class="selector-card" style="border-color:#4f46e5;" onclick="cambiarVistaApp('enviounico')">
+        <span class="selector-icon">✉️</span>
+        <div>
+          <div class="selector-title" style="color:#4338ca;">Envío Único de Correo</div>
+          <div class="selector-desc">Enviar un correo individual con seguimiento de apertura a cualquier destinatario.</div>
+        </div>
+      </button>
+
+      <div id="offlineInfoBox" style="font-size:11.5px;color:#047857;font-weight:700;text-align:center;padding:6px;"></div>
+      <div id="installBottomCard" class="card" style="background:linear-gradient(135deg,#064e3b 0%,#0f766e 100%);color:#ffffff;text-align:center;padding:14px;border:none;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;">
+          <img src="icon-192.png" alt="JR" style="width:40px;height:40px;border-radius:10px;background:#fff;">
+          <div style="text-align:left;">
+            <div style="font-size:14px;font-weight:900;">Instalar APK / App JR</div>
+            <div style="font-size:11px;color:#a7f3d0;">Acceso directo en pantalla de inicio</div>
+          </div>
+        </div>
+        <button type="button" onclick="instalarPwaNativa()" style="width:100%;padding:11px;border:none;border-radius:10px;background:#10b981;color:#052e2b;font-size:13.5px;font-weight:900;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.2);">📲 Instalar APK / App Ahora</button>
+      </div>
+    </section>
+
+    <!-- 2. MÓDULO CARTERA CLIENTE -->
+    <section id="viewCartera" class="view-section">
+      <div class="card">
+        <label style="font-size:11px;font-weight:800;color:#064e3b;text-transform:uppercase;">🔎 Buscar Cédula, Deudor o Factura:</label>
+        <div class="search-row">
+          <input type="text" id="inpBuscarCliente" class="inp" placeholder="Ej: 5622 o cédula..." onkeydown="if(event.key==='Enter') buscarClienteApp()">
+          <button type="button" id="btnBuscar" class="btn-sm" onclick="buscarClienteApp()">Buscar</button>
+          <button type="button" class="btn-sm btn-gray" onclick="limpiarClienteApp()">✖</button>
+        </div>
+      </div>
+      <div id="resultadoClienteBox"></div>
+    </section>
+
+    <!-- 3. MÓDULO COMPROMISOS ACTIVOS -->
+    <section id="viewCompromisos" class="view-section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;color:#064e3b;">🤝 Compromisos Activos</h3>
+          <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="cargarCompromisosApp()">↻ Actualizar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="filtroCompEstado" class="inp" style="padding:9px;font-size:13px;" onchange="cargarCompromisosApp()">
+            <option value="PENDIENTES_ACTIVOS" selected>⏳ Pendientes</option>
+            <option value="CUMPLIDO">✅ Cumplidos</option>
+            <option value="INCUMPLIDO">❌ Incumplidos</option>
+            <option value="TODOS">📋 Todos</option>
+          </select>
+          <input type="text" id="filtroCompBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Filtrar cliente..." oninput="renderizarCompromisosApp()">
+        </div>
+        <div id="resumenCompLbl" style="font-size:11.5px;font-weight:800;color:#047857;margin-top:8px;"></div>
+      </div>
+      <div id="listaCompromisosBox"></div>
+    </section>
+
+    <!-- 4. MÓDULO META RECAUDO CREDIJR -->
+    <section id="viewMetas" class="view-section">
+      <div class="card" style="border-left:5px solid #10b981;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;color:#065f46;">🎯 Meta Recaudo CREDIJR</h3>
+          <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="cargarMetasApp(true)">↻ Actualizar</button>
+        </div>
+        <div id="metaResumenBox" style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:12px;text-align:center;">
+          <div style="font-size:11px;font-weight:800;color:#065f46;text-transform:uppercase;">💰 Valor Faltante Meta (Columna I)</div>
+          <div id="metaTotalFaltanteLbl" style="font-size:24px;font-weight:900;color:#b91c1c;margin:4px 0;">⏳ Cargando...</div>
+          <div id="metaModoVistaLbl" style="font-size:11px;font-weight:700;color:#047857;">--</div>
+          <div id="metaFechaActLbl" style="font-size:10.5px;color:#64748b;margin-top:3px;">🕒 Últ. act: --</div>
+        </div>
+      </div>
+      <div id="metaSucursalesListaBox"></div>
+    </section>
+
+    <!-- 5. MÓDULO COLA RÁPIDA WHATSAPP -->
+    <section id="viewColaWa" class="view-section">
+      <div class="card" style="border-left:5px solid #16a34a;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;color:#15803d;">📲 Cola Rápida WhatsApp (Mora)</h3>
+          <button type="button" class="btn-sm btn-green" style="padding:7px 11px;font-size:11.5px;" onclick="cargarColaWaApp()">↻ Actualizar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input type="text" id="filtroColaWaBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Buscar cliente/cédula..." oninput="renderizarColaWaApp()">
+          <select id="filtroColaWaMora" class="inp" style="padding:9px;font-size:13px;" onchange="renderizarColaWaApp()">
+            <option value="0" selected>🔥 Todos en mora</option>
+            <option value="15">⏳ +15 días mora</option>
+            <option value="30">🚨 +30 días mora</option>
+            <option value="60">⛔ +60 días mora</option>
+          </select>
+        </div>
+        <div id="resumenColaWaLbl" style="font-size:11.5px;font-weight:800;color:#15803d;margin-top:8px;"></div>
+      </div>
+      <div id="listaColaWaBox"></div>
+    </section>
+
+    <!-- 6. MÓDULO HISTORIA DE NOTIFICACIONES (APERTURAS) -->
+    <section id="viewHistoria" class="view-section">
+      <div class="card" style="border-left:5px solid #0284c7;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;color:#0369a1;">🔔 Historia de Notificaciones</h3>
+          <button type="button" class="btn-sm" style="background:#0284c7;padding:7px 11px;font-size:11.5px;" onclick="cargarHistoriaNotifApp()">↻ Actualizar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="filtroHistEstado" class="inp" style="padding:9px;font-size:13px;" onchange="cargarHistoriaNotifApp()">
+            <option value="TODOS" selected>📋 Todas las aperturas</option>
+            <option value="PENDIENTE">⏳ Por gestionar</option>
+            <option value="GESTIONADO">✅ Gestionadas</option>
+          </select>
+          <input type="text" id="filtroHistBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Filtrar cliente/correo..." oninput="renderizarHistoriaNotifApp()">
+        </div>
+        <div id="resumenHistNotifLbl" style="font-size:11.5px;font-weight:800;color:#0369a1;margin-top:8px;"></div>
+      </div>
+      <div id="listaHistoriaNotifBox"></div>
+    </section>
+
+    <!-- 7. MÓDULO RESPUESTAS RÁPIDAS CLIENTES -->
+    <section id="viewRespuestas" class="view-section">
+      <div class="card" style="border-left:5px solid #d97706;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;color:#b45309;">⚡ Respuestas Rápidas Clientes</h3>
+          <button type="button" class="btn-sm" style="background:#d97706;padding:7px 11px;font-size:11.5px;" onclick="cargarRespuestasClientesApp()">↻ Actualizar</button>
+        </div>
+        <select id="filtroRespEstado" class="inp" style="padding:9px;font-size:13px;" onchange="cargarRespuestasClientesApp()">
+          <option value="PENDIENTE" selected>⏳ Pendientes de gestión</option>
+          <option value="GESTIONADO">✅ Gestionadas</option>
+          <option value="TODOS">📋 Todas</option>
+        </select>
+        <div id="resumenRespCliLbl" style="font-size:11.5px;font-weight:800;color:#b45309;margin-top:8px;"></div>
+      </div>
+      <div id="listaRespuestasCliBox"></div>
+    </section>
+
+    <!-- 8. MÓDULO ENVÍO ÚNICO DE CORREO -->
+    <section id="viewEnvioUnico" class="view-section">
+      <div class="card" style="border-left:5px solid #4f46e5;">
+        <h3 style="margin:0 0 10px 0;font-size:15px;color:#4338ca;">✉️ Envío Único con Seguimiento</h3>
+        <div class="field-grp">
+          <label>📧 Correo Destinatario (Para)</label>
+          <input type="email" id="euPara" class="inp" placeholder="cliente@correo.com">
+        </div>
+        <div class="field-grp">
+          <label>📋 Copia (CC - Opcional)</label>
+          <input type="text" id="euCc" class="inp" placeholder="copia@correo.com">
+        </div>
+        <div class="field-grp">
+          <label>✉️ Asunto</label>
+          <input type="text" id="euAsunto" class="inp" placeholder="Asunto del mensaje...">
+        </div>
+        <div class="field-grp">
+          <label>📝 Mensaje</label>
+          <textarea id="euCuerpo" class="inp" rows="5" placeholder="Escribe el contenido del correo..."></textarea>
+        </div>
+        <button type="button" id="btnEnviarEuApp" class="btn-main" style="background:linear-gradient(135deg,#4338ca,#0284c7);" onclick="enviarCorreoUnicoApp()">🚀 Enviar Correo Ahora</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MENÚ DESPLEGABLE "VER MÁS" -->
+  <div id="verMasMenu" class="ver-mas-menu" onclick="event.stopPropagation()"></div>
+
+  <!-- BARRA INFERIOR FIJA -->
+  <nav class="bottom-bar">
+    <!-- MODO NAVEGACIÓN -->
+    <div id="navModulesBar" style="display:flex;width:100%;justify-content:space-around;">
+      <button type="button" id="bNavInicio" class="b-btn active" onclick="cambiarVistaApp('inicio')">
+        <span class="ico">🏠</span><span>Inicio</span>
+      </button>
+      <button type="button" id="bNavCartera" class="b-btn" onclick="cambiarVistaApp('cartera')">
+        <span class="ico">🔎</span><span>Cartera</span>
+      </button>
+      <button type="button" id="bNavCompromisos" class="b-btn" onclick="cambiarVistaApp('compromisos')">
+        <span class="ico">🤝</span><span>Compromisos</span>
+      </button>
+      <button type="button" id="bNavMetas" class="b-btn" onclick="cambiarVistaApp('metas')">
+        <span class="ico">🎯</span><span>Metas</span>
+      </button>
+    </div>
+    <!-- MODO ACCIONES CLIENTE CONSULTADO -->
+    <div id="navClientBar" style="display:none;width:100%;justify-content:space-around;">
+      <button type="button" class="b-btn b-act" style="background:#047857;" onclick="abrirModalCompApp()">
+        <span class="ico">🤝</span><span>Compromiso</span>
+      </button>
+      <button type="button" class="b-btn b-act" style="background:#0f766e;" onclick="abrirModalAnotApp()">
+        <span class="ico">📝</span><span>Anotación</span>
+      </button>
+      <button type="button" class="b-btn b-act" style="background:#0284c7;" onclick="abrirModalCorreoApp()">
+        <span class="ico">📧</span><span>Correo</span>
+      </button>
+      <button type="button" class="b-btn b-act" style="background:#475569;" onclick="toggleVerMasApp(event)">
+        <span class="ico">⚙️</span><span>Ver más ▴</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL COMPROMISO -->
+  <div id="modalComp" class="modal-bg" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3>🤝 Registrar Compromiso</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div id="mCompSub" style="font-size:12px;font-weight:700;color:#047857;margin-bottom:10px;"></div>
+      <div style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:11px 12px;margin-bottom:12px;">
+        <label id="mCompAsignarLbl" style="display:block;font-size:10.5px;font-weight:900;color:#065f46;text-transform:uppercase;margin-bottom:6px;">👤 ASIGNAR / AMARRAR COMPROMISO AL USUARIO:</label>
+        <select id="mCompUsuarioAsignado" class="inp" style="background:#ffffff;border-color:#10b981;font-weight:800;font-size:13.5px;padding:10px 12px;"></select>
+        <div style="font-size:11px;color:#047857;margin-top:5px;line-height:1.35;">El usuario seleccionado recibirá automáticamente la notificación por correo cuando llegue la fecha del compromiso.</div>
+      </div>
+      <div class="field-grp">
+        <label>📅 Fecha Prometida de Pago</label>
+        <input type="date" id="mCompFecha" class="inp">
+      </div>
+      <div class="field-grp">
+        <label>💰 Monto Acordado ($)</label>
+        <input type="text" id="mCompMonto" class="inp" placeholder="Ej: 150.000">
+      </div>
+      <div class="field-grp">
+        <label>📝 Observaciones</label>
+        <textarea id="mCompObs" class="inp" rows="3" placeholder="Acuerdo con el cliente..."></textarea>
+      </div>
+      <button type="button" id="btnGuardarComp" class="btn-main" onclick="guardarCompromisoApp()">💾 Guardar Compromiso</button>
+    </div>
+  </div>
+
+  <!-- MODAL ANOTACIÓN -->
+  <div id="modalAnot" class="modal-bg" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3>📝 Registrar Anotación</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div class="field-grp">
+        <label>📍 Medio de Gestión</label>
+        <select id="mAnotCanal" class="inp">
+          <option value="Visita Presencial">🏠 Visita Presencial</option>
+          <option value="Telefónica">📞 Telefónica</option>
+          <option value="WhatsApp">📲 WhatsApp</option>
+        </select>
+      </div>
+      <div class="field-grp">
+        <label>👤 Quién Atendió</label>
+        <select id="mAnotAtendio" class="inp">
+          <option value="Titular">🪪 Titular</option>
+          <option value="Codeudor">🤝 Codeudor</option>
+          <option value="Tercero">👥 Tercero</option>
+        </select>
+      </div>
+      <div class="field-grp">
+        <label>✍️ Detalle de la Anotación</label>
+        <textarea id="mAnotTexto" class="inp" rows="3" placeholder="Escribe el resultado de la gestión..."></textarea>
+      </div>
+      <button type="button" id="btnGuardarAnot" class="btn-main" onclick="guardarAnotacionApp()">💾 Guardar Anotación</button>
+    </div>
+  </div>
+
+  <!-- MODAL VISITA CAMPO (FOTO + GPS) -->
+  <div id="modalVisita" class="modal-bg" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3>📷 Visita Campo (Foto y GPS)</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div class="field-grp">
+        <label>📍 Resultado Visita</label>
+        <select id="mVisTipo" class="inp">
+          <option value="Visita Presencial - Acuerdo / Abono">✅ Acuerdo / Abono</option>
+          <option value="Visita Presencial - Notificación Entregada">📄 Notificación Entregada</option>
+          <option value="Visita Presencial - Predio Cerrado">🏠 Predio Cerrado / No Ubicado</option>
+        </select>
+      </div>
+      <div class="field-grp">
+        <label>📷 Tomar Foto de Evidencia</label>
+        <input type="file" id="mVisFoto" accept="image/*" capture="environment" class="inp" onchange="procesarFotoVisitaApp(this)">
+        <img id="mVisPreview" style="display:none;max-width:100%;max-height:140px;margin-top:8px;border-radius:8px;">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span id="mVisGpsLbl" style="font-size:11.5px;font-weight:700;color:#047857;">📍 GPS: Sin capturar</span>
+        <button type="button" class="btn-sm btn-gray" style="padding:7px 10px;font-size:11px;" onclick="capturarGpsApp()">📡 Capturar GPS</button>
+      </div>
+      <div class="field-grp">
+        <label>✍️ Observaciones</label>
+        <textarea id="mVisNotas" class="inp" rows="2" placeholder="Observaciones en sitio..."></textarea>
+      </div>
+      <button type="button" id="btnGuardarVisita" class="btn-main" onclick="guardarVisitaCampoApp()">💾 Guardar Visita</button>
+    </div>
+  </div>
+
+  <!-- MODAL ENVIAR CORREO / WHATSAPP -->
+  <div id="modalMensaje" class="modal-bg" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3 id="mMsgTitulo">📧 Enviar Mensaje</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div class="field-grp">
+        <label>📋 Plantilla</label>
+        <select id="mMsgPlantilla" class="inp" onchange="aplicarPlantillaSeleccionadaApp()"></select>
+      </div>
+      <div class="field-grp" id="mMsgAsuntoBox">
+        <label>✉️ Asunto</label>
+        <input type="text" id="mMsgAsunto" class="inp">
+      </div>
+      <div class="field-grp">
+        <label>📝 Mensaje</label>
+        <textarea id="mMsgTexto" class="inp" rows="5"></textarea>
+      </div>
+      <button type="button" id="btnEnviarMsg" class="btn-main" onclick="confirmarEnvioMensajeApp()">🚀 Enviar Ahora</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
+    // =========================================================================
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDIjYFFR5JF6MUVVhDZ8KLk_yHG3dYGuRzOqujIbkUTYsz3SG8uA247K_F5oXp4NN0/exec";
+
+    var sesionApp = null;
+    var clienteActual = null;
+    var camposVisiblesApp = [];
+    var plantillasWaApp = {};
+    var listaCompromisosApp = [];
+    var gpsActualApp = '';
+    var fotoBase64App = '';
+    var modoMensajeApp = 'correo';
+    var sincronizandoColaAhora = false;
+
+    var swRegistrationGlobal = null;
+    var deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      var b1 = document.getElementById('btnInstalarPwaHdr');
+      var b2 = document.getElementById('btnInstalarPwaLogin');
+      if (b1) b1.style.display = 'inline-block';
+      if (b2) b2.style.display = 'block';
+    });
+
+    async function instalarPwaNativa() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        var choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          mostrarToast('✅ Instalando Cartera JR App...');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        mostrarToast('ℹ️ En Chrome pulsa ⋮ (arriba derecha) > "Agregar a pantalla principal" o "Instalar app".');
+      }
+    }
+
+    function aplicarActualizacionOTA() {
+      if (swRegistrationGlobal && swRegistrationGlobal.waiting) {
+        swRegistrationGlobal.waiting.postMessage({ type: 'SKIP_WAITING' });
+      } else {
+        window.location.reload();
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(function(reg) {
+        swRegistrationGlobal = reg;
+        if (reg.waiting) {
+          document.getElementById('otaUpdateBanner').style.display = 'flex';
+        }
+        reg.addEventListener('updatefound', function() {
+          var newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener('statechange', function() {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              document.getElementById('otaUpdateBanner').style.display = 'flex';
+            }
+          });
+        });
+      }).catch(function() {});
+
+      var refreshingSw = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function() {
+        if (refreshingSw) return;
+        refreshingSw = true;
+        window.location.reload();
+      });
+    }
+
+    // Evitar que deslizar hacia abajo recargue accidentalmente si hay datos sin guardar o sin red
+    window.addEventListener('beforeunload', function(e) {
+      var cola = obtenerColaOffline();
+      if (cola.length > 0 && !navigator.onLine) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    function mostrarToast(msg) {
+      var t = document.getElementById('toastMsg');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { t.style.display = 'none'; }, 3600);
+    }
+
+    // =========================================================================
+    // MOTOR DE COLA OFFLINE AUTOMÁTICA Y SINCRONIZACIÓN EN SEGUNDO PLANO
+    // =========================================================================
+    function obtenerColaOffline() {
+      try {
+        var raw = localStorage.getItem('jr_pwa_outbox_queue');
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function guardarColaOffline(arr) {
+      try {
+        localStorage.setItem('jr_pwa_outbox_queue', JSON.stringify(arr || []));
+      } catch (e) {}
+      actualizarIndicadoresRedYCola();
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) { var ic = document.getElementById('installBottomCard'); if (ic) ic.style.display = 'none'; var il = document.getElementById('btnInstalarPwaLogin'); if (il) il.style.display = 'none'; }
+    }
+
+    function encolarOperacionOffline(accion, payload, descripcion) {
+      var cola = obtenerColaOffline();
+      cola.push({
+        id: 'OFF_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        accion: accion,
+        payload: payload,
+        descripcion: descripcion || accion,
+        fechaLocal: new Date().toLocaleString()
+      });
+      guardarColaOffline(cola);
+    }
+
+    function actualizarIndicadoresRedYCola() {
+      var online = navigator.onLine;
+      var pill = document.getElementById('netStatusPill');
+      if (pill) {
+        pill.textContent = online ? '🟢 Online' : '🟠 Offline';
+        pill.style.background = online ? 'rgba(16,185,129,0.28)' : 'rgba(217,119,6,0.45)';
+        pill.style.borderColor = online ? '#34d399' : '#fbbf24';
+      }
+
+      var cola = obtenerColaOffline();
+      var btnCola = document.getElementById('btnColaSyncHdr');
+      if (btnCola) {
+        if (cola.length > 0) {
+          btnCola.style.display = 'inline-block';
+          btnCola.textContent = '⏳ ' + cola.length + ' pend.';
+        } else {
+          btnCola.style.display = 'none';
+        }
+      }
+
+      var elInfo = document.getElementById('offlineInfoBox');
+      if (elInfo) {
+        var raw = localStorage.getItem('jr_pwa_base_offline');
+        var txtBase = '⏳ Sincronizando base y plantillas automáticamente...';
+        if (raw) {
+          try {
+            var obj = JSON.parse(raw);
+            var nCli = obj.registros ? obj.registros.length : 0;
+            var nPl = obj.plantillasWa ? Object.keys(obj.plantillasWa).length : 0;
+            txtBase = '✅ Sincronizado automático: ' + nCli + ' clientes · ' + nPl + ' plantillas (' + (obj.sincronizadoEn || '') + ')';
+          } catch (e) {}
+        }
+        if (cola.length > 0) {
+          txtBase += ' · 📤 ' + cola.length + ' gestión(es) en cola esperando internet';
+        }
+        elInfo.textContent = txtBase;
+      }
+    }
+
+    async function llamarServidorAPI(accion, payload) {
+      var url = (API_APPS_SCRIPT_URL || '').trim();
+      if (!url || url.indexOf('TU_ID_DE_IMPLEMENTACION') !== -1) {
+        throw new Error('Falta configurar API_APPS_SCRIPT_URL en index.html con tu URL /exec.');
+      }
+      url = url.replace(/^https:\/\/script\.google\.com\/a\/[^\/]+\/macros\/s\//i, 'https://script.google.com/macros/s/');
+
+      var usarPost = (accion === 'registrar_visita_campo' && payload && payload.fotoBase64);
+      var res;
+      if (usarPost) {
+        res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ accion: accion, payload: payload || {} })
+        });
+      } else {
+        var qs = url + '?api=1&accion=' + encodeURIComponent(accion) + '&payload=' + encodeURIComponent(JSON.stringify(payload || {})) + '&t=' + Date.now();
+        res = await fetch(qs, { method: 'GET', redirect: 'follow' });
+      }
+
+      var texto = await res.text();
+      try {
+        return JSON.parse(texto);
+      } catch (parseErr) {
+        throw new Error('Google devolvió HTML en lugar de JSON. Verifica la implementación en Apps Script.');
+      }
+    }
+
+    async function ejecutarConRespaldoOffline(accion, payload, descripcion, mensajeOfflineOk) {
+      if (navigator.onLine) {
+        try {
+          var resp = await llamarServidorAPI(accion, payload);
+          return resp;
+        } catch (errNet) {
+          // Si falló la red en el instante del envío, guardar automáticamente en cola offline
+          encolarOperacionOffline(accion, payload, descripcion);
+          return {
+            status: 'OFFLINE_QUEUED',
+            mensaje: mensajeOfflineOk || '🟠 Sin conexión estable: guardado localmente y se enviará automáticamente al volver el internet.'
+          };
+        }
+      } else {
+        encolarOperacionOffline(accion, payload, descripcion);
+        return {
+          status: 'OFFLINE_QUEUED',
+          mensaje: mensajeOfflineOk || '🟠 Sin internet: guardado en el celular y se ejecutará automáticamente apenas regrese la señal.'
+        };
+      }
+    }
+
+    async function procesarColaOfflineApp(mostrarAvisoVacio) {
+      if (sincronizandoColaAhora || !navigator.onLine) return;
+      var cola = obtenerColaOffline();
+      if (cola.length === 0) {
+        if (mostrarAvisoVacio) mostrarToast('✅ Todas las gestiones están sincronizadas.');
+        return;
+      }
+      sincronizandoColaAhora = true;
+      var restantes = [];
+      var procesados = 0;
+
+      for (var i = 0; i < cola.length; i++) {
+        var item = cola[i];
+        try {
+          var r = await llamarServidorAPI(item.accion, item.payload);
+          if (r && (r.status === 'OK' || r.status === 'SIN_CORREO')) {
+            procesados++;
+          } else {
+            restantes.push(item);
+          }
+        } catch (e) {
+          restantes.push(item);
+        }
+      }
+
+      guardarColaOffline(restantes);
+      sincronizandoColaAhora = false;
+
+      if (procesados > 0) {
+        mostrarToast('✅ Conexión restablecida: se sincronizaron ' + procesados + ' gestión(es) pendiente(s).');
+        if (document.getElementById('viewCompromisos').classList.contains('active')) {
+          cargarCompromisosApp();
+        }
+      }
+    }
+
+    async function sincronizarTodoAutomatico(silencioso) {
+      if (!sesionApp || !navigator.onLine) {
+        actualizarIndicadoresRedYCola();
+        return;
+      }
+      try {
+        var r = await llamarServidorAPI('sincronizar_offline', { usuario: sesionApp.usuario });
+        if (r && r.status === 'OK') {
+          localStorage.setItem('jr_pwa_base_offline', JSON.stringify(r));
+          camposVisiblesApp = r.camposVisibles || [];
+          plantillasWaApp = r.plantillasWa || {};
+          if (r.usuariosAsignacion && r.usuariosAsignacion.status === 'OK') {
+            localStorage.setItem('jr_pwa_usuarios_asignacion', JSON.stringify(r.usuariosAsignacion));
+          }
+          actualizarIndicadoresRedYCola();
+          if (!silencioso) {
+            mostrarToast('✅ Base y plantillas actualizadas automáticamente.');
+          }
+        }
+      } catch (e) {}
+
+      // También pre-cargar compromisos activos en caché local para verlos sin internet
+      try {
+        var rc = await llamarServidorAPI('listar_compromisos', {
+          usuario: sesionApp.usuario,
+          filtros: { estado: 'TODOS' }
+        });
+        if (rc && rc.status === 'OK') {
+          localStorage.setItem('jr_pwa_compromisos_cache', JSON.stringify(rc));
+        }
+      } catch (e2) {}
+
+      // Pre-cargar Meta de Recaudo CREDIJR para consulta offline
+      try {
+        var rm = await llamarServidorAPI('obtener_metas', { usuario: sesionApp.usuario });
+        if (rm && rm.status === 'OK') {
+          localStorage.setItem('jr_pwa_metas_cache', JSON.stringify(rm));
+        }
+      } catch (e3) {}
+    }
+
+    window.addEventListener('online', function() {
+      actualizarIndicadoresRedYCola();
+      mostrarToast('🟢 Internet restablecido · Sincronizando datos...');
+      procesarColaOfflineApp(false).then(function() {
+        sincronizarTodoAutomatico(true);
+      });
+    });
+
+    window.addEventListener('offline', function() {
+      actualizarIndicadoresRedYCola();
+      mostrarToast('🟠 Modo sin internet activo · Tus registros se guardarán localmente.');
+    });
+
+    window.addEventListener('DOMContentLoaded', function() {
+      var rawCache = localStorage.getItem('jr_pwa_base_offline');
+      if (rawCache) {
+        try {
+          var parsedBase = JSON.parse(rawCache);
+          camposVisiblesApp = parsedBase.camposVisibles || [];
+          plantillasWaApp = parsedBase.plantillasWa || {};
+        } catch (e) {}
+      }
+
+      var saved = localStorage.getItem('jr_pwa_sesion');
+      if (saved) {
+        try {
+          sesionApp = JSON.parse(saved);
+          if (sesionApp && sesionApp.usuario) {
+            activarSesionEnUI();
+          }
+        } catch (e) {}
+      }
+      actualizarIndicadoresRedYCola();
+    });
+
+    async function iniciarSesionApp(e) {
+      if (e) e.preventDefault();
+      var u = document.getElementById('inpUser').value.trim();
+      var p = document.getElementById('inpPass').value;
+      var err = document.getElementById('loginErr');
+      var btn = document.getElementById('btnLogin');
+      err.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = '⏳ Verificando...';
+      try {
+        var r = await llamarServidorAPI('login', { usuario: u, clave: p });
+        if (r && r.status === 'OK') {
+          sesionApp = r.sesion;
+          localStorage.setItem('jr_pwa_sesion', JSON.stringify(sesionApp));
+          activarSesionEnUI();
+        } else {
+          err.textContent = (r && r.mensaje) ? r.mensaje : 'Credenciales incorrectas.';
+          err.style.display = 'block';
+        }
+      } catch (ex) {
+        err.textContent = '❌ Error de conexión: ' + ex.message;
+        err.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔐 Ingresar';
+      }
+    }
+
+    function aplicarPermisosModulosApp() {
+      if (!sesionApp) return;
+      var esPrin = Boolean(sesionApp.esPrincipal);
+      var perms = Array.isArray(sesionApp.permisos) ? sesionApp.permisos : [];
+      function tieneP(p) { return esPrin || perms.indexOf(p) !== -1; }
+
+      var mapCards = [
+        { id: 'cardModCartera', ok: tieneP('cartera_cliente') || tieneP('cartera_cargar_pdf') },
+        { id: 'cardModCompromisos', ok: tieneP('compromisos_pago') || tieneP('cartera_cliente') },
+        { id: 'cardModMetas', ok: tieneP('metas_recaudo') && (sesionApp.mostrarMetas !== false) },
+        { id: 'cardModColaWa', ok: tieneP('cola_whatsapp') || tieneP('cartera_cliente') },
+        { id: 'cardModHistoria', ok: tieneP('historia_notificaciones') },
+        { id: 'cardModRespuestas', ok: tieneP('respuestas_clientes') },
+        { id: 'cardModEnvioUnico', ok: tieneP('envio_unico') }
+      ];
+      mapCards.forEach(function(m) {
+        var el = document.getElementById(m.id);
+        if (el) el.style.display = m.ok ? 'flex' : 'none';
+      });
+    }
+
+    function activarSesionEnUI() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('hdrUser').textContent = '👤 ' + (sesionApp.nombreCompleto || sesionApp.usuario);
+      aplicarPermisosModulosApp();
+      cambiarVistaApp('inicio');
+      // Sincronización automática sin intervención manual
+      procesarColaOfflineApp(false).then(function() {
+        sincronizarTodoAutomatico(true);
+      });
+      if (navigator.onLine) {
+        llamarServidorAPI('meta_diaria_asesor', { usuario: sesionApp.usuario }).then(function(rm) {
+          var b = document.getElementById('badgeMetaDiariaInicio');
+          if (b && rm && rm.status === 'OK') {
+            b.textContent = '🎯 Hoy: ' + (rm.gestionesHoy || 0) + '/' + (rm.metaDiaria || 25);
+          }
+        }).catch(function() {});
+      }
+    }
+
+    function cerrarSesionApp() {
+      localStorage.removeItem('jr_pwa_sesion');
+      sesionApp = null;
+      clienteActual = null;
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function cambiarVistaApp(vista) {
+      cerrarVerMasApp();
+      ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('active');
+      });
+      ['bNavInicio', 'bNavCartera', 'bNavCompromisos', 'bNavMetas'].forEach(function(bid) {
+        var b = document.getElementById(bid);
+        if (b) b.classList.remove('active');
+      });
+
+      if (vista === 'inicio') {
+        document.getElementById('viewInicio').classList.add('active');
+        var bi = document.getElementById('bNavInicio'); if (bi) bi.classList.add('active');
+        document.getElementById('hdrTitle').textContent = '📱 Cartera JR App';
+        actualizarBarraInferior(false);
+      } else if (vista === 'cartera') {
+        document.getElementById('viewCartera').classList.add('active');
+        document.getElementById('bNavCartera').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🔎 Cartera Cliente';
+        actualizarBarraInferior(Boolean(clienteActual));
+      } else if (vista === 'compromisos') {
+        document.getElementById('viewCompromisos').classList.add('active');
+        document.getElementById('bNavCompromisos').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🤝 Compromisos Activos';
+        actualizarBarraInferior(false);
+        cargarCompromisosApp();
+      } else if (vista === 'metas') {
+        document.getElementById('viewMetas').classList.add('active');
+        var bMetas = document.getElementById('bNavMetas'); if (bMetas) bMetas.classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🎯 Meta Recaudo CREDIJR';
+        actualizarBarraInferior(false);
+        cargarMetasApp(false);
+      } else if (vista === 'colawa') {
+        document.getElementById('viewColaWa').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '📲 Cola Rápida WhatsApp';
+        actualizarBarraInferior(false);
+        cargarColaWaApp();
+      } else if (vista === 'historia') {
+        document.getElementById('viewHistoria').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🔔 Historia Notificaciones';
+        actualizarBarraInferior(false);
+        cargarHistoriaNotifApp();
+      } else if (vista === 'respuestas') {
+        document.getElementById('viewRespuestas').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '⚡ Respuestas Clientes';
+        actualizarBarraInferior(false);
+        cargarRespuestasClientesApp();
+      } else if (vista === 'enviounico') {
+        document.getElementById('viewEnvioUnico').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '✉️ Envío Único Correo';
+        actualizarBarraInferior(false);
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO 5: COLA RÁPIDA WHATSAPP (CLIENTES EN MORA)
+    // =========================================================================
+    var listaColaWaApp = [];
+    async function cargarColaWaApp() {
+      var box = document.getElementById('listaColaWaBox');
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando clientes en mora...</div>';
+      try {
+        if (!navigator.onLine) {
+          // Construir cola offline desde base local
+          var rawB = localStorage.getItem('jr_pwa_base_offline');
+          if (rawB) {
+            var base = JSON.parse(rawB);
+            listaColaWaApp = (base.registros || []).map(function(f) {
+              return {
+                empresa: f[0] || '',
+                cedula: (f[1] || '').toString(),
+                deudor: (f[2] || '').toString(),
+                telefono: (f[5] || '').toString(),
+                factura: (f[6] || '').toString(),
+                saldo: (f[12] || '0').toString(),
+                diasVencidos: parseInt((f[19] || '0').toString().replace(/[^0-9-]/g, ''), 10) || 0
+              };
+            }).filter(function(x) { return x.diasVencidos > 0; });
+            renderizarColaWaApp();
+            mostrarToast('🟠 Cola cargada desde copia sin internet.');
+            return;
+          }
+        }
+        var r = await llamarServidorAPI('cola_whatsapp', { usuario: sesionApp.usuario, filtros: {} });
+        if (r && r.status === 'OK') {
+          listaColaWaApp = r.clientes || r.items || [];
+          renderizarColaWaApp();
+        } else {
+          box.innerHTML = '<div class="card" style="color:#dc2626;">' + ((r && r.mensaje) || 'Sin registros.') + '</div>';
+        }
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+      }
+    }
+
+    function renderizarColaWaApp() {
+      var box = document.getElementById('listaColaWaBox');
+      var q = (document.getElementById('filtroColaWaBusq').value || '').toLowerCase().trim();
+      var minDias = parseInt(document.getElementById('filtroColaWaMora').value, 10) || 0;
+      var filtrados = listaColaWaApp.filter(function(c) {
+        var d = parseInt(c.diasVencidos || c.dias || 0, 10) || 0;
+        if (d < minDias) return false;
+        if (!q) return true;
+        return ((c.deudor || '') + ' ' + (c.cedula || '') + ' ' + (c.factura || '')).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById('resumenColaWaLbl').textContent = 'Mostrando ' + filtrados.length + ' cliente(s) en mora';
+      if (filtrados.length === 0) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">No hay clientes en mora con ese filtro.</div>';
+        return;
+      }
+      box.innerHTML = filtrados.slice(0, 80).map(function(c) {
+        var tel = (c.telefono || '').toString().replace(/\D/g, '');
+        if (tel.length === 10 && tel.charAt(0) === '3') tel = '57' + tel;
+        var msg = 'Hola ' + (c.deudor || '') + ', te saludamos de ' + (c.empresa || 'Almacén JR') +
+          '. Te recordamos el saldo pendiente de tu factura ' + (c.factura || '') + ' por $' + (c.saldo || '0') +
+          ' (' + (c.diasVencidos || 0) + ' días vencidos).';
+        var btnWa = tel.length >= 10
+          ? '<a href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) + '" target="_blank" style="background:#16a34a;color:#fff;text-decoration:none;padding:7px 11px;border-radius:8px;font-size:11.5px;font-weight:800;">📲 WhatsApp</a>'
+          : '<span style="font-size:11px;color:#94a3b8;">Sin celular</span>';
+        return '<div class="card" style="margin-bottom:8px;border-left:4px solid #dc2626;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span style="font-size:11px;font-weight:800;color:#064e3b;">🏢 ' + (c.empresa || '') + ' · Fact: ' + (c.factura || '') + '</span>' +
+            '<span style="background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:900;">' + (c.diasVencidos || 0) + ' días mora</span>' +
+          '</div>' +
+          '<div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + (c.deudor || '') + '</div>' +
+          '<div style="font-size:12px;color:#475569;">🪪 ' + (c.cedula || '') + ' · 💰 Saldo: <b style="color:#b91c1c;">$' + (c.saldo || '0') + '</b></div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px;">' +
+            btnWa +
+            '<button type="button" onclick="abrirClienteDesdeColaApp(\'' + (c.factura || c.cedula || '') + '\')" style="background:#0f766e;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">🔎 Abrir Ficha</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function abrirClienteDesdeColaApp(crit) {
+      document.getElementById('inpBuscarCliente').value = crit;
+      cambiarVistaApp('cartera');
+      buscarClienteApp();
+    }
+
+    // =========================================================================
+    // MÓDULO 6: HISTORIA DE NOTIFICACIONES (APERTURAS EN TIEMPO REAL)
+    // =========================================================================
+    var listaHistoriaNotifApp = [];
+    async function cargarHistoriaNotifApp() {
+      var box = document.getElementById('listaHistoriaNotifBox');
+      var est = document.getElementById('filtroHistEstado').value;
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando aperturas de correos...</div>';
+      try {
+        var r = await llamarServidorAPI('historia_notificaciones', {
+          usuario: sesionApp.usuario,
+          estado: est
+        });
+        if (r && r.status === 'OK') {
+          listaHistoriaNotifApp = r.items || [];
+          renderizarHistoriaNotifApp();
+        } else {
+          box.innerHTML = '<div class="card" style="color:#dc2626;">' + ((r && r.mensaje) || 'Sin registros.') + '</div>';
+        }
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Requiere conexión a internet: ' + e.message + '</div>';
+      }
+    }
+
+    function renderizarHistoriaNotifApp() {
+      var box = document.getElementById('listaHistoriaNotifBox');
+      var q = (document.getElementById('filtroHistBusq').value || '').toLowerCase().trim();
+      var filtrados = listaHistoriaNotifApp.filter(function(it) {
+        if (!q) return true;
+        return ((it.nombre || '') + ' ' + (it.destinatario || '') + ' ' + (it.cuenta || '')).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById('resumenHistNotifLbl').textContent = 'Total aperturas: ' + filtrados.length;
+      if (filtrados.length === 0) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Sin aperturas registradas para este filtro.</div>';
+        return;
+      }
+      box.innerHTML = filtrados.slice(0, 80).map(function(it) {
+        var yaGest = (it.estadoGestion || '').toUpperCase() === 'GESTIONADO';
+        return '<div class="card" style="margin-bottom:8px;border-left:4px solid ' + (yaGest ? '#10b981' : '#0284c7') + ';">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span style="font-size:11px;font-weight:800;color:#0369a1;">👁️ Abierto: ' + (it.ultimaApertura || it.fechaApertura || '') + '</span>' +
+            '<span class="badge-est ' + (yaGest ? 'ok' : '') + '">' + (yaGest ? 'GESTIONADO' : 'PENDIENTE') + '</span>' +
+          '</div>' +
+          '<div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + (it.nombre || 'Cliente') + '</div>' +
+          '<div style="font-size:11.5px;color:#475569;">📧 ' + (it.destinatario || '') + ' · 🧾 Cta/Fact: <b>' + (it.cuenta || '') + '</b></div>' +
+          (!yaGest ? '<button type="button" onclick="marcarHistNotifGestApp(\'' + (it.idClave || it.idEnvio || '') + '\')" style="margin-top:8px;background:#0f766e;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">✅ Marcar Gestionado</button>' : '') +
+        '</div>';
+      }).join('');
+    }
+
+    async function marcarHistNotifGestApp(idClave) {
+      var r = await llamarServidorAPI('marcar_notificacion_historia', {
+        usuario: sesionApp.usuario,
+        idClave: idClave,
+        estadoGestionado: 'GESTIONADO'
+      });
+      mostrarToast((r && r.mensaje) || '✅ Marcado como gestionado.');
+      cargarHistoriaNotifApp();
+    }
+
+    // =========================================================================
+    // MÓDULO 7: RESPUESTAS RÁPIDAS DE CLIENTES
+    // =========================================================================
+    async function cargarRespuestasClientesApp() {
+      var box = document.getElementById('listaRespuestasCliBox');
+      var est = document.getElementById('filtroRespEstado').value;
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando respuestas...</div>';
+      try {
+        var r = await llamarServidorAPI('listar_respuestas_clientes', {
+          usuario: sesionApp.usuario,
+          filtros: { estado: est }
+        });
+        var items = (r && r.respuestas) ? r.respuestas : [];
+        document.getElementById('resumenRespCliLbl').textContent = 'Respuestas encontradas: ' + items.length;
+        if (items.length === 0) {
+          box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">No hay respuestas en este estado.</div>';
+          return;
+        }
+        box.innerHTML = items.map(function(it) {
+          var gest = (it.estado || '').toUpperCase() === 'GESTIONADO';
+          return '<div class="card" style="margin-bottom:8px;border-left:4px solid #d97706;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<span style="font-size:11px;font-weight:800;color:#b45309;">⚡ ' + (it.accion || it.tipoRespuesta || '') + ' · ' + (it.fecha || '') + '</span>' +
+              '<span class="badge-est ' + (gest ? 'ok' : '') + '">' + (it.estado || 'PENDIENTE') + '</span>' +
+            '</div>' +
+            '<div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + (it.nombre || '') + '</div>' +
+            '<div style="font-size:11.5px;color:#475569;">🪪 ' + (it.cedula || '') + ' · 🧾 Cta: <b>' + (it.cuenta || '') + '</b></div>' +
+            (!gest ? '<button type="button" onclick="cerrarRespuestaCliApp(\'' + (it.id || '') + '\')" style="margin-top:8px;background:#16a34a;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">✅ Marcar Gestionada</button>' : '') +
+          '</div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Requiere conexión a internet: ' + e.message + '</div>';
+      }
+    }
+
+    async function cerrarRespuestaCliApp(idResp) {
+      var r = await llamarServidorAPI('marcar_respuesta_gestionada', {
+        usuario: sesionApp.usuario,
+        idRespuesta: idResp,
+        nota: 'Gestionada desde App Móvil'
+      });
+      mostrarToast((r && r.mensaje) || '✅ Respuesta marcada como gestionada.');
+      cargarRespuestasClientesApp();
+    }
+
+    // =========================================================================
+    // MÓDULO 8: ENVÍO ÚNICO DE CORREO
+    // =========================================================================
+    async function enviarCorreoUnicoApp() {
+      var para = document.getElementById('euPara').value.trim();
+      var cc = document.getElementById('euCc').value.trim();
+      var asunto = document.getElementById('euAsunto').value.trim();
+      var cuerpo = document.getElementById('euCuerpo').value.trim();
+      if (!para || !asunto || !cuerpo) {
+        mostrarToast('⚠️ Completa destinatario, asunto y mensaje.');
+        return;
+      }
+      var btn = document.getElementById('btnEnviarEuApp');
+      btn.disabled = true;
+      try {
+        var r = await llamarServidorAPI('envio_unico', {
+          usuarioSolicitante: sesionApp.usuario,
+          para: para,
+          cc: cc,
+          asunto: asunto,
+          cuerpoHtml: '<p>' + cuerpo.replace(/
+/g, '<br>') + '</p>'
+        });
+        mostrarToast((r && r.mensaje) || 'Correo enviado.');
+        if (r && r.status === 'OK') {
+          document.getElementById('euPara').value = '';
+          document.getElementById('euCc').value = '';
+          document.getElementById('euAsunto').value = '';
+          document.getElementById('euCuerpo').value = '';
+        }
+      } catch (e) {
+        mostrarToast('❌ Error al enviar correo: ' + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderizarMetasApp(res) {
+      var totEl = document.getElementById('metaTotalFaltanteLbl');
+      var modoEl = document.getElementById('metaModoVistaLbl');
+      var fecEl = document.getElementById('metaFechaActLbl');
+      var listEl = document.getElementById('metaSucursalesListaBox');
+      if (!res || res.status !== 'OK') {
+        totEl.textContent = 'No disponible';
+        modoEl.textContent = (res && res.mensaje) ? res.mensaje : 'Sin datos';
+        listEl.innerHTML = '';
+        return;
+      }
+      if (res.oculto) {
+        totEl.textContent = 'Oculto';
+        modoEl.textContent = 'Este usuario no tiene visualización de metas habilitada.';
+        listEl.innerHTML = '';
+        return;
+      }
+      totEl.textContent = res.totalFaltanteTexto || '$0';
+      modoEl.textContent = res.modoVista || 'CREDIJR';
+      fecEl.textContent = '🕒 Últ. act: ' + (res.fechaActualizacion || '--');
+
+      var items = Array.isArray(res.items) ? res.items : [];
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Sin registros de metas pendientes.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(function(it) {
+        var cob = (it.cobrador && it.cobrador !== 'Sin cobrador') ? ('👤 ' + it.cobrador) : '';
+        var pct = it.metaPct ? (' · Meta: ' + it.metaPct) : '';
+        return '<div class="card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-left:4px solid #0f766e;">' +
+          '<div>' +
+            '<div style="font-size:13.5px;font-weight:900;color:#064e3b;">🏢 ' + it.sucursal + '</div>' +
+            '<div style="font-size:11.5px;color:#475569;margin-top:2px;">' + cob + pct + '</div>' +
+          '</div>' +
+          '<div style="font-size:15px;font-weight:900;color:#dc2626;white-space:nowrap;">' + it.faltanteTexto + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function cargarMetasApp(forzarOnline) {
+      var totEl = document.getElementById('metaTotalFaltanteLbl');
+      totEl.textContent = '⏳ Cargando...';
+      try {
+        if (navigator.onLine) {
+          var r = await llamarServidorAPI('obtener_metas', { usuario: sesionApp.usuario });
+          if (r && r.status === 'OK') {
+            localStorage.setItem('jr_pwa_metas_cache', JSON.stringify(r));
+          }
+          renderizarMetasApp(r);
+          if (forzarOnline) mostrarToast('✅ Metas actualizadas.');
+        } else {
+          var rawM = localStorage.getItem('jr_pwa_metas_cache');
+          if (rawM) {
+            renderizarMetasApp(JSON.parse(rawM));
+            mostrarToast('🟠 Mostrando metas desde copia sin internet.');
+          } else {
+            renderizarMetasApp({ status: 'ERROR', mensaje: 'Sin datos guardados localmente aún.' });
+          }
+        }
+      } catch (e) {
+        var rawM2 = localStorage.getItem('jr_pwa_metas_cache');
+        if (rawM2) renderizarMetasApp(JSON.parse(rawM2));
+        else renderizarMetasApp({ status: 'ERROR', mensaje: e.message });
+      }
+    }
+
+    function actualizarBarraInferior(mostrarAccionesCliente) {
+      document.getElementById('navModulesBar').style.display = mostrarAccionesCliente ? 'none' : 'flex';
+      document.getElementById('navClientBar').style.display = mostrarAccionesCliente ? 'flex' : 'none';
+    }
+
+    function evaluarEstadoSaldoOfflineLocal(saldoRaw, cuotaRaw) {
+      var sStr = (saldoRaw || '').toString().replace(/,\d+$/, '').replace(/\./g, '').replace(/[^0-9-]/g, '');
+      var cStr = (cuotaRaw || '').toString().replace(/,\d+$/, '').replace(/\./g, '').replace(/[^0-9-]/g, '');
+      var saldoNum = parseFloat(sStr) || 0;
+      var cuotaNum = parseFloat(cStr) || 0;
+      if (cuotaNum <= 0) {
+        var valSinCuota = saldoNum > 0 ? Math.round(saldoNum) : 0;
+        return {
+          tieneSaldoCuota: saldoNum > 0,
+          texto: saldoNum > 0 ? 'Tiene saldo pendiente de una cuota por pagar' : 'No tiene saldo pendiente',
+          valorPendienteTexto: valSinCuota > 0 ? valSinCuota.toLocaleString('es-CO') : '0 (No tiene saldo pendiente)'
+        };
+      }
+      var cociente = saldoNum / cuotaNum;
+      var esEntero = Math.abs(cociente - Math.round(cociente)) < 0.005;
+      if (esEntero) {
+        return {
+          tieneSaldoCuota: false,
+          texto: 'No tiene saldo pendiente',
+          valorPendienteTexto: '0 (No tiene saldo pendiente)'
+        };
+      }
+      var parteEntera = Math.floor(cociente);
+      var valorPendienteCuota = Math.max(0, Math.round(saldoNum - (cuotaNum * parteEntera)));
+      return {
+        tieneSaldoCuota: true,
+        texto: 'Tiene saldo pendiente de una cuota por pagar',
+        valorPendienteTexto: valorPendienteCuota.toLocaleString('es-CO')
+      };
+    }
+
+    function parsearCodeudoresOfflineLocal(rawCod) {
+      var lista = [];
+      var txt = (rawCod || '').toString().trim();
+      if (!txt || txt === 'N/A') return lista;
+      txt.split(';;').forEach(function(bloque) {
+        var p = bloque.split('|');
+        if (p.length >= 2 && ((p[0] || '').trim() || (p[1] || '').trim())) {
+          lista.push({
+            cedula: (p[0] || '').trim(),
+            nombre: (p[1] || '').trim(),
+            direccion: (p[2] || '').trim(),
+            ubicacion: (p[3] || '').trim(),
+            telefono: (p[4] || '').trim()
+          });
+        }
+      });
+      return lista;
+    }
+
+    function buscarClienteOfflineLocal(crit) {
+      var raw = localStorage.getItem('jr_pwa_base_offline');
+      if (!raw) return null;
+      var base = JSON.parse(raw);
+      if (base.plantillasWa) plantillasWaApp = base.plantillasWa;
+      if (base.camposVisibles) camposVisiblesApp = base.camposVisibles;
+      var q = crit.toLowerCase().trim();
+      var qNum = q.replace(/[.,\s-]/g, '');
+      var headers = base.encabezados || [];
+      var matches = [];
+      (base.registros || []).forEach(function(fila, idx) {
+        var ced = (fila[1] || '').toString().replace(/[.,\s-]/g, '');
+        var deu = (fila[2] || '').toString().toLowerCase();
+        var fac = (fila[6] || '').toString().replace(/[.,\s-]/g, '');
+        var codLista = parsearCodeudoresOfflineLocal(fila[21]);
+        var matchCod = null;
+        if (/^\d+$/.test(qNum) && ced !== qNum && fac !== qNum) {
+          for (var cIdx = 0; cIdx < codLista.length; cIdx++) {
+            if ((codLista[cIdx].cedula || '').replace(/[.,\s-]/g, '') === qNum) {
+              matchCod = codLista[cIdx];
+              break;
+            }
+          }
+        }
+        if ((qNum && (ced === qNum || fac === qNum)) || (!/^\d+$/.test(qNum) && deu.indexOf(q) !== -1) || matchCod) {
+          var campos = headers.map(function(h, i) { return { campo: h, valor: fila[i] || 'N/A' }; });
+          var evalSaldo = evaluarEstadoSaldoOfflineLocal(fila[12], fila[10]);
+          campos.push({ campo: 'Estado Saldo Pendiente', valor: evalSaldo.texto });
+          campos.push({ campo: 'Valor Pendiente', valor: evalSaldo.valorPendienteTexto });
+          matches.push({
+            filaSheet: idx + 2,
+            empresa: fila[0] || 'N/A',
+            cedula: ced,
+            deudor: fila[2] || 'N/A',
+            direccion: fila[3] || '',
+            ubicacion: fila[4] || '',
+            factura: fac,
+            codeudoresRaw: (fila[21] || '').toString(),
+            codeudoresLista: codLista,
+            codeudorCoincidente: matchCod,
+            campos: campos,
+            valoresFila: fila,
+            timelineCliente: []
+          });
+        }
+      });
+      return matches.length ? { status: 'OK', resultados: matches, camposVisibles: base.camposVisibles || [] } : null;
+    }
+
+    async function buscarClienteApp() {
+      var crit = document.getElementById('inpBuscarCliente').value.trim();
+      if (!crit) { mostrarToast('⚠️ Escribe una cédula, nombre o factura.'); return; }
+      var box = document.getElementById('resultadoClienteBox');
+      var btn = document.getElementById('btnBuscar');
+      btn.disabled = true;
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Consultando cliente...</div>';
+
+      try {
+        var res = null;
+        if (navigator.onLine) {
+          res = await llamarServidorAPI('consultar_cartera', { usuario: sesionApp.usuario, criterio: crit });
+        } else {
+          res = buscarClienteOfflineLocal(crit);
+        }
+
+        if (res && res.status === 'OK' && res.resultados && res.resultados.length > 0) {
+          if (res.camposVisibles) camposVisiblesApp = res.camposVisibles;
+          if (res.plantillasWa) plantillasWaApp = res.plantillasWa;
+          clienteActual = res.resultados[0];
+          renderizarClienteApp(res.resultados);
+          actualizarBarraInferior(true);
+        } else {
+          clienteActual = null;
+          actualizarBarraInferior(false);
+          box.innerHTML = '<div class="card" style="text-align:center;color:#dc2626;font-weight:700;">' + ((res && res.mensaje) || 'No se encontraron coincidencias.') + '</div>';
+        }
+      } catch (e) {
+        var off = buscarClienteOfflineLocal(crit);
+        if (off) {
+          clienteActual = off.resultados[0];
+          renderizarClienteApp(off.resultados);
+          actualizarBarraInferior(true);
+          mostrarToast('🟠 Mostrando resultado desde copia local sin internet.');
+        } else {
+          box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function limpiarClienteApp() {
+      document.getElementById('inpBuscarCliente').value = '';
+      document.getElementById('resultadoClienteBox').innerHTML = '';
+      clienteActual = null;
+      actualizarBarraInferior(false);
+    }
+
+    function renderizarClienteApp(resultados) {
+      var box = document.getElementById('resultadoClienteBox');
+      var html = '';
+      if (resultados.length > 1) {
+        html += '<div class="card" style="margin-bottom:10px;"><label style="font-size:11px;font-weight:800;color:#064e3b;">📑 ' + resultados.length + ' facturas encontradas (selecciona):</label>' +
+          '<select class="inp" style="margin-top:4px;padding:8px;" onchange="seleccionarFacturaClienteApp(this.value)">' +
+          resultados.map(function(r, i) { return '<option value="' + i + '">' + r.empresa + ' · Factura ' + r.factura + ' (' + r.deudor + ')</option>'; }).join('') +
+          '</select></div>';
+      }
+      window._resultadosClienteCache = resultados;
+      html += construirTarjetaDetalleCliente(resultados[0]);
+      box.innerHTML = html;
+    }
+
+    function seleccionarFacturaClienteApp(idx) {
+      var r = window._resultadosClienteCache[parseInt(idx, 10)];
+      if (!r) return;
+      clienteActual = r;
+      var box = document.getElementById('resultadoClienteBox');
+      var selCard = box.firstElementChild;
+      box.innerHTML = '';
+      if (selCard && window._resultadosClienteCache.length > 1) box.appendChild(selCard);
+      var div = document.createElement('div');
+      div.innerHTML = construirTarjetaDetalleCliente(r);
+      box.appendChild(div);
+    }
+
+    function abrirWhatsAppCodeudorApp(telRaw, nombreCod) {
+      var tel = (telRaw || '').toString().replace(/\D/g, '');
+      if (tel.length === 10 && tel.charAt(0) === '3') tel = '57' + tel;
+      if (tel.length < 10) {
+        mostrarToast('⚠️ El codeudor no tiene celular válido registrado.');
+        return;
+      }
+      var msg = 'Hola ' + (nombreCod || '') + ', te saludamos de ' + (clienteActual ? clienteActual.empresa : 'Almacén JR') +
+        ' respecto a la obligación No. ' + (clienteActual ? clienteActual.factura : '') +
+        ' de ' + (clienteActual ? clienteActual.deudor : '') + '.';
+      if (clienteActual) {
+        ejecutarConRespaldoOffline('registrar_whatsapp', {
+          usuario: sesionApp.usuario,
+          empresa: clienteActual.empresa,
+          cedula: clienteActual.cedula,
+          deudor: clienteActual.deudor,
+          factura: clienteActual.factura,
+          telefono: tel,
+          plantilla: 'WhatsApp Codeudor (' + (nombreCod || '') + ')',
+          mensaje: msg
+        }, 'WhatsApp Codeudor: ' + (nombreCod || ''));
+      }
+      window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function construirTarjetaDetalleCliente(item) {
+      var camposBase = (item.campos || []).slice();
+      var nombresPresentes = camposBase.map(function(x) { return x.campo; });
+
+      // Asegurar que Estado Saldo Pendiente, Valor Pendiente y Codeudores siempre estén presentes
+      if (nombresPresentes.indexOf('Estado Saldo Pendiente') === -1 || nombresPresentes.indexOf('Valor Pendiente') === -1) {
+        var saldoVal = (item.valoresFila && item.valoresFila[12]) || '0';
+        var cuotaVal = (item.valoresFila && item.valoresFila[10]) || '0';
+        var evS = evaluarEstadoSaldoOfflineLocal(saldoVal, cuotaVal);
+        if (nombresPresentes.indexOf('Estado Saldo Pendiente') === -1) {
+          camposBase.push({ campo: 'Estado Saldo Pendiente', valor: evS.texto });
+        }
+        if (nombresPresentes.indexOf('Valor Pendiente') === -1) {
+          camposBase.push({ campo: 'Valor Pendiente', valor: evS.valorPendienteTexto });
+        }
+      }
+      if (nombresPresentes.indexOf('Codeudores') === -1) {
+        camposBase.push({ campo: 'Codeudores', valor: item.codeudoresRaw || 'N/A' });
+      }
+
+      var camposObligatorios = ['Estado Saldo Pendiente', 'Valor Pendiente', 'Codeudores'];
+      var camposMostrar = camposBase.filter(function(c) {
+        if (!camposVisiblesApp || camposVisiblesApp.length === 0) return true;
+        if (camposObligatorios.indexOf(c.campo) !== -1) return true;
+        return camposVisiblesApp.indexOf(c.campo) !== -1;
+      });
+
+      var gridHtml = camposMostrar.map(function(c) {
+        var campoLow = (c.campo || '').toLowerCase().trim();
+        var valStr = (c.valor !== undefined && c.valor !== null) ? c.valor.toString().trim() : 'N/A';
+
+        // Tarjeta especial de Codeudores idéntica a la plataforma web (con botón Ver Codeudores y WhatsApp)
+        if (campoLow === 'codeudores') {
+          var listaCod = Array.isArray(item.codeudoresLista) ? item.codeudoresLista : parsearCodeudoresOfflineLocal(valStr);
+          if (!listaCod || listaCod.length === 0) {
+            return '<div class="field-item" style="grid-column:1 / -1;"><div class="field-lbl">👥 CODEUDORES</div><div class="field-val" style="color:#64748b;font-weight:700;">Sin codeudores</div></div>';
+          }
+          var codHtml = listaCod.map(function(cd, idxCd) {
+            var btnWaCod = cd.telefono
+              ? '<button type="button" onclick="abrirWhatsAppCodeudorApp(\'' + cd.telefono.replace(/'/g, '') + '\', \'' + (cd.nombre || '').replace(/'/g, '') + '\')" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">📲 WhatsApp</button>'
+              : '';
+            var btnMailCod = '<button type="button" onclick="abrirModalCorreoCodeudorApp(' + idxCd + ')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">✉️ Correo</button>';
+            var colBtnsCod = '<div style="display:flex;flex-direction:column;gap:4px;align-items:stretch;">' + btnWaCod + btnMailCod + '</div>';
+            return '<div style="background:#ffffff;border:1.5px solid #93c5fd;border-radius:9px;padding:9px 10px;margin-top:6px;font-size:12px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">' +
+                '<div style="font-weight:900;color:#1e3a8a;">' + (idxCd + 1) + '. ' + (cd.nombre || 'Codeudor') + '</div>' +
+                colBtnsCod +
+              '</div>' +
+              '<div style="color:#334155;font-size:11.5px;margin-top:4px;">🪪 <b>Cédula:</b> ' + (cd.cedula || 'N/A') + (cd.telefono ? ' · 📱 <b>Teléfono:</b> ' + cd.telefono : '') + '</div>' +
+              ((cd.direccion || cd.ubicacion) ? '<div style="color:#475569;font-size:11px;margin-top:3px;">🏠 <b>Dirección:</b> ' + [cd.direccion, cd.ubicacion].filter(Boolean).join(' - ') + '</div>' : '') +
+            '</div>';
+          }).join('');
+          return '<div class="field-item" style="grid-column:1 / -1;background:#eff6ff;border:1.5px solid #93c5fd;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<div class="field-lbl" style="color:#1e40af;">👥 CODEUDORES (' + listaCod.length + ')</div>' +
+              '<span style="background:#1d4ed8;color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;">👁️ ' + listaCod.length + ' asociado(s)</span>' +
+            '</div>' +
+            codHtml +
+          '</div>';
+        }
+
+        // Detección de alerta roja (Mora, Pago Inmediato, Estado Saldo Pendiente > 0, Valor Pendiente > 0)
+        // y resaltado VERDE cuando Estado Saldo Pendiente / Valor Pendiente es 0 ("No tiene saldo pendiente") como en la foto
+        var esAlertaRoja = false;
+        var esVerdeOk = false;
+        var spanFull = false;
+
+        if (campoLow === 'dias vencidos' || campoLow === 'días vencidos') {
+          var diasNum = parseInt(valStr.replace(/[^0-9-]/g, ''), 10) || 0;
+          if (diasNum > 0) esAlertaRoja = true;
+        } else if (campoLow === 'pago inmediato') {
+          var pagoNum = parseFloat(valStr.replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9.-]/g, '')) || 0;
+          if (pagoNum > 0) esAlertaRoja = true;
+        } else if (campoLow === 'estado saldo pendiente') {
+          spanFull = true;
+          if (valStr.toLowerCase().indexOf('tiene saldo pendiente') !== -1 && valStr.toLowerCase().indexOf('no tiene') === -1) {
+            esAlertaRoja = true;
+          } else {
+            esVerdeOk = true;
+          }
+        } else if (campoLow === 'valor pendiente') {
+          var valPendNum = parseFloat(valStr.split(' ')[0].replace(/\./g, '').replace(/,/g, '.').replace(/[^0-9.-]/g, '')) || 0;
+          if (valPendNum > 0) {
+            esAlertaRoja = true;
+          } else {
+            esVerdeOk = true;
+          }
+        }
+
+        var boxStyle = '';
+        var lblStyle = '';
+        var valStyle = '';
+        if (esAlertaRoja) {
+          boxStyle = 'background:#fef2f2;border:1.5px solid #f87171;';
+          lblStyle = 'color:#991b1b;';
+          valStyle = 'color:#b91c1c;font-weight:900;';
+        } else if (esVerdeOk || campoLow === 'empresa') {
+          boxStyle = 'background:#ecfdf5;border:1.5px solid #10b981;';
+          lblStyle = 'color:#065f46;';
+          valStyle = 'color:#047857;font-weight:900;';
+        }
+        if (spanFull) {
+          boxStyle += 'grid-column:1 / -1;';
+        }
+
+        return '<div class="field-item" style="' + boxStyle + '">' +
+          '<div class="field-lbl" style="' + lblStyle + '">' + c.campo + '</div>' +
+          '<div class="field-val" style="' + valStyle + '">' + valStr + '</div>' +
+        '</div>';
+      }).join('');
+
+      // Indicador "⚠️ Ya gestionado hoy (...)" idéntico a la plataforma web
+      var g24 = Array.isArray(item.gestiones24h) ? item.gestiones24h : [];
+      var banner24Html = '';
+      if (g24.length > 0) {
+        var g0 = g24[0];
+        banner24Html = '<div style="margin-top:7px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:800;">' +
+          '⚠️ Ya gestionado hoy (' + (g0.canal || 'Gestión') + ' - ' + (g0.fechaHora || '') + ')' +
+        '</div>';
+      }
+
+      var tl = item.timelineCliente || [];
+      var tlHtml = tl.length === 0
+        ? '<div style="font-size:11.5px;color:#64748b;padding:8px;">Sin gestiones previas registradas.</div>'
+        : tl.map(function(ev) {
+            return '<div class="ev-item"><b>' + (ev.icono || '📌') + ' ' + ev.titulo + '</b><br><span style="color:#64748b;">' + ev.fecha + '</span><br>' + ev.detalle + '</div>';
+          }).join('');
+
+      return '<div class="card">' +
+        '<div class="client-banner">' +
+          '<div class="client-meta"><span>🏢 ' + item.empresa + '</span><span>🪪 C.C. ' + item.cedula + '</span><span>🧾 Fact. ' + item.factura + '</span></div>' +
+          '<div class="client-name">👤 ' + item.deudor + '</div>' +
+          banner24Html +
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;">' +
+            '<button type="button" onclick="abrirModalCompApp()" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">🤝<br>Compromiso</button>' +
+            '<button type="button" onclick="abrirModalAnotApp()" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">📝<br>Anotación</button>' +
+            '<button type="button" onclick="abrirModalCorreoApp()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">📧<br>Correo</button>' +
+            '<button type="button" onclick="toggleVerMasApp(event)" style="background:#475569;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">⚙️<br>Ver más</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="fields-grid">' + gridHtml + '</div>' +
+        '<details class="hist-box">' +
+          '<summary>🕒 Historial de Gestiones (' + tl.length + ' evento(s))</summary>' +
+          '<div style="max-height:240px;overflow-y:auto;margin-top:6px;">' + tlHtml + '</div>' +
+        '</details>' +
+      '</div>';
+    }
+
+    // MENÚ VER MÁS
+    function cerrarVerMasApp() {
+      document.getElementById('verMasMenu').classList.remove('open');
+    }
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('#verMasMenu') && !e.target.closest('#navClientBar')) cerrarVerMasApp();
+    });
+    function toggleVerMasApp(e) {
+      if (e) e.stopPropagation();
+      var m = document.getElementById('verMasMenu');
+      if (m.classList.contains('open')) { m.classList.remove('open'); return; }
+      if (!clienteActual) return;
+      var fotoBtn = clienteActual.ultimaFotoUrl
+        ? '<a href="' + clienteActual.ultimaFotoUrl + '" target="_blank" style="background:#7c3aed;">📷 Ver Foto Evidencia</a>'
+        : '';
+      m.innerHTML =
+        '<button type="button" style="background:#16a34a;" onclick="cerrarVerMasApp(); abrirModalWhatsAppApp();">📲 Enviar WhatsApp</button>' +
+        '<button type="button" style="background:#0369a1;" onclick="cerrarVerMasApp(); abrirModalVisitaApp();">📷 Visita Campo (Foto/GPS)</button>' +
+        fotoBtn +
+        '<button type="button" style="background:#d97706;" onclick="cerrarVerMasApp(); abrirGpsClienteApp();">📍 Abrir Ubicación / Maps</button>' +
+        '<button type="button" style="background:#dc2626;" onclick="cerrarVerMasApp(); limpiarClienteApp();">⬅️ Cerrar Cliente / Volver</button>';
+      m.classList.add('open');
+    }
+
+    function cerrarModales() {
+      document.querySelectorAll('.modal-bg').forEach(function(m) { m.classList.remove('open'); });
+    }
+
+    // COMPROMISO (CON SOPORTE OFFLINE AUTOMÁTICO Y ASIGNACIÓN DE USUARIO SEGÚN PERMISOS)
+    function poblarSelectUsuariosCompApp(dataResp) {
+      var sel = document.getElementById('mCompUsuarioAsignado');
+      var lbl = document.getElementById('mCompAsignarLbl');
+      if (!sel) return;
+      sel.innerHTML = '';
+
+      var usuarios = (dataResp && Array.isArray(dataResp.usuarios)) ? dataResp.usuarios : [];
+      var todosVisibles = Boolean(dataResp && dataResp.todosVisibles);
+      var unidadFiltro = (dataResp && dataResp.unidadFiltroAplicada) ? dataResp.unidadFiltroAplicada : (sesionApp.unidadNegocio || '');
+
+      if (lbl) {
+        if (todosVisibles) {
+          lbl.textContent = '👤 ASIGNAR / AMARRAR COMPROMISO AL USUARIO (TODOS LOS USUARIOS / TODAS LAS UNIDADES DE NEGOCIO):';
+        } else if (unidadFiltro) {
+          lbl.textContent = '👤 ASIGNAR / AMARRAR COMPROMISO AL USUARIO (UNIDAD DE NEGOCIO: ' + unidadFiltro + '):';
+        } else {
+          lbl.textContent = '👤 ASIGNAR / AMARRAR COMPROMISO AL USUARIO:';
+        }
+      }
+
+      if (usuarios.length === 0) {
+        usuarios = [{
+          usuario: sesionApp.usuario,
+          nombreCompleto: sesionApp.nombreCompleto || sesionApp.usuario,
+          rol: sesionApp.rol || 'Asesor',
+          unidadNegocio: sesionApp.unidadNegocio || ''
+        }];
+      }
+
+      var sesionUserLow = (sesionApp.usuario || '').toLowerCase();
+      usuarios.forEach(function(u) {
+        var extraTxt = [u.usuario, u.rol, u.unidadNegocio].filter(Boolean).join(' · ');
+        var opt = new Option((u.nombreCompleto || u.usuario) + ' (' + extraTxt + ')', u.usuario);
+        if ((u.usuario || '').toLowerCase() === sesionUserLow) {
+          opt.selected = true;
+        }
+        sel.add(opt);
+      });
+    }
+
+    async function abrirModalCompApp() {
+      if (!clienteActual) return;
+      document.getElementById('mCompSub').textContent = clienteActual.deudor + ' · C.C. ' + clienteActual.cedula + ' · Factura ' + clienteActual.factura;
+      document.getElementById('mCompFecha').value = new Date().toISOString().split('T')[0];
+      var cuotaSug = (clienteActual.valoresFila && clienteActual.valoresFila[10]) ? clienteActual.valoresFila[10].toString().trim() : '';
+      document.getElementById('mCompMonto').value = (cuotaSug && cuotaSug !== 'N/A') ? cuotaSug : '';
+      document.getElementById('mCompObs').value = '';
+
+      // Cargar primero desde caché local si existe para respuesta instantánea
+      var cachedUsrs = null;
+      try {
+        var rawCache = localStorage.getItem('jr_pwa_usuarios_asignacion');
+        if (rawCache) cachedUsrs = JSON.parse(rawCache);
+        else {
+          var rawBase = localStorage.getItem('jr_pwa_base_offline');
+          if (rawBase) {
+            var bObj = JSON.parse(rawBase);
+            if (bObj && bObj.usuariosAsignacion) cachedUsrs = bObj.usuariosAsignacion;
+          }
+        }
+      } catch (e) {}
+      poblarSelectUsuariosCompApp(cachedUsrs);
+
+      document.getElementById('modalComp').classList.add('open');
+
+      // Actualizar desde servidor si hay internet
+      if (navigator.onLine) {
+        try {
+          var rUsr = await llamarServidorAPI('obtener_usuarios_asignacion', {
+            usuario: sesionApp.usuario,
+            unidadNegocio: clienteActual.empresa || sesionApp.unidadNegocio || ''
+          });
+          if (rUsr && rUsr.status === 'OK') {
+            localStorage.setItem('jr_pwa_usuarios_asignacion', JSON.stringify(rUsr));
+            poblarSelectUsuariosCompApp(rUsr);
+          }
+        } catch (eNet) {}
+      }
+    }
+
+    async function guardarCompromisoApp() {
+      var fecha = document.getElementById('mCompFecha').value;
+      var monto = document.getElementById('mCompMonto').value.trim();
+      var obs = document.getElementById('mCompObs').value.trim();
+      var selUsr = document.getElementById('mCompUsuarioAsignado');
+      var usuarioAsignadoVal = (selUsr && selUsr.value) ? selUsr.value : sesionApp.usuario;
+      if (!fecha || !monto) { mostrarToast('⚠️ Completa fecha y monto.'); return; }
+      var btn = document.getElementById('btnGuardarComp');
+      btn.disabled = true;
+      var payload = {
+        usuario: sesionApp.usuario,
+        usuarioAsignado: usuarioAsignadoVal,
+        empresa: clienteActual.empresa,
+        cedula: clienteActual.cedula,
+        deudor: clienteActual.deudor,
+        telefono: (clienteActual.valoresFila && clienteActual.valoresFila[5]) || '',
+        correoCliente: (clienteActual.valoresFila && clienteActual.valoresFila[20]) || '',
+        factura: clienteActual.factura,
+        fechaPrometida: fecha,
+        montoAcordado: monto,
+        observaciones: obs
+      };
+      try {
+        var r = await ejecutarConRespaldoOffline(
+          'registrar_compromiso',
+          payload,
+          'Compromiso: ' + clienteActual.deudor + ' ($' + monto + ')',
+          '🟠 Sin internet: Compromiso guardado localmente y se registrará en Google Sheets al volver la conexión.'
+        );
+        mostrarToast(r.mensaje || 'Compromiso guardado.');
+        if (r.status === 'OK' || r.status === 'OFFLINE_QUEUED') {
+          if (clienteActual.timelineCliente) {
+            clienteActual.timelineCliente.unshift({
+              icono: '🤝',
+              titulo: 'Compromiso ($' + monto + ' · ' + fecha + ')' + (r.status === 'OFFLINE_QUEUED' ? ' [Pendiente Sync]' : ''),
+              fecha: new Date().toLocaleString(),
+              detalle: obs || 'Registrado desde App Móvil'
+            });
+            renderizarClienteApp(window._resultadosClienteCache || [clienteActual]);
+          }
+          cerrarModales();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // ANOTACIÓN (CON SOPORTE OFFLINE AUTOMÁTICO)
+    function abrirModalAnotApp() {
+      if (!clienteActual) return;
+      document.getElementById('mAnotTexto').value = '';
+      document.getElementById('modalAnot').classList.add('open');
+    }
+
+    async function guardarAnotacionApp() {
+      var texto = document.getElementById('mAnotTexto').value.trim();
+      if (!texto) { mostrarToast('⚠️ Escribe la anotación.'); return; }
+      var btn = document.getElementById('btnGuardarAnot');
+      btn.disabled = true;
+      var canal = document.getElementById('mAnotCanal').value;
+      var atendio = document.getElementById('mAnotAtendio').value;
+      var payload = {
+        usuario: sesionApp.usuario,
+        empresa: clienteActual.empresa,
+        cedula: clienteActual.cedula,
+        deudor: clienteActual.deudor,
+        factura: clienteActual.factura,
+        tipoGestion: canal,
+        quienAtendio: atendio,
+        anotacion: texto
+      };
+      try {
+        var r = await ejecutarConRespaldoOffline(
+          'registrar_anotacion',
+          payload,
+          'Anotación (' + canal + '): ' + clienteActual.deudor,
+          '🟠 Sin internet: Anotación guardada en el celular y se subirá automáticamente al recuperar señal.'
+        );
+        mostrarToast(r.mensaje || 'Anotación guardada.');
+        if (r.status === 'OK' || r.status === 'OFFLINE_QUEUED') {
+          if (clienteActual.timelineCliente) {
+            clienteActual.timelineCliente.unshift({
+              icono: '📝',
+              titulo: 'Anotación (' + canal + ' · Atendió: ' + atendio + ')' + (r.status === 'OFFLINE_QUEUED' ? ' [Pendiente Sync]' : ''),
+              fecha: new Date().toLocaleString(),
+              detalle: texto
+            });
+            renderizarClienteApp(window._resultadosClienteCache || [clienteActual]);
+          }
+          cerrarModales();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // VISITA CAMPO FOTO + GPS (CON SOPORTE OFFLINE AUTOMÁTICO)
+    function abrirModalVisitaApp() {
+      if (!clienteActual) return;
+      gpsActualApp = '';
+      fotoBase64App = '';
+      document.getElementById('mVisFoto').value = '';
+      document.getElementById('mVisPreview').style.display = 'none';
+      document.getElementById('mVisGpsLbl').textContent = '📍 GPS: Pendiente';
+      document.getElementById('mVisNotas').value = '';
+      document.getElementById('modalVisita').classList.add('open');
+      capturarGpsApp();
+    }
+
+    function capturarGpsApp() {
+      var lbl = document.getElementById('mVisGpsLbl');
+      if (!navigator.geolocation) { lbl.textContent = '📍 GPS no soportado'; return; }
+      lbl.textContent = '📡 Obteniendo coordenadas...';
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        gpsActualApp = pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6);
+        lbl.textContent = '✅ GPS: ' + gpsActualApp;
+      }, function() {
+        lbl.textContent = '⚠️ No se pudo obtener GPS';
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function procesarFotoVisitaApp(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var img = new Image();
+        img.onload = function() {
+          var maxW = 900;
+          var w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          fotoBase64App = cv.toDataURL('image/jpeg', 0.72);
+          var prev = document.getElementById('mVisPreview');
+          prev.src = fotoBase64App;
+          prev.style.display = 'block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function guardarVisitaCampoApp() {
+      var btn = document.getElementById('btnGuardarVisita');
+      btn.disabled = true;
+      var payload = {
+        usuario: sesionApp.usuario,
+        empresa: clienteActual.empresa,
+        cedula: clienteActual.cedula,
+        deudor: clienteActual.deudor,
+        factura: clienteActual.factura,
+        tipoGestion: document.getElementById('mVisTipo').value,
+        quienAtendio: 'Titular',
+        gps: gpsActualApp || 'Sin GPS',
+        fotoBase64: fotoBase64App,
+        anotacion: document.getElementById('mVisNotas').value.trim()
+      };
+      try {
+        var r = await ejecutarConRespaldoOffline(
+          'registrar_visita_campo',
+          payload,
+          'Visita Campo: ' + clienteActual.deudor,
+          '🟠 Sin internet: Visita con foto/GPS guardada en el celular y se subirá al volver la señal.'
+        );
+        mostrarToast(r.mensaje || 'Visita guardada.');
+        if (r.status === 'OK' || r.status === 'OFFLINE_QUEUED') cerrarModales();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // CORREO Y WHATSAPP (CON PLANTILLAS SINCRONIZADAS Y ENCOLADO OFFLINE)
+    function reemplazarVarsClienteApp(txt) {
+      var out = (txt || '').toString();
+      if (!clienteActual || !clienteActual.campos) return out;
+      clienteActual.campos.forEach(function(c) {
+        var re = new RegExp('{{' + c.campo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '}}', 'g');
+        out = out.replace(re, c.valor || '');
+      });
+      return out;
+    }
+
+    var destinatarioCodeudorActual = null;
+
+    function abrirModalCorreoApp() {
+      destinatarioCodeudorActual = null;
+      modoMensajeApp = 'correo';
+      document.getElementById('mMsgTitulo').textContent = '📧 Enviar Correo al Titular';
+      document.getElementById('mMsgAsuntoBox').style.display = 'block';
+      document.getElementById('btnEnviarMsg').textContent = navigator.onLine ? '📧 Enviar Correo' : '📤 Encolar Correo Offline';
+      poblarPlantillasMensajeApp();
+      document.getElementById('modalMensaje').classList.add('open');
+    }
+
+    function abrirModalCorreoCodeudorApp(idxCod) {
+      if (!clienteActual || !Array.isArray(clienteActual.codeudoresLista) || !clienteActual.codeudoresLista[idxCod]) return;
+      var cd = clienteActual.codeudoresLista[idxCod];
+      destinatarioCodeudorActual = {
+        cedula: (cd.cedula || '').toString().replace(/\D/g, ''),
+        nombre: (cd.nombre || 'Codeudor').toString().trim(),
+        telefono: (cd.telefono || '').toString().trim()
+      };
+      modoMensajeApp = 'correo';
+      document.getElementById('mMsgTitulo').textContent = '✉️ Correo a Codeudor: ' + destinatarioCodeudorActual.nombre;
+      document.getElementById('mMsgAsuntoBox').style.display = 'block';
+      document.getElementById('btnEnviarMsg').textContent = navigator.onLine ? '📧 Enviar Correo Codeudor' : '📤 Encolar Correo Offline';
+      poblarPlantillasMensajeApp();
+      document.getElementById('mMsgAsunto').value = 'Notificación Codeudor Factura ' + (clienteActual.factura || '') + ' - ' + (clienteActual.empresa || 'Almacén JR');
+      document.getElementById('mMsgTexto').value = 'Hola ' + destinatarioCodeudorActual.nombre + ', te saludamos de ' + (clienteActual.empresa || 'Almacén JR') +
+        ' respecto a la obligación Factura ' + (clienteActual.factura || '') + ' de ' + (clienteActual.deudor || '') +
+        ', en la cual figuras como codeudor(a). Quedamos atentos para brindarte información.';
+      document.getElementById('modalMensaje').classList.add('open');
+    }
+
+    function abrirModalWhatsAppApp() {
+      modoMensajeApp = 'whatsapp';
+      document.getElementById('mMsgTitulo').textContent = '📲 Enviar WhatsApp al Cliente';
+      document.getElementById('mMsgAsuntoBox').style.display = 'none';
+      document.getElementById('btnEnviarMsg').textContent = '📲 Abrir WhatsApp';
+      poblarPlantillasMensajeApp();
+      document.getElementById('modalMensaje').classList.add('open');
+    }
+
+    function poblarPlantillasMensajeApp() {
+      var sel = document.getElementById('mMsgPlantilla');
+      sel.innerHTML = '';
+      if (!plantillasWaApp || Object.keys(plantillasWaApp).length === 0) {
+        try {
+          var rawBase = localStorage.getItem('jr_pwa_base_offline');
+          if (rawBase) {
+            var objB = JSON.parse(rawBase);
+            if (objB && objB.plantillasWa) plantillasWaApp = objB.plantillasWa;
+          }
+        } catch (e) {}
+      }
+      var keys = Object.keys(plantillasWaApp || {});
+      if (keys.length === 0) {
+        sel.add(new Option('Recordatorio Estándar', '__DEFAULT__'));
+      } else {
+        keys.forEach(function(k) { sel.add(new Option(k, k)); });
+      }
+      aplicarPlantillaSeleccionadaApp();
+    }
+
+    function aplicarPlantillaSeleccionadaApp() {
+      var k = document.getElementById('mMsgPlantilla').value;
+      var pl = plantillasWaApp[k];
+      var baseTxt = pl ? pl.cuerpo : 'Hola {{Deudor}}, te saludamos de {{Empresa}}. Te recordamos el saldo pendiente de tu factura {{Factura}} por ${{Saldo Pendiente}}.';
+      var baseAsunto = (pl && pl.asuntoCorreo) ? pl.asuntoCorreo : 'Recordatorio de Pago Factura {{Factura}} - {{Empresa}}';
+      document.getElementById('mMsgTexto').value = reemplazarVarsClienteApp(baseTxt);
+      document.getElementById('mMsgAsunto').value = reemplazarVarsClienteApp(baseAsunto);
+    }
+
+    async function confirmarEnvioMensajeApp() {
+      var msg = document.getElementById('mMsgTexto').value.trim();
+      if (!msg) { mostrarToast('⚠️ El mensaje está vacío.'); return; }
+      var btn = document.getElementById('btnEnviarMsg');
+      btn.disabled = true;
+      try {
+        if (modoMensajeApp === 'correo') {
+          var esParaCod = Boolean(destinatarioCodeudorActual);
+          var cedDestino = esParaCod ? (destinatarioCodeudorActual.cedula || clienteActual.cedula) : clienteActual.cedula;
+          var nomDestino = esParaCod ? (destinatarioCodeudorActual.nombre + ' (Codeudor de ' + clienteActual.deudor + ')') : clienteActual.deudor;
+          var payloadCorreo = {
+            usuario: sesionApp.usuario,
+            empresa: clienteActual.empresa,
+            cedula: cedDestino,
+            deudor: nomDestino,
+            factura: clienteActual.factura,
+            plantilla: document.getElementById('mMsgPlantilla').value,
+            asuntoCorreo: document.getElementById('mMsgAsunto').value.trim(),
+            mensaje: msg,
+            correoDirecto: esParaCod ? '' : ((clienteActual.valoresFila && clienteActual.valoresFila[20]) || '')
+          };
+          var r = await ejecutarConRespaldoOffline(
+            'enviar_correo_cartera',
+            payloadCorreo,
+            'Correo: ' + clienteActual.deudor,
+            '🟠 Sin internet: Correo encolado y se enviará automáticamente al volver la conexión.'
+          );
+          mostrarToast(r.mensaje || 'Correo procesado.');
+          if (r.status === 'OK' || r.status === 'OFFLINE_QUEUED') {
+            if (clienteActual.timelineCliente) {
+              clienteActual.timelineCliente.unshift({
+                icono: '✉️',
+                titulo: 'Correo: ' + payloadCorreo.asuntoCorreo + (r.status === 'OFFLINE_QUEUED' ? ' [En cola sin internet]' : ''),
+                fecha: new Date().toLocaleString(),
+                detalle: msg.substring(0, 120)
+              });
+              renderizarClienteApp(window._resultadosClienteCache || [clienteActual]);
+            }
+            cerrarModales();
+          }
+        } else {
+          var tel = ((clienteActual.valoresFila && clienteActual.valoresFila[5]) || '').toString().replace(/\D/g, '');
+          if (tel.length === 10 && tel.charAt(0) === '3') tel = '57' + tel;
+          if (tel.length < 10) { mostrarToast('⚠️ El cliente no tiene celular válido.'); return; }
+          var payloadWa = {
+            usuario: sesionApp.usuario,
+            empresa: clienteActual.empresa,
+            cedula: clienteActual.cedula,
+            deudor: clienteActual.deudor,
+            factura: clienteActual.factura,
+            telefono: tel,
+            plantilla: document.getElementById('mMsgPlantilla').value,
+            mensaje: msg
+          };
+          ejecutarConRespaldoOffline('registrar_whatsapp', payloadWa, 'WhatsApp: ' + clienteActual.deudor);
+          cerrarModales();
+          window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function abrirGpsClienteApp() {
+      if (!clienteActual) return;
+      var q = clienteActual.ultimoGps || (clienteActual.direccion + ' ' + clienteActual.ubicacion).trim();
+      if (!q) { mostrarToast('⚠️ Sin dirección ni GPS registrados.'); return; }
+      window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), '_blank');
+    }
+
+    // MÓDULO COMPROMISOS ACTIVOS (CON SOPORTE DE LECTURA Y ACTUALIZACIÓN OFFLINE)
+    async function cargarCompromisosApp() {
+      var box = document.getElementById('listaCompromisosBox');
+      var est = document.getElementById('filtroCompEstado').value;
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando compromisos...</div>';
+      try {
+        var r = null;
+        if (navigator.onLine) {
+          r = await llamarServidorAPI('listar_compromisos', {
+            usuario: sesionApp.usuario,
+            filtros: { estado: est }
+          });
+        } else {
+          var rawCache = localStorage.getItem('jr_pwa_compromisos_cache');
+          if (rawCache) {
+            var parsedC = JSON.parse(rawCache);
+            var filtradosEst = (parsedC.compromisos || []).filter(function(c) {
+              if (est === 'TODOS') return true;
+              if (est === 'PENDIENTES_ACTIVOS') return c.estado === 'PENDIENTE' || c.estado === 'VENCIDO / POR GESTIONAR';
+              return c.estado === est;
+            });
+            r = { status: 'OK', compromisos: filtradosEst, resumen: parsedC.resumen || {} };
+            mostrarToast('🟠 Mostrando compromisos desde copia sin internet.');
+          }
+        }
+        if (r && r.status === 'OK') {
+          listaCompromisosApp = r.compromisos || [];
+          var res = r.resumen || {};
+          document.getElementById('resumenCompLbl').textContent = 'Total: ' + (res.total || listaCompromisosApp.length) + ' · Pendientes: ' + (res.pendientes || 0) + ' · Cumplidos: ' + (res.cumplidos || 0);
+          renderizarCompromisosApp();
+        } else {
+          box.innerHTML = '<div class="card" style="color:#dc2626;">' + ((r && r.mensaje) || 'Sin datos disponibles offline.') + '</div>';
+        }
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+      }
+    }
+
+    function renderizarCompromisosApp() {
+      var box = document.getElementById('listaCompromisosBox');
+      var q = (document.getElementById('filtroCompBusq').value || '').toLowerCase().trim();
+      var filtrados = listaCompromisosApp.filter(function(c) {
+        if (!q) return true;
+        return (c.deudor + ' ' + c.cedula + ' ' + c.factura).toLowerCase().indexOf(q) !== -1;
+      });
+      if (filtrados.length === 0) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">No hay compromisos para mostrar.</div>';
+        return;
+      }
+      box.innerHTML = filtrados.map(function(c) {
+        var clsEst = c.estado === 'CUMPLIDO' ? 'ok' : (c.estado === 'INCUMPLIDO' ? 'bad' : '');
+        return '<div class="comp-card">' +
+          '<div class="comp-top"><span style="font-size:11.5px;font-weight:800;color:#0f766e;">📅 ' + c.fechaPrometida + ' · ' + c.unidad + '</span><span class="badge-est ' + clsEst + '">' + c.estado + '</span></div>' +
+          '<div style="font-size:14px;font-weight:900;color:#0f172a;">👤 ' + c.deudor + '</div>' +
+          '<div style="font-size:12px;color:#475569;margin-top:2px;">🪪 ' + c.cedula + ' · 🧾 Fact: <b>' + c.factura + '</b> · 💰 <b>$' + c.monto + '</b></div>' +
+          (c.observaciones ? '<div style="font-size:11.5px;color:#64748b;margin-top:4px;">📝 ' + c.observaciones + '</div>' : '') +
+          '<div class="comp-actions">' +
+            '<button type="button" style="background:#16a34a;" onclick="cambiarEstadoCompApp(\'' + c.id + '\', \'CUMPLIDO\')">✅ Cumplido</button>' +
+            '<button type="button" style="background:#d97706;" onclick="reprogramarCompApp(\'' + c.id + '\')">🔄 Reprogramar</button>' +
+            '<button type="button" style="background:#dc2626;" onclick="cambiarEstadoCompApp(\'' + c.id + '\', \'INCUMPLIDO\')">❌ Incumplido</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function cambiarEstadoCompApp(idComp, nuevoEstado) {
+      if (!confirm('¿Confirmas marcar este compromiso como ' + nuevoEstado + '?')) return;
+      var payload = {
+        usuario: sesionApp.usuario,
+        idCompromiso: idComp,
+        nuevoEstado: nuevoEstado,
+        nuevaFecha: '',
+        nota: 'Actualizado desde App Móvil'
+      };
+      var r = await ejecutarConRespaldoOffline(
+        'actualizar_compromiso',
+        payload,
+        'Estado Compromiso: ' + nuevoEstado,
+        '🟠 Sin internet: Cambio de estado guardado localmente y se sincronizará al volver la señal.'
+      );
+      mostrarToast(r.mensaje || 'Actualizado.');
+      if (r.status === 'OFFLINE_QUEUED') {
+        listaCompromisosApp.forEach(function(c) { if (c.id === idComp) c.estado = nuevoEstado; });
+        renderizarCompromisosApp();
+      } else {
+        cargarCompromisosApp();
+      }
+    }
+
+    async function reprogramarCompApp(idComp) {
+      var nuevaFecha = prompt('Ingresa la nueva fecha prometida (AAAA-MM-DD):', new Date().toISOString().split('T')[0]);
+      if (!nuevaFecha) return;
+      var payload = {
+        usuario: sesionApp.usuario,
+        idCompromiso: idComp,
+        nuevoEstado: 'REPROGRAMADO',
+        nuevaFecha: nuevaFecha,
+        nota: 'Reprogramado desde App Móvil'
+      };
+      var r = await ejecutarConRespaldoOffline(
+        'actualizar_compromiso',
+        payload,
+        'Reprogramar Compromiso: ' + nuevaFecha,
+        '🟠 Sin internet: Reprogramación guardada localmente y se sincronizará al volver la señal.'
+      );
+      mostrarToast(r.mensaje || 'Reprogramado.');
+      if (r.status === 'OFFLINE_QUEUED') {
+        listaCompromisosApp.forEach(function(c) { if (c.id === idComp) c.fechaPrometida = nuevaFecha; });
+        renderizarCompromisosApp();
+      } else {
+        cargarCompromisosApp();
+      }
+    }
+  </script>
+</body>
+</html>
