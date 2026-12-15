@@ -227,6 +227,7 @@
     <div class="hdr-actions">
       <button type="button" id="btnInstalarPwaHdr" class="icon-pill" style="display:none;background:#10b981;border-color:#a7f3d0;color:#052e2b;font-weight:900;" onclick="instalarPwaNativa()">📲 Instalar</button>
       <span id="netStatusPill" class="icon-pill" style="cursor:default;background:rgba(16,185,129,0.28);border-color:#34d399;">🟢 Online</span>
+      <button type="button" id="btnActualizarAppHdr" class="icon-pill" style="background:#0284c7;border-color:#7dd3fc;color:#ffffff;font-weight:800;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Actualizar</button>
       <button type="button" id="btnColaSyncHdr" class="icon-pill" style="display:none;background:#f59e0b;border-color:#fde68a;color:#0f172a;font-weight:900;" onclick="procesarColaOfflineApp(true)">⏳ 0 pend.</button>
       <button type="button" class="icon-pill" onclick="cerrarSesionApp()">🚪 Salir</button>
     </div>
@@ -610,7 +611,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrUSAW3BaHe1pCCfwcAV8hISUR9DoSVWOgxMdF0jniKZM-YB1JKwDvJs7DMtWESO6h/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVb55hnXda6V9GQLvTBBEARVbspwUhPSrXGFP3Qk-JA9DLL5-NB3FRVBHZfM4R8A8Q/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -689,6 +690,48 @@
         swRegistrationGlobal.waiting.postMessage({ type: 'SKIP_WAITING' });
       } else {
         window.location.reload();
+      }
+    }
+
+    async function verificarActualizacionesYSincronizarApp() {
+      var btn = document.getElementById('btnActualizarAppHdr');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Revisando...';
+      }
+      try {
+        var hayNuevaVersionSw = false;
+        if ('serviceWorker' in navigator) {
+          var reg = swRegistrationGlobal || await navigator.serviceWorker.getRegistration();
+          if (reg) {
+            await reg.update();
+            if (reg.waiting || reg.installing) {
+              hayNuevaVersionSw = true;
+              document.getElementById('otaUpdateBanner').style.display = 'flex';
+            }
+          }
+        }
+        if (navigator.onLine && sesionApp) {
+          await procesarColaOfflineApp(false);
+          await sincronizarTodoAutomatico(true);
+          await verificarCompromisosHoyApp(false);
+          if (document.getElementById('viewCompromisos').classList.contains('active')) {
+            await cargarCompromisosApp();
+          }
+        }
+        if (hayNuevaVersionSw) {
+          mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
+          setTimeout(function() { aplicarActualizacionOTA(); }, 900);
+        } else {
+          mostrarToast('✅ App al día (v13) y datos sincronizados correctamente.');
+        }
+      } catch (e) {
+        mostrarToast('ℹ️ Verificación completada.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔄 Actualizar';
+        }
       }
     }
 
@@ -1136,6 +1179,7 @@
           '</div>' +
           '<div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + (c.deudor || '') + '</div>' +
           '<div style="font-size:12px;color:#334155;">🪪 ' + (c.cedula || '') + ' · 💰 Monto: <b style="color:#047857;">$' + (c.monto || '0') + '</b></div>' +
+          (c.rolEnCompromiso ? '<div style="font-size:11px;color:#0f766e;font-weight:800;margin-top:2px;">🧑‍💼 ' + c.rolEnCompromiso + '</div>' : '') +
           (c.observaciones ? '<div style="font-size:11px;color:#64748b;margin-top:3px;">📝 ' + c.observaciones + '</div>' : '') +
           btnWa +
         '</div>';
@@ -2494,20 +2538,31 @@
         box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">No hay compromisos para mostrar.</div>';
         return;
       }
+      var puedeEliminarComp = Boolean(sesionApp && (
+        sesionApp.esPrincipal ||
+        (sesionApp.rol || '').toLowerCase().indexOf('administrador') !== -1 ||
+        (Array.isArray(sesionApp.permisos) && sesionApp.permisos.indexOf('compromisos_eliminar') !== -1)
+      ));
+
       box.innerHTML = filtrados.map(function(c) {
         var clsEst = c.estado === 'CUMPLIDO' ? 'ok' : (c.estado === 'INCUMPLIDO' ? 'bad' : '');
         var esHoy = ((c.fechaPrometida || '').substring(0, 10) === hoyIso) && (c.estado === 'PENDIENTE' || c.estado === 'VENCIDO / POR GESTIONAR');
         var tagHoy = esHoy ? '<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;margin-left:4px;">⏰ HOY</span>' : '';
         var cardBorder = esHoy ? 'border:2px solid #f59e0b;border-left:6px solid #d97706;background:#fffbeb;' : '';
+        var btnEliminarHtml = puedeEliminarComp
+          ? '<button type="button" style="background:#7f1d1d;" onclick="eliminarCompromisoApp(\'' + c.id + '\')">🗑️ Eliminar</button>'
+          : '';
         return '<div class="comp-card" style="' + cardBorder + '">' +
           '<div class="comp-top"><span style="font-size:11.5px;font-weight:800;color:#0f766e;">📅 ' + c.fechaPrometida + tagHoy + ' · ' + c.unidad + '</span><span class="badge-est ' + clsEst + '">' + c.estado + '</span></div>' +
           '<div style="font-size:14px;font-weight:900;color:#0f172a;">👤 ' + c.deudor + '</div>' +
           '<div style="font-size:12px;color:#475569;margin-top:2px;">🪪 ' + c.cedula + ' · 🧾 Fact: <b>' + c.factura + '</b> · 💰 <b>$' + c.monto + '</b></div>' +
+          (c.nombreAsesor ? '<div style="font-size:11px;color:#0f766e;font-weight:700;margin-top:2px;">🧑‍💼 Asignado a: ' + c.nombreAsesor + '</div>' : '') +
           (c.observaciones ? '<div style="font-size:11.5px;color:#64748b;margin-top:4px;">📝 ' + c.observaciones + '</div>' : '') +
           '<div class="comp-actions">' +
             '<button type="button" style="background:#16a34a;" onclick="cambiarEstadoCompApp(\'' + c.id + '\', \'CUMPLIDO\')">✅ Cumplido</button>' +
             '<button type="button" style="background:#d97706;" onclick="reprogramarCompApp(\'' + c.id + '\')">🔄 Reprogramar</button>' +
             '<button type="button" style="background:#dc2626;" onclick="cambiarEstadoCompApp(\'' + c.id + '\', \'INCUMPLIDO\')">❌ Incumplido</button>' +
+            btnEliminarHtml +
           '</div>' +
         '</div>';
       }).join('');
@@ -2559,6 +2614,28 @@
         renderizarCompromisosApp();
       } else {
         cargarCompromisosApp();
+      }
+    }
+
+    async function eliminarCompromisoApp(idComp) {
+      if (!confirm('⚠️ ¿Estás seguro de ELIMINAR permanentemente este compromiso de pago?')) return;
+      if (!navigator.onLine) {
+        mostrarToast('⚠️ Se requiere conexión a internet para eliminar un compromiso.');
+        return;
+      }
+      try {
+        var r = await llamarServidorAPI('eliminar_compromiso', {
+          usuario: sesionApp.usuario,
+          idCompromiso: idComp
+        });
+        mostrarToast((r && r.mensaje) || 'Compromiso eliminado.');
+        if (r && r.status === 'OK') {
+          listaCompromisosApp = listaCompromisosApp.filter(function(c) { return c.id !== idComp; });
+          renderizarCompromisosApp();
+          verificarCompromisosHoyApp(false);
+        }
+      } catch (e) {
+        mostrarToast('❌ Error al eliminar: ' + e.message);
       }
     }
   </script>
