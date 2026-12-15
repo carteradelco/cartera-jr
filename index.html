@@ -244,7 +244,10 @@
             <h3 style="margin:0 0 3px 0;color:#064e3b;">👋 ¿Qué deseas gestionar hoy?</h3>
             <p style="margin:0;font-size:12px;color:#64748b;">Selecciona una opción disponible para tu perfil:</p>
           </div>
-          <span id="badgeMetaDiariaInicio" style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;">🎯 Hoy: --</span>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
+            <span id="badgeMetaDiariaInicio" style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;">🎯 Hoy: --</span>
+            <button type="button" id="btnNotifPushInicio" onclick="solicitarPermisoNotificacionesNativasApp(true)" style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px;cursor:pointer;white-space:nowrap;">🔕 Activar Push</button>
+          </div>
         </div>
       </div>
 
@@ -350,6 +353,10 @@
           <input type="text" id="filtroCompBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Filtrar cliente..." oninput="renderizarCompromisosApp()">
         </div>
         <div id="resumenCompLbl" style="font-size:11.5px;font-weight:800;color:#047857;margin-top:8px;"></div>
+        <details id="tableroProductividadDetails" style="margin-top:10px;background:#f8fafc;border:1.5px solid #99f6e4;border-radius:10px;padding:8px 10px;">
+          <summary style="font-size:12px;font-weight:900;color:#065f46;cursor:pointer;">📊 Tablero Ejecutivo de Productividad por Cobrador y Unidad</summary>
+          <div id="tableroProductividadBox" style="margin-top:8px;"></div>
+        </details>
       </div>
       <div id="listaCompromisosBox"></div>
     </section>
@@ -611,7 +618,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwx-V_IYWvL1D1hVH0OFbua5Y3TTnjbUOfL8apDnK5Ge5YnSAwxVjOmtBPodofLC55r/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyyLoEhyjnlt1sgFs_lbt168KTgMnV9SH8V21GCogRa3L43t3lA5AC05kBQsuZee71L/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -723,7 +730,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v15) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v17) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -758,6 +765,176 @@
         refreshingSw = true;
         window.location.reload();
       });
+    }
+
+
+    // =========================================================================
+    // MOTOR DE NOTIFICACIONES PUSH NATIVAS Y RECORDATORIOS AUTOMÁTICOS (8AM / 2PM)
+    // =========================================================================
+    async function solicitarPermisoNotificacionesNativasApp(mostrarFeedback) {
+      if (!('Notification' in window)) {
+        if (mostrarFeedback) mostrarToast('ℹ️ Este navegador no soporta notificaciones nativas.');
+        return false;
+      }
+      if (Notification.permission === 'granted') {
+        actualizarEstadoBtnNotifApp();
+        if (mostrarFeedback) mostrarToast('🔔 Notificaciones nativas activas en este celular.');
+        return true;
+      }
+      if (Notification.permission !== 'denied') {
+        var perm = await Notification.requestPermission();
+        actualizarEstadoBtnNotifApp();
+        if (perm === 'granted') {
+          mostrarToast('🔔 ¡Notificaciones Push activadas! Recibirás alertas de compromisos y aperturas.');
+          dispararNotificacionNativaLocal('🔔 Cartera JR App', 'Notificaciones push activadas correctamente en este dispositivo.', 'jr-welcome');
+          return true;
+        }
+      }
+      if (mostrarFeedback) mostrarToast('⚠️ Permiso de notificaciones bloqueado en ajustes del navegador.');
+      return false;
+    }
+
+    function actualizarEstadoBtnNotifApp() {
+      var b = document.getElementById('btnNotifPushInicio');
+      if (!b || !('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        b.textContent = '🔔 Alertas Push: ON';
+        b.style.background = '#dcfce7';
+        b.style.color = '#166534';
+        b.style.borderColor = '#86efac';
+      } else {
+        b.textContent = '🔕 Activar Push';
+        b.style.background = '#fef3c7';
+        b.style.color = '#92400e';
+        b.style.borderColor = '#fcd34d';
+      }
+    }
+
+    async function dispararNotificacionNativaLocal(titulo, cuerpo, tagUnico) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        if ('serviceWorker' in navigator) {
+          var reg = swRegistrationGlobal || await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(titulo, {
+              body: cuerpo,
+              icon: './icon-192.png',
+              badge: './icon-192.png',
+              tag: tagUnico || ('jr-notif-' + Date.now()),
+              vibrate: [200, 100, 200],
+              renotify: true
+            });
+            return;
+          }
+        }
+        new Notification(titulo, { body: cuerpo, icon: './icon-192.png', tag: tagUnico });
+      } catch (e) {}
+    }
+
+    function obtenerFestivosColombiaAnioApp(anio) {
+      function fmtIso(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function trasladarLunes(y, mZero, day) {
+        var d = new Date(y, mZero, day, 12, 0, 0);
+        var dow = d.getDay();
+        if (dow === 1) return fmtIso(d);
+        var diff = dow === 0 ? 1 : (8 - dow);
+        d.setDate(d.getDate() + diff);
+        return fmtIso(d);
+      }
+      var fijos = [
+        anio + '-01-01', anio + '-05-01', anio + '-07-20',
+        anio + '-08-07', anio + '-12-08', anio + '-12-25'
+      ];
+      var emiliani = [
+        trasladarLunes(anio, 0, 6),  // Reyes
+        trasladarLunes(anio, 2, 19), // San José
+        trasladarLunes(anio, 5, 29), // San Pedro y San Pablo
+        trasladarLunes(anio, 7, 15), // Asunción
+        trasladarLunes(anio, 9, 12), // Día de la Raza
+        trasladarLunes(anio, 10, 1), // Todos los Santos
+        trasladarLunes(anio, 10, 11) // Independencia Cartagena
+      ];
+      // Pascua (Algoritmo Meeus/Jones/Butcher)
+      var a = anio % 19, b = Math.floor(anio / 100), c = anio % 100;
+      var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+      var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+      var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+      var m = Math.floor((a + 11 * h + 22 * l) / 451);
+      var mesP = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+      var diaP = ((h + l - 7 * m + 114) % 31) + 1;
+      var pascua = new Date(anio, mesP, diaP, 12, 0, 0);
+      function sumarDiasPascua(delta) {
+        var dt = new Date(pascua.getTime());
+        dt.setDate(dt.getDate() + delta);
+        return fmtIso(dt);
+      }
+      var movilesPascua = [
+        sumarDiasPascua(-3), // Jueves Santo
+        sumarDiasPascua(-2), // Viernes Santo
+        sumarDiasPascua(43), // Ascensión del Señor
+        sumarDiasPascua(64), // Corpus Christi
+        sumarDiasPascua(71)  // Sagrado Corazón
+      ];
+      var setF = {};
+      fijos.concat(emiliani, movilesPascua).forEach(function(iso) { setF[iso] = true; });
+      return setF;
+    }
+
+    function estaPermitidoAlertasColombiaApp() {
+      var ahora = new Date();
+      var dow = ahora.getDay(); // 0 = Domingo, 6 = Sábado
+      var hora = ahora.getHours();
+      var iso = ahora.getFullYear() + '-' + String(ahora.getMonth() + 1).padStart(2, '0') + '-' + String(ahora.getDate()).padStart(2, '0');
+      if (dow === 0) return false; // Domingo
+      if (dow === 6 && hora >= 14) return false; // Sábado desde las 2:00 PM
+      var festivos = obtenerFestivosColombiaAnioApp(ahora.getFullYear());
+      if (festivos[iso]) return false; // Festivo Colombia
+      return true;
+    }
+
+    async function ejecutarChequeoRecordatoriosAutomaticosCelular() {
+      if (!estaPermitidoAlertasColombiaApp()) return;
+      if (!sesionApp || !navigator.onLine) return;
+      try {
+        var ahora = new Date();
+        var hora = ahora.getHours();
+        var hoyStr = ahora.toISOString().split('T')[0];
+        var franja = hora < 13 ? 'AM_08' : 'PM_14';
+        var claveFranja = 'jr_push_comp_' + sesionApp.usuario + '_' + hoyStr + '_' + franja;
+
+        // 1. Verificar compromisos de HOY y enviar Push Nativa (una vez en franja mañana >=8am y una vez tarde >=2pm)
+        if (hora >= 8 && !localStorage.getItem(claveFranja)) {
+          var rComp = await llamarServidorAPI('compromisos_hoy_login', { usuario: sesionApp.usuario });
+          if (rComp && rComp.status === 'OK' && Array.isArray(rComp.compromisos) && rComp.compromisos.length > 0) {
+            var nHoy = rComp.compromisos.length;
+            var nReprog = rComp.compromisos.filter(function(x) { return x.alertaReprogramacion; }).length;
+            var msgPush = 'Tienes ' + nHoy + ' compromiso(s) programado(s) para gestionar HOY (' + hoyStr + ').' +
+              (nReprog > 0 ? (' ⚠️ ' + nReprog + ' con reprogramación múltiple.') : '');
+            await dispararNotificacionNativaLocal('⏰ Recordatorio Compromisos JR (' + (hora < 13 ? '8:00 AM' : '2:00 PM') + ')', msgPush, claveFranja);
+            localStorage.setItem(claveFranja, '1');
+          }
+        }
+
+        // 2. Verificar nuevas aperturas de correo en tiempo real (Hot Leads)
+        var rHist = await llamarServidorAPI('historia_notificaciones', { usuario: sesionApp.usuario, estado: 'PENDIENTE' });
+        if (rHist && rHist.status === 'OK' && Array.isArray(rHist.items) && rHist.items.length > 0) {
+          var ultimoIdGuardado = localStorage.getItem('jr_ultimo_hotlead_push_' + sesionApp.usuario) || '';
+          var topItem = rHist.items[0];
+          var idTop = (topItem.idClave || topItem.idEnvio || '') + '_' + (topItem.totalAperturas || 1);
+          if (idTop && idTop !== ultimoIdGuardado) {
+            localStorage.setItem('jr_ultimo_hotlead_push_' + sesionApp.usuario, idTop);
+            if (ultimoIdGuardado !== '') {
+              await dispararNotificacionNativaLocal(
+                '🔥 Cliente Abrió Correo (Hot Lead)',
+                (topItem.nombre || 'Cliente') + ' · Cta/Fact: ' + (topItem.cuenta || '') + ' acaba de leer su correo.',
+                'hotlead-' + idTop
+              );
+            }
+          }
+        }
+      } catch (e) {}
     }
 
     // Evitar que deslizar hacia abajo recargue accidentalmente si hay datos sin guardar o sin red
@@ -1179,6 +1356,7 @@
           '</div>' +
           '<div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + (c.deudor || '') + '</div>' +
           '<div style="font-size:12px;color:#334155;">🪪 ' + (c.cedula || '') + ' · 💰 Monto: <b style="color:#047857;">$' + (c.monto || '0') + '</b></div>' +
+          (c.alertaReprogramacion ? '<div style="font-size:11px;color:#b91c1c;background:#fee2e2;border:1px solid #fca5a5;display:inline-block;padding:2px 7px;border-radius:6px;font-weight:900;margin-top:3px;">🚨 Alerta: Reprogramado ' + c.reprogramacionesCount + ' veces</div>' : '') +
           (c.rolEnCompromiso ? '<div style="font-size:11px;color:#0f766e;font-weight:800;margin-top:2px;">🧑‍💼 ' + c.rolEnCompromiso + '</div>' : '') +
           (c.observaciones ? '<div style="font-size:11px;color:#64748b;margin-top:3px;">📝 ' + c.observaciones + '</div>' : '') +
           btnWa +
@@ -1189,6 +1367,7 @@
 
     async function verificarCompromisosHoyApp(mostrarSiVacio) {
       if (!sesionApp) return;
+      if (!mostrarSiVacio && !estaPermitidoAlertasColombiaApp()) return;
       try {
         var hoyIso = new Date().toISOString().split('T')[0];
         var listaHoy = [];
@@ -1227,6 +1406,13 @@
       document.getElementById('hdrUser').textContent = '👤 ' + (sesionApp.nombreCompleto || sesionApp.usuario);
       aplicarPermisosModulosApp();
       cambiarVistaApp('inicio');
+      // Activar y verificar Notificaciones Push Nativas y recordatorios 8AM/2PM + Hot Leads
+      actualizarEstadoBtnNotifApp();
+      solicitarPermisoNotificacionesNativasApp(false).then(function() {
+        ejecutarChequeoRecordatoriosAutomaticosCelular();
+      });
+      clearInterval(window._pushReminderInterval);
+      window._pushReminderInterval = setInterval(ejecutarChequeoRecordatoriosAutomaticosCelular, 15 * 60 * 1000);
       // Verificar y mostrar alerta de compromisos para el día de hoy
       verificarCompromisosHoyApp(false);
       // Sincronización automática sin intervención manual
@@ -2511,7 +2697,9 @@
         if (r && r.status === 'OK') {
           listaCompromisosApp = r.compromisos || [];
           var res = r.resumen || {};
-          document.getElementById('resumenCompLbl').textContent = 'Total: ' + (res.total || listaCompromisosApp.length) + ' · Pendientes: ' + (res.pendientes || 0) + ' · Cumplidos: ' + (res.cumplidos || 0);
+          var txtAlertaRep = (res.reprogramadosAlerta && res.reprogramadosAlerta > 0) ? (' · 🚨 ' + res.reprogramadosAlerta + ' Reprog. 2+x') : '';
+          document.getElementById('resumenCompLbl').textContent = 'Total: ' + (res.total || listaCompromisosApp.length) + ' · Pendientes: ' + (res.pendientes || 0) + ' · Cumplidos: ' + (res.cumplidos || 0) + ' · Efect: ' + (res.efectividadPct || 0) + '%' + txtAlertaRep;
+          renderizarTableroProductividadApp(r.productividad || []);
           renderizarCompromisosApp();
         } else {
           box.innerHTML = '<div class="card" style="color:#dc2626;">' + ((r && r.mensaje) || 'Sin datos disponibles offline.') + '</div>';
@@ -2519,6 +2707,34 @@
       } catch (e) {
         box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
       }
+    }
+
+    function renderizarTableroProductividadApp(listaProd) {
+      var box = document.getElementById('tableroProductividadBox');
+      if (!box) return;
+      if (!Array.isArray(listaProd) || listaProd.length === 0) {
+        box.innerHTML = '<div style="font-size:11.5px;color:#64748b;">Sin datos de productividad disponibles.</div>';
+        return;
+      }
+      box.innerHTML = listaProd.map(function(p) {
+        var colorEfect = p.efectividadPct >= 70 ? '#16a34a' : (p.efectividadPct >= 40 ? '#d97706' : '#dc2626');
+        var badgeRep = (p.reprogramadosMultiples && p.reprogramadosMultiples > 0)
+          ? '<span style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:900;">🚨 ' + p.reprogramadosMultiples + ' reprog. 2+x</span>'
+          : '';
+        return '<div style="background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid ' + colorEfect + ';border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:11.5px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<b style="color:#0f172a;">🧑‍💼 ' + (p.nombreCobrador || p.usuario) + ' <span style="color:#0f766e;font-size:10.5px;">(' + (p.unidad || '') + ')</span></b>' +
+            '<span style="background:' + colorEfect + ';color:#fff;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:900;">' + p.efectividadPct + '% Efect.</span>' +
+          '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;color:#334155;font-size:11px;">' +
+            '<span>📋 Total: <b>' + p.total + '</b></span>' +
+            '<span>⏳ Pend: <b>' + p.pendientes + '</b></span>' +
+            '<span style="color:#15803d;">✅ Cump: <b>' + p.cumplidos + '</b></span>' +
+            '<span style="color:#b91c1c;">❌ Incump: <b>' + p.incumplidos + '</b></span>' +
+            badgeRep +
+          '</div>' +
+        '</div>';
+      }).join('');
     }
 
     function renderizarCompromisosApp() {
@@ -2547,13 +2763,19 @@
       box.innerHTML = filtrados.map(function(c) {
         var clsEst = c.estado === 'CUMPLIDO' ? 'ok' : (c.estado === 'INCUMPLIDO' ? 'bad' : '');
         var esHoy = ((c.fechaPrometida || '').substring(0, 10) === hoyIso) && (c.estado === 'PENDIENTE' || c.estado === 'VENCIDO / POR GESTIONAR');
+        var nRep = parseInt(c.reprogramacionesCount || 0, 10) || 0;
         var tagHoy = esHoy ? '<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;margin-left:4px;">⏰ HOY</span>' : '';
-        var cardBorder = esHoy ? 'border:2px solid #f59e0b;border-left:6px solid #d97706;background:#fffbeb;' : '';
+        var tagReprog = nRep >= 2
+          ? '<span style="background:#fee2e2;color:#991b1b;border:1px solid #ef4444;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;margin-left:4px;">🚨 Reprog. ' + nRep + 'x</span>'
+          : (nRep === 1 ? '<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:800;margin-left:4px;">🔄 Reprog. 1x</span>' : '');
+        var cardBorder = nRep >= 2
+          ? 'border:2px solid #ef4444;border-left:6px solid #b91c1c;background:#fef2f2;'
+          : (esHoy ? 'border:2px solid #f59e0b;border-left:6px solid #d97706;background:#fffbeb;' : '');
         var btnEliminarHtml = puedeEliminarComp
           ? '<button type="button" style="background:#7f1d1d;" onclick="eliminarCompromisoApp(\'' + c.id + '\')">🗑️ Eliminar</button>'
           : '';
         return '<div class="comp-card" style="' + cardBorder + '">' +
-          '<div class="comp-top"><span style="font-size:11.5px;font-weight:800;color:#0f766e;">📅 ' + c.fechaPrometida + tagHoy + ' · ' + c.unidad + '</span><span class="badge-est ' + clsEst + '">' + c.estado + '</span></div>' +
+          '<div class="comp-top"><span style="font-size:11.5px;font-weight:800;color:#0f766e;">📅 ' + c.fechaPrometida + tagHoy + tagReprog + ' · ' + c.unidad + '</span><span class="badge-est ' + clsEst + '">' + c.estado + '</span></div>' +
           '<div style="font-size:14px;font-weight:900;color:#0f172a;">👤 ' + c.deudor + '</div>' +
           '<div style="font-size:12px;color:#475569;margin-top:2px;">🪪 ' + c.cedula + ' · 🧾 Fact: <b>' + c.factura + '</b> · 💰 <b>$' + c.monto + '</b></div>' +
           (c.rolEnCompromiso
