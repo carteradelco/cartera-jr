@@ -263,7 +263,7 @@
             <div class="selector-title" style="color:#0f766e;">Compromisos Activos</div>
             <span id="badgeCompHoyInicio" onclick="event.stopPropagation(); verificarCompromisosHoyApp(true);" style="background:#fef3c7;color:#92400e;font-size:10px;font-weight:900;padding:3px 7px;border-radius:999px;">⏰ Hoy</span>
           </div>
-          <div class="selector-desc">Ver compromisos pendientes (más reciente primero), marcar cumplidos, incumplidos o reprogramar.</div>
+          <div class="selector-desc">Ver compromisos en orden de vencimiento (más próximos primero), marcar cumplidos, incumplidos o reprogramar.</div>
         </div>
       </button>
 
@@ -723,7 +723,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v13) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v14) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -2529,10 +2529,10 @@
         if (!q) return true;
         return (c.deudor + ' ' + c.cedula + ' ' + c.factura).toLowerCase().indexOf(q) !== -1;
       }).slice().sort(function(a, b) {
-        // Ordenar por fecha prometida: la más reciente primero y la más lejana de último
+        // Ordenar por fecha de vencimiento: los más próximos/recientes primero y los más lejanos de último
         var fa = (a.fechaPrometida || '').toString().substring(0, 10);
         var fb = (b.fechaPrometida || '').toString().substring(0, 10);
-        return fb.localeCompare(fa);
+        return fa.localeCompare(fb);
       });
       if (filtrados.length === 0) {
         box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">No hay compromisos para mostrar.</div>';
