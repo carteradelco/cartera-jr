@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cartera-jr-pwa-v11';
+const CACHE_NAME = 'cartera-jr-pwa-v12';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

@@ -190,6 +190,18 @@
     </div>
   </div>
 
+  <!-- MODAL ALERTA BLOQUEO ANTI-DUPLICADO / REGLA 3 DÍAS -->
+  <div id="modalAlertaBloqueo3Dias" class="modal-bg" style="z-index:10007;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet" style="border-top:5px solid #dc2626;">
+      <div class="modal-hdr">
+        <h3 style="color:#b91c1c;">⛔ Envío Bloqueado (Regla 3 Días)</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div id="textoAlertaBloqueo3Dias" style="background:#fef2f2;border:1.5px solid #f87171;border-radius:12px;padding:12px;font-size:13px;color:#7f1d1d;line-height:1.45;margin-bottom:14px;font-weight:700;"></div>
+      <button type="button" class="btn-main" style="background:#b91c1c;" onclick="cerrarModales()">Entendido</button>
+    </div>
+  </div>
+
   <!-- MODAL ALERTA DE COMPROMISOS PARA EL DÍA DE HOY -->
   <div id="modalAlertaCompromisosHoy" class="modal-bg" style="z-index:10004;" onclick="if(event.target===this) cerrarModales()">
     <div class="modal-sheet">
@@ -598,7 +610,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyiuwlvDYkPIB0ihxZZAIrpzSWEcIlHprxN5bdLDk3xYew-ww-mP-gn7DdjVPD3RtJH/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrUSAW3BaHe1pCCfwcAV8hISUR9DoSVWOgxMdF0jniKZM-YB1JKwDvJs7DMtWESO6h/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -613,13 +625,48 @@
     var swRegistrationGlobal = null;
     var deferredInstallPrompt = null;
 
+    function esAppYaInstalada() {
+      try {
+        if (window.matchMedia('(display-mode: standalone)').matches) return true;
+        if (window.matchMedia('(display-mode: fullscreen)').matches) return true;
+        if (window.matchMedia('(display-mode: minimal-ui)').matches) return true;
+        if (window.navigator.standalone === true) return true;
+        if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
+        if (localStorage.getItem('jr_pwa_instalada') === '1') return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function actualizarVisibilidadInstalarApp() {
+      var instalada = esAppYaInstalada();
+      var b1 = document.getElementById('btnInstalarPwaHdr');
+      var b2 = document.getElementById('btnInstalarPwaLogin');
+      var cardBottom = document.getElementById('installBottomCard');
+      if (instalada) {
+        if (b1) b1.style.display = 'none';
+        if (b2) b2.style.display = 'none';
+        if (cardBottom) cardBottom.style.display = 'none';
+      } else {
+        if (cardBottom) cardBottom.style.display = 'block';
+        if (b2) b2.style.display = 'block';
+      }
+    }
+
+    window.addEventListener('appinstalled', function() {
+      try { localStorage.setItem('jr_pwa_instalada', '1'); } catch (e) {}
+      actualizarVisibilidadInstalarApp();
+      mostrarToast('✅ Cartera JR App instalada correctamente.');
+    });
+
     window.addEventListener('beforeinstallprompt', function(e) {
       e.preventDefault();
       deferredInstallPrompt = e;
-      var b1 = document.getElementById('btnInstalarPwaHdr');
-      var b2 = document.getElementById('btnInstalarPwaLogin');
-      if (b1) b1.style.display = 'inline-block';
-      if (b2) b2.style.display = 'block';
+      if (!esAppYaInstalada()) {
+        var b1 = document.getElementById('btnInstalarPwaHdr');
+        var b2 = document.getElementById('btnInstalarPwaLogin');
+        if (b1) b1.style.display = 'inline-block';
+        if (b2) b2.style.display = 'block';
+      }
     });
 
     async function instalarPwaNativa() {
@@ -627,6 +674,8 @@
         deferredInstallPrompt.prompt();
         var choice = await deferredInstallPrompt.userChoice;
         if (choice && choice.outcome === 'accepted') {
+          try { localStorage.setItem('jr_pwa_instalada', '1'); } catch (e) {}
+          actualizarVisibilidadInstalarApp();
           mostrarToast('✅ Instalando Cartera JR App...');
         }
         deferredInstallPrompt = null;
@@ -703,6 +752,7 @@
         localStorage.setItem('jr_pwa_outbox_queue', JSON.stringify(arr || []));
       } catch (e) {}
       actualizarIndicadoresRedYCola();
+      actualizarVisibilidadInstalarApp();
       if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) { var ic = document.getElementById('installBottomCard'); if (ic) ic.style.display = 'none'; var il = document.getElementById('btnInstalarPwaLogin'); if (il) il.style.display = 'none'; }
     }
 
@@ -847,6 +897,7 @@
     async function sincronizarTodoAutomatico(silencioso) {
       if (!sesionApp || !navigator.onLine) {
         actualizarIndicadoresRedYCola();
+      actualizarVisibilidadInstalarApp();
         return;
       }
       try {
@@ -859,6 +910,7 @@
             localStorage.setItem('jr_pwa_usuarios_asignacion', JSON.stringify(r.usuariosAsignacion));
           }
           actualizarIndicadoresRedYCola();
+      actualizarVisibilidadInstalarApp();
           if (!silencioso) {
             mostrarToast('✅ Base y plantillas actualizadas automáticamente.');
           }
@@ -887,6 +939,7 @@
 
     window.addEventListener('online', function() {
       actualizarIndicadoresRedYCola();
+      actualizarVisibilidadInstalarApp();
       mostrarToast('🟢 Internet restablecido · Sincronizando datos...');
       procesarColaOfflineApp(false).then(function() {
         sincronizarTodoAutomatico(true);
@@ -895,6 +948,7 @@
 
     window.addEventListener('offline', function() {
       actualizarIndicadoresRedYCola();
+      actualizarVisibilidadInstalarApp();
       mostrarToast('🟠 Modo sin internet activo · Tus registros se guardarán localmente.');
     });
 
@@ -918,6 +972,7 @@
         } catch (e) {}
       }
       actualizarIndicadoresRedYCola();
+      actualizarVisibilidadInstalarApp();
     });
 
     async function iniciarSesionApp(e) {
@@ -961,19 +1016,34 @@
       var perms = Array.isArray(sesionApp.permisos) ? sesionApp.permisos : [];
       function tieneP(p) { return esPrin || perms.indexOf(p) !== -1; }
 
+      var okCartera = tieneP('cartera_cliente') || tieneP('cartera_cargar_pdf');
+      var okCompromisos = tieneP('compromisos_pago');
+      var okMetas = tieneP('metas_recaudo') && (sesionApp.mostrarMetas !== false);
+      var okColaWa = tieneP('cola_whatsapp');
+      var okHistoria = tieneP('historia_notificaciones');
+      var okRespuestas = tieneP('respuestas_clientes');
+      var okEnvioUnico = tieneP('envio_unico');
+
       var mapCards = [
-        { id: 'cardModCartera', ok: tieneP('cartera_cliente') || tieneP('cartera_cargar_pdf') },
-        { id: 'cardModCompromisos', ok: tieneP('compromisos_pago') || tieneP('cartera_cliente') },
-        { id: 'cardModMetas', ok: tieneP('metas_recaudo') && (sesionApp.mostrarMetas !== false) },
-        { id: 'cardModColaWa', ok: tieneP('cola_whatsapp') || tieneP('cartera_cliente') },
-        { id: 'cardModHistoria', ok: tieneP('historia_notificaciones') },
-        { id: 'cardModRespuestas', ok: tieneP('respuestas_clientes') },
-        { id: 'cardModEnvioUnico', ok: tieneP('envio_unico') }
+        { id: 'cardModCartera', ok: okCartera },
+        { id: 'cardModCompromisos', ok: okCompromisos },
+        { id: 'cardModMetas', ok: okMetas },
+        { id: 'cardModColaWa', ok: okColaWa },
+        { id: 'cardModHistoria', ok: okHistoria },
+        { id: 'cardModRespuestas', ok: okRespuestas },
+        { id: 'cardModEnvioUnico', ok: okEnvioUnico }
       ];
       mapCards.forEach(function(m) {
         var el = document.getElementById(m.id);
         if (el) el.style.display = m.ok ? 'flex' : 'none';
       });
+
+      var bCar = document.getElementById('bNavCartera');
+      var bCom = document.getElementById('bNavCompromisos');
+      var bMet = document.getElementById('bNavMetas');
+      if (bCar) bCar.style.display = okCartera ? 'flex' : 'none';
+      if (bCom) bCom.style.display = okCompromisos ? 'flex' : 'none';
+      if (bMet) bMet.style.display = okMetas ? 'flex' : 'none';
     }
 
     function abrirModalRecuperarClaveApp() {
@@ -1800,13 +1870,18 @@
         '</div>';
       }).join('');
 
-      // Indicador "⚠️ Ya gestionado hoy (...)" idéntico a la plataforma web
+      // Indicador "⚠️ Ya gestionado hoy (...)" y bloqueo de 3 días por obligación/factura
       var g24 = Array.isArray(item.gestiones24h) ? item.gestiones24h : [];
+      var chkB3 = verificarBloqueo3DiasApp(item);
       var banner24Html = '';
       if (g24.length > 0) {
         var g0 = g24[0];
-        banner24Html = '<div style="margin-top:7px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:800;">' +
-          '⚠️ Ya gestionado hoy (' + (g0.canal || 'Gestión') + ' - ' + (g0.fechaHora || '') + ')' +
+        banner24Html = '<div style="margin-top:7px;background:#fef3c7;border:1.5px solid #f59e0b;color:#92400e;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:800;">' +
+          '⚠️ Ya gestionado hoy (' + (g0.canal || 'Gestión') + ' - ' + (g0.fechaHora || '') + ') · Bloqueo activo 3 días para Factura ' + (item.factura || '') +
+        '</div>';
+      } else if (chkB3.bloqueado) {
+        banner24Html = '<div style="margin-top:7px;background:#fee2e2;border:1.5px solid #f87171;color:#991b1b;border-radius:8px;padding:6px 9px;font-size:11.5px;font-weight:800;">' +
+          chkB3.mensaje +
         '</div>';
       }
 
@@ -2132,7 +2207,80 @@
 
     var destinatarioCodeudorActual = null;
 
+    function mostrarAlertaBloqueo3DiasApp(mensaje) {
+      var boxTxt = document.getElementById('textoAlertaBloqueo3Dias');
+      if (boxTxt) boxTxt.textContent = mensaje;
+      var modal = document.getElementById('modalAlertaBloqueo3Dias');
+      if (modal) modal.classList.add('open');
+      mostrarToast(mensaje);
+    }
+
+    function obtenerMapaEnvios3DiasLocalApp() {
+      try {
+        var raw = localStorage.getItem('jr_pwa_envios_3dias_map');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function registrarEnvio3DiasLocalApp(item, canal) {
+      if (!item) return;
+      try {
+        var map = obtenerMapaEnvios3DiasLocalApp();
+        var fac = (item.factura || '').toString().replace(/[.,\s-]/g, '');
+        var ced = (item.cedula || '').toString().replace(/[.,\s-]/g, '');
+        var key = fac + '|' + ced;
+        var ahoraMs = Date.now();
+        var proxDate = new Date(ahoraMs + (3 * 24 * 3600 * 1000));
+        map[key] = {
+          ts: ahoraMs,
+          canal: canal || 'Mensaje',
+          fechaStr: new Date(ahoraMs).toLocaleString(),
+          proximaFechaStr: proxDate.toLocaleString(),
+          factura: fac,
+          cedula: ced
+        };
+        localStorage.setItem('jr_pwa_envios_3dias_map', JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function verificarBloqueo3DiasApp(item) {
+      if (!item) return { bloqueado: false, mensaje: '' };
+      if (item.bloqueo3Dias && item.bloqueo3Dias.bloqueado) {
+        return item.bloqueo3Dias;
+      }
+      var fac = (item.factura || '').toString().replace(/[.,\s-]/g, '');
+      var ced = (item.cedula || '').toString().replace(/[.,\s-]/g, '');
+      var map = obtenerMapaEnvios3DiasLocalApp();
+      var regLocal = map[fac + '|' + ced];
+      var tresDiasMs = 3 * 24 * 3600 * 1000;
+      if (regLocal && regLocal.ts && (Date.now() - regLocal.ts) < tresDiasMs) {
+        var esHoy = (new Date(regLocal.ts).toDateString() === new Date().toDateString());
+        var msg = esHoy
+          ? '⛔ BLOQUEO ANTI-DUPLICADO: A este cliente ya se le envió un mensaje HOY (' + regLocal.fechaStr + ' por ' + regLocal.canal + ') para la obligación/factura ' + fac + '. Solo se permite enviar otro mensaje 3 días después (a partir del ' + regLocal.proximaFechaStr + ').'
+          : '⛔ BLOQUEO REGLA 3 DÍAS: Ya se envió un mensaje el ' + regLocal.fechaStr + ' (' + regLocal.canal + ') para la obligación/factura ' + fac + '. Debe esperar 3 días entre mensajes (habilitado: ' + regLocal.proximaFechaStr + ').';
+        return { bloqueado: true, esHoy: esHoy, info: regLocal, mensaje: msg };
+      }
+      var g24 = Array.isArray(item.gestiones24h) ? item.gestiones24h : [];
+      if (g24.length > 0) {
+        var g0 = g24[0];
+        return {
+          bloqueado: true,
+          esHoy: true,
+          mensaje: '⛔ BLOQUEO ANTI-DUPLICADO: A este cliente ya se le envió un mensaje HOY (' + (g0.fechaHora || '') + ' por ' + (g0.canal || 'Gestión') + ') para la obligación/factura ' + fac + '. Solo se permite enviar otro mensaje 3 días después.'
+        };
+      }
+      return { bloqueado: false, mensaje: '' };
+    }
+
     function abrirModalCorreoApp() {
+      if (!clienteActual) return;
+      var chk3 = verificarBloqueo3DiasApp(clienteActual);
+      if (chk3.bloqueado) {
+        mostrarAlertaBloqueo3DiasApp(chk3.mensaje);
+        return;
+      }
       destinatarioCodeudorActual = null;
       modoMensajeApp = 'correo';
       document.getElementById('mMsgTitulo').textContent = '📧 Enviar Correo al Titular';
@@ -2163,6 +2311,12 @@
     }
 
     function abrirModalWhatsAppApp() {
+      if (!clienteActual) return;
+      var chk3Wa = verificarBloqueo3DiasApp(clienteActual);
+      if (chk3Wa.bloqueado) {
+        mostrarAlertaBloqueo3DiasApp(chk3Wa.mensaje);
+        return;
+      }
       modoMensajeApp = 'whatsapp';
       document.getElementById('mMsgTitulo').textContent = '📲 Enviar WhatsApp al Cliente';
       document.getElementById('mMsgAsuntoBox').style.display = 'none';
@@ -2228,8 +2382,19 @@
             'Correo: ' + clienteActual.deudor,
             '🟠 Sin internet: Correo encolado y se enviará automáticamente al volver la conexión.'
           );
+          if (r.status === 'BLOQUEADO_3DIAS') {
+            clienteActual.bloqueo3Dias = { bloqueado: true, esHoy: true, info: r.infoBloqueo, mensaje: r.mensaje };
+            cerrarModales();
+            mostrarAlertaBloqueo3DiasApp(r.mensaje);
+            renderizarClienteApp(window._resultadosClienteCache || [clienteActual]);
+            return;
+          }
           mostrarToast(r.mensaje || 'Correo procesado.');
           if (r.status === 'OK' || r.status === 'OFFLINE_QUEUED') {
+            if (!esParaCod) {
+              registrarEnvio3DiasLocalApp(clienteActual, 'Correo');
+              clienteActual.bloqueo3Dias = verificarBloqueo3DiasApp(clienteActual);
+            }
             if (clienteActual.timelineCliente) {
               clienteActual.timelineCliente.unshift({
                 icono: '✉️',
@@ -2255,7 +2420,10 @@
             plantilla: document.getElementById('mMsgPlantilla').value,
             mensaje: msg
           };
+          registrarEnvio3DiasLocalApp(clienteActual, 'WhatsApp');
+          clienteActual.bloqueo3Dias = verificarBloqueo3DiasApp(clienteActual);
           ejecutarConRespaldoOffline('registrar_whatsapp', payloadWa, 'WhatsApp: ' + clienteActual.deudor);
+          renderizarClienteApp(window._resultadosClienteCache || [clienteActual]);
           cerrarModales();
           window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank');
         }
