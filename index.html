@@ -372,15 +372,15 @@
           <h3 style="margin:0;font-size:15px;color:#065f46;">🎯 Metas CREDIJR</h3>
           <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="cargarMetasApp(true)">↻ Actualizar</button>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div id="metaResumenBox" style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:10px;text-align:center;">
-            <div style="font-size:10px;font-weight:800;color:#065f46;text-transform:uppercase;">📅 Meta del Mes (Col I)</div>
-            <div id="metaTotalFaltanteLbl" style="font-size:18px;font-weight:900;color:#b91c1c;margin:4px 0;">⏳...</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;">
+          <div id="metaResumenBox" style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:10.5px;font-weight:800;color:#065f46;text-transform:uppercase;">📅 Meta del Mes</div>
+            <div id="metaTotalFaltanteLbl" style="font-size:17px;font-weight:900;color:#b91c1c;margin:6px 0;">⏳...</div>
             <div id="metaEstadoMesLbl" style="font-size:10px;font-weight:900;color:#065f46;">--</div>
           </div>
-          <div style="background:#f0f9ff;border:1.5px solid #7dd3fc;border-radius:12px;padding:10px;text-align:center;">
-            <div style="font-size:10px;font-weight:800;color:#0369a1;text-transform:uppercase;">⚡ Primeros 15 Días (Col K)</div>
-            <div id="metaTotal15FaltanteLbl" style="font-size:18px;font-weight:900;color:#0369a1;margin:4px 0;">⏳...</div>
+          <div style="background:#f0f9ff;border:1.5px solid #7dd3fc;border-radius:12px;padding:10px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;">
+            <div style="font-size:10.5px;font-weight:800;color:#0369a1;text-transform:uppercase;">⚡ Primeros 15 Días</div>
+            <div id="metaTotal15FaltanteLbl" style="font-size:17px;font-weight:900;color:#0369a1;margin:6px 0;">⏳...</div>
             <div id="metaEstado15Lbl" style="font-size:10px;font-weight:900;color:#0369a1;">--</div>
           </div>
         </div>
@@ -642,7 +642,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzhmtfwJA0FSkQDRDgC04Jdl7dfgePMArawZyqGnuU2tCnNq6ZhutMY1tfQduiARKTG/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwluKPP0UjgHAsNzHjTdY2_qMNjAXWjbEBOIxbr3DBq5YODoiQaP7YMz_2VWchco8_B/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -754,7 +754,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v20) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v21) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1846,22 +1846,46 @@
         listEl.innerHTML = '';
         return;
       }
-      totEl.textContent = res.totalFaltanteTexto || '$0';
-      totEl.style.color = (res.totalFaltante <= 0) ? '#15803d' : '#b91c1c';
-      if (tot15El) {
-        tot15El.textContent = res.totalFaltante15Texto || '$0';
-        tot15El.style.color = (res.totalFaltante15 <= 0) ? '#15803d' : '#0369a1';
+      var diaActualMes = parseInt(res.diaMes || new Date().getDate(), 10);
+      var ultDiaMes = parseInt(res.ultimoDiaMes || 31, 10);
+      var pasoDia15 = diaActualMes > 15;
+      var pasoFinMes = diaActualMes > ultDiaMes;
+
+      var okGM = res.estadoGlobalMes === 'META CUMPLIDA';
+      var noGM = res.estadoGlobalMes === 'NO CUMPLIDA';
+      if (pasoFinMes) {
+        totEl.textContent = okGM ? '✅ CUMPLIDA' : '❌ NO CUMPLIDA';
+        totEl.style.color = okGM ? '#15803d' : '#b91c1c';
+      } else {
+        totEl.textContent = res.totalFaltanteTexto || '$0';
+        totEl.style.color = (res.totalFaltante <= 0) ? '#15803d' : '#b91c1c';
       }
       if (estMesEl) {
-        var okGM = res.estadoGlobalMes === 'META CUMPLIDA';
-        estMesEl.textContent = okGM ? '✅ META CUMPLIDA' : (res.estadoGlobalMes === 'NO CUMPLIDA' ? '❌ NO CUMPLIDA' : ('⏳ ' + (res.estadoGlobalMes || '')));
+        estMesEl.textContent = okGM ? '✅ META CUMPLIDA' : (noGM ? '❌ NO CUMPLIDA' : ('⏳ ' + (res.estadoGlobalMes || '')));
         estMesEl.style.color = okGM ? '#15803d' : '#b91c1c';
       }
-      if (est15El) {
-        var okG15 = res.estadoGlobal15 === 'META CUMPLIDA';
-        est15El.textContent = okG15 ? '✅ META CUMPLIDA' : (res.estadoGlobal15 === 'NO CUMPLIDA' ? '❌ NO CUMPLIDA' : ('⏳ ' + (res.estadoGlobal15 || '')));
-        est15El.style.color = okG15 ? '#15803d' : '#0369a1';
+
+      var okG15 = res.estadoGlobal15 === 'META CUMPLIDA';
+      var noG15 = res.estadoGlobal15 === 'NO CUMPLIDA';
+      if (tot15El) {
+        if (pasoDia15) {
+          tot15El.textContent = okG15 ? '✅ CUMPLIDA' : '❌ NO CUMPLIDA';
+          tot15El.style.color = okG15 ? '#15803d' : '#b91c1c';
+        } else {
+          tot15El.textContent = res.totalFaltante15Texto || '$0';
+          tot15El.style.color = (res.totalFaltante15 <= 0) ? '#15803d' : '#0369a1';
+        }
       }
+      if (est15El) {
+        if (pasoDia15) {
+          est15El.textContent = '🔒 Cierre día 15';
+          est15El.style.color = '#475569';
+        } else {
+          est15El.textContent = okG15 ? '✅ META CUMPLIDA' : (noG15 ? '❌ NO CUMPLIDA' : ('⏳ ' + (res.estadoGlobal15 || '')));
+          est15El.style.color = okG15 ? '#15803d' : (noG15 ? '#b91c1c' : '#0369a1');
+        }
+      }
+
       modoEl.textContent = (res.mesActualNombre ? (res.mesActualNombre + ' · ') : '') + (res.modoVista || 'CREDIJR');
       fecEl.textContent = '🕒 Últ. act: ' + (res.fechaActualizacion || '--');
 
@@ -1883,23 +1907,40 @@
       listEl.innerHTML = items.map(function(it) {
         var cob = (it.cobrador && it.cobrador !== 'Sin cobrador') ? ('👤 ' + it.cobrador) : '';
         var pct = it.metaPct ? (' · Meta: ' + it.metaPct) : '';
-        var badge15 = it.cumplida15Dias
-          ? '<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:900;">✅ 15 Días: META CUMPLIDA</span>'
-          : '<span style="background:#e0f2fe;color:#0369a1;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">⚡ 15 Días: ' + (it.estado15Dias || 'EN CURSO') + '</span>';
-        var badgeMes = it.cumplidaMetaMes
-          ? '<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:900;">✅ Mes: META CUMPLIDA</span>'
-          : '<span style="background:#fee2e2;color:#991b1b;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">📅 Mes: ' + (it.estadoMetaMes || 'EN CURSO') + '</span>';
+
+        var valMesHtml = pasoFinMes
+          ? '<div style="font-size:13px;font-weight:900;color:' + (it.cumplidaMetaMes ? '#15803d' : '#b91c1c') + ';margin:3px 0;">' + (it.cumplidaMetaMes ? '✅ META CUMPLIDA' : '❌ NO CUMPLIDA') + '</div>'
+          : '<div style="font-size:14px;font-weight:900;color:' + (it.cumplidaMetaMes ? '#15803d' : '#dc2626') + ';margin:3px 0;">' + it.faltanteTexto + '</div>';
+
+        var subMesHtml = it.cumplidaMetaMes
+          ? '<div style="display:inline-block;background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:900;">✅ META CUMPLIDA</div>'
+          : '<div style="display:inline-block;background:#fee2e2;color:#991b1b;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:800;">📅 ' + (it.estadoMetaMes || 'EN CURSO') + '</div>';
+
+        var val15Html = pasoDia15
+          ? '<div style="font-size:13px;font-weight:900;color:' + (it.cumplida15Dias ? '#15803d' : '#b91c1c') + ';margin:3px 0;">' + (it.cumplida15Dias ? '✅ META CUMPLIDA' : '❌ NO CUMPLIDA') + '</div>'
+          : '<div style="font-size:14px;font-weight:900;color:' + (it.cumplida15Dias ? '#15803d' : '#0369a1') + ';margin:3px 0;">' + (it.faltante15Texto || '$0') + '</div>';
+
+        var sub15Html = pasoDia15
+          ? '<div style="display:inline-block;background:#f1f5f9;color:#475569;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:800;">🔒 Cierre día 15</div>'
+          : (it.cumplida15Dias
+              ? '<div style="display:inline-block;background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:900;">✅ META CUMPLIDA</div>'
+              : '<div style="display:inline-block;background:#e0f2fe;color:#0369a1;padding:2px 7px;border-radius:999px;font-size:9.5px;font-weight:800;">⚡ ' + (it.estado15Dias || 'EN CURSO') + '</div>');
 
         return '<div class="card" style="margin-bottom:8px;border-left:4px solid #0f766e;">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-            '<div style="font-size:13.5px;font-weight:900;color:#064e3b;">🏢 ' + it.sucursal + '</div>' +
+          '<div style="font-size:13.5px;font-weight:900;color:#064e3b;">🏢 ' + it.sucursal + '</div>' +
+          '<div style="font-size:11.5px;color:#475569;margin:2px 0 7px 0;">' + cob + pct + '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;">' +
+            '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;">' +
+              '<div style="font-size:9.5px;font-weight:800;color:#065f46;text-transform:uppercase;">📅 Meta del Mes</div>' +
+              valMesHtml +
+              '<div>' + subMesHtml + '</div>' +
+            '</div>' +
+            '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:8px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;">' +
+              '<div style="font-size:9.5px;font-weight:800;color:#0369a1;text-transform:uppercase;">⚡ Primeros 15 Días</div>' +
+              val15Html +
+              '<div>' + sub15Html + '</div>' +
+            '</div>' +
           '</div>' +
-          '<div style="font-size:11.5px;color:#475569;margin:2px 0 6px 0;">' + cob + pct + '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:7px;margin-bottom:6px;">' +
-            '<div><div style="font-size:9.5px;font-weight:800;color:#065f46;">📅 META MES (COL I)</div><div style="font-size:13.5px;font-weight:900;color:' + (it.cumplidaMetaMes ? '#15803d' : '#dc2626') + ';">' + it.faltanteTexto + '</div></div>' +
-            '<div><div style="font-size:9.5px;font-weight:800;color:#0369a1;">⚡ META 15 DÍAS (COL K)</div><div style="font-size:13.5px;font-weight:900;color:' + (it.cumplida15Dias ? '#15803d' : '#0369a1') + ';">' + (it.faltante15Texto || '$0') + '</div></div>' +
-          '</div>' +
-          '<div style="display:flex;gap:5px;flex-wrap:wrap;">' + badge15 + ' ' + badgeMes + '</div>' +
         '</div>';
       }).join('');
     }
