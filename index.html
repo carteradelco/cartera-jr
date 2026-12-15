@@ -326,6 +326,9 @@
 
     <!-- 2. MÓDULO CARTERA CLIENTE -->
     <section id="viewCartera" class="view-section">
+      <div id="appFechasCargueCarteraBox" style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:8px 11px;font-size:11px;color:#065f46;font-weight:800;">
+        📅 Cargue de Cartera: <span id="appFechasCargueCarteraLbl" style="font-weight:700;color:#0f172a;">⏳ Verificando fechas...</span>
+      </div>
       <div class="card">
         <label style="font-size:11px;font-weight:800;color:#064e3b;text-transform:uppercase;">🔎 Buscar Cédula, Deudor o Factura:</label>
         <div class="search-row">
@@ -620,7 +623,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby39EmGUgCCU1jmuUuSMFWNK8G7wZ0zbPzWfn7PevMbRLwVGktlWgUDSrNuB-w-Vu5P/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzjnBdtPa2SSbHdi0n_wu1U6dPGEBjxdibEIcgDSbfmBBZ1BmxHFS86N7F9NTi8l0g/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -732,7 +735,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v18) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v19) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -990,6 +993,43 @@
       guardarColaOffline(cola);
     }
 
+    function renderizarFechasCargueCarteraApp(metaObj) {
+      var lbl = document.getElementById('appFechasCargueCarteraLbl');
+      var infoHome = document.getElementById('offlineInfoBox');
+      if (!metaObj) {
+        try {
+          var rawB = localStorage.getItem('jr_pwa_base_offline');
+          if (rawB) {
+            var pB = JSON.parse(rawB);
+            if (pB && pB.meta) metaObj = pB.meta;
+          }
+        } catch (e) {}
+      }
+      var cargasMap = (metaObj && metaObj.cargasPorEmpresa && typeof metaObj.cargasPorEmpresa === 'object') ? metaObj.cargasPorEmpresa : {};
+      var keys = Object.keys(cargasMap).sort();
+      var resumenHtml = '';
+      var resumenTxt = '';
+      if (keys.length > 0) {
+        resumenHtml = keys.map(function(k) {
+          var f = (cargasMap[k] && cargasMap[k].fechaCarga) || (metaObj && metaObj.fechaCarga) || '';
+          return '<span style="display:inline-block;background:#ffffff;border:1px solid #a7f3d0;border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0;">🏢 <b>' + k + ':</b> ' + f + '</span>';
+        }).join(' ');
+        resumenTxt = keys.map(function(k) {
+          var f = (cargasMap[k] && cargasMap[k].fechaCarga) || (metaObj && metaObj.fechaCarga) || '';
+          return '🏢 ' + k + ': ' + f;
+        }).join(' · ');
+      } else if (metaObj && metaObj.fechaCarga) {
+        resumenHtml = '<span>' + (metaObj.empresaActualizada ? ('🏢 <b>' + metaObj.empresaActualizada + ':</b> ') : '') + metaObj.fechaCarga + '</span>';
+        resumenTxt = (metaObj.empresaActualizada ? ('🏢 ' + metaObj.empresaActualizada + ': ') : '') + metaObj.fechaCarga;
+      } else {
+        resumenHtml = '<span>Sin fecha registrada</span>';
+      }
+      if (lbl) lbl.innerHTML = resumenHtml;
+      if (infoHome && resumenTxt) {
+        infoHome.innerHTML = '📅 <b>Última carga PDF:</b> ' + resumenTxt;
+      }
+    }
+
     function actualizarIndicadoresRedYCola() {
       var online = navigator.onLine;
       var pill = document.getElementById('netStatusPill');
@@ -1132,7 +1172,8 @@
             localStorage.setItem('jr_pwa_usuarios_asignacion', JSON.stringify(r.usuariosAsignacion));
           }
           actualizarIndicadoresRedYCola();
-      actualizarVisibilidadInstalarApp();
+          actualizarVisibilidadInstalarApp();
+          renderizarFechasCargueCarteraApp(r.meta || null);
           if (!silencioso) {
             mostrarToast('✅ Base y plantillas actualizadas automáticamente.');
           }
@@ -1195,6 +1236,7 @@
       }
       actualizarIndicadoresRedYCola();
       actualizarVisibilidadInstalarApp();
+      renderizarFechasCargueCarteraApp(null);
     });
 
     async function iniciarSesionApp(e) {
@@ -1907,6 +1949,7 @@
         }
 
         if (res && res.status === 'OK' && res.resultados && res.resultados.length > 0) {
+          if (res.meta) renderizarFechasCargueCarteraApp(res.meta);
           if (res.camposVisibles) camposVisiblesApp = res.camposVisibles;
           if (res.plantillasWa) plantillasWaApp = res.plantillasWa;
           clienteActual = res.resultados[0];
