@@ -145,8 +145,64 @@
           <input type="password" id="inpPass" class="inp" placeholder="Tu contraseña..." autocomplete="current-password" required>
         </div>
         <button type="submit" id="btnLogin" class="btn-main">🔐 Ingresar</button>
-        <button type="button" id="btnInstalarPwaLogin" onclick="instalarPwaNativa()" style="display:block;width:100%;margin-top:10px;padding:11px;border:1.5px solid #0f766e;border-radius:12px;background:#ecfdf5;color:#064e3b;font-size:13px;font-weight:800;cursor:pointer;">📲 Instalar APK / App en este Celular</button>
+        <button type="button" onclick="abrirModalRecuperarClaveApp()" style="width:100%;margin-top:10px;padding:9px;border:none;background:transparent;color:#0f766e;font-size:12.5px;font-weight:800;cursor:pointer;text-decoration:underline;">🔑 ¿Olvidaste tu contraseña? Restablecer acceso</button>
+        <button type="button" id="btnInstalarPwaLogin" onclick="instalarPwaNativa()" style="display:block;width:100%;margin-top:8px;padding:11px;border:1.5px solid #0f766e;border-radius:12px;background:#ecfdf5;color:#064e3b;font-size:13px;font-weight:800;cursor:pointer;">📲 Instalar APK / App en este Celular</button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL RESTABLECER CONTRASEÑA (OLVIDÉ MI CLAVE) -->
+  <div id="modalRecuperarClave" class="modal-bg" style="z-index:10005;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3>🔑 Restablecer Contraseña</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:#475569;margin:0 0 12px 0;line-height:1.45;">
+        Ingresa tu <b>usuario</b> o <b>correo electrónico</b> registrado. Te enviaremos una <b>contraseña temporal</b> de recuperación al correo asociado.
+      </p>
+      <div class="field-grp">
+        <label>👤 Usuario o Correo Registrado</label>
+        <input type="text" id="inpRecupUsuario" class="inp" placeholder="Ej: jperez o correo@dominio.com">
+      </div>
+      <button type="button" id="btnEnviarRecupClave" class="btn-main" onclick="enviarRecuperacionClaveApp()">📧 Enviar Clave Temporal al Correo</button>
+    </div>
+  </div>
+
+  <!-- MODAL CAMBIO OBLIGATORIO DE CONTRASEÑA (TRAS RESTABLECER / PRIMER INGRESO) -->
+  <div id="modalCambioClave" class="modal-bg" style="z-index:10006;">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3>🔐 Establecer Nueva Contraseña</h3>
+      </div>
+      <p style="font-size:12.5px;color:#475569;margin:0 0 12px 0;line-height:1.45;">
+        Por seguridad, debes crear tu nueva contraseña personal (mínimo 6 caracteres) antes de ingresar a la aplicación.
+      </p>
+      <div class="field-grp">
+        <label>🔑 Nueva Contraseña</label>
+        <input type="password" id="inpNuevaClaveApp" class="inp" placeholder="Mínimo 6 caracteres..." minlength="6">
+      </div>
+      <div class="field-grp">
+        <label>✅ Confirmar Nueva Contraseña</label>
+        <input type="password" id="inpConfNuevaClaveApp" class="inp" placeholder="Repite tu nueva contraseña..." minlength="6">
+      </div>
+      <button type="button" id="btnGuardarNuevaClave" class="btn-main" onclick="confirmarCambioClaveApp()">💾 Guardar Contraseña e Ingresar</button>
+    </div>
+  </div>
+
+  <!-- MODAL ALERTA DE COMPROMISOS PARA EL DÍA DE HOY -->
+  <div id="modalAlertaCompromisosHoy" class="modal-bg" style="z-index:10004;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3 id="tituloAlertaCompHoy">⏰ Compromisos para Hoy</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <p id="subAlertaCompHoy" style="font-size:12px;color:#065f46;font-weight:700;margin:0 0 10px 0;"></p>
+      <div id="listaAlertaCompHoyBox" style="max-height:55vh;overflow-y:auto;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-main" style="flex:1.4;" onclick="cerrarModales(); cambiarVistaApp('compromisos');">🤝 Gestionar Compromisos</button>
+        <button type="button" class="btn-main" style="flex:0.8;background:#64748b;" onclick="cerrarModales()">Cerrar</button>
+      </div>
     </div>
   </div>
 
@@ -189,9 +245,12 @@
 
       <button type="button" id="cardModCompromisos" class="selector-card" style="border-color:#0f766e;" onclick="cambiarVistaApp('compromisos')">
         <span class="selector-icon">🤝</span>
-        <div>
-          <div class="selector-title" style="color:#0f766e;">Compromisos Activos</div>
-          <div class="selector-desc">Ver compromisos pendientes, marcar cumplidos, incumplidos o reprogramar fecha.</div>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div class="selector-title" style="color:#0f766e;">Compromisos Activos</div>
+            <span id="badgeCompHoyInicio" onclick="event.stopPropagation(); verificarCompromisosHoyApp(true);" style="background:#fef3c7;color:#92400e;font-size:10px;font-weight:900;padding:3px 7px;border-radius:999px;">⏰ Hoy</span>
+          </div>
+          <div class="selector-desc">Ver compromisos pendientes (más reciente primero), marcar cumplidos, incumplidos o reprogramar.</div>
         </div>
       </button>
 
@@ -539,7 +598,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzIlBUHhCTcq2q-IH9BVeZboed6XBPmpDaf6qspjE8oM0Zlwr31K3dUUhOHeRsijcjb/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyiuwlvDYkPIB0ihxZZAIrpzSWEcIlHprxN5bdLDk3xYew-ww-mP-gn7DdjVPD3RtJH/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -873,6 +932,13 @@
       try {
         var r = await llamarServidorAPI('login', { usuario: u, clave: p });
         if (r && r.status === 'OK') {
+          if (r.sesion && r.sesion.requiereCambioClave) {
+            window._pendienteCambioClave = { usuario: r.sesion.usuario, claveActual: p };
+            document.getElementById('inpNuevaClaveApp').value = '';
+            document.getElementById('inpConfNuevaClaveApp').value = '';
+            document.getElementById('modalCambioClave').classList.add('open');
+            return;
+          }
           sesionApp = r.sesion;
           localStorage.setItem('jr_pwa_sesion', JSON.stringify(sesionApp));
           activarSesionEnUI();
@@ -910,11 +976,145 @@
       });
     }
 
+    function abrirModalRecuperarClaveApp() {
+      var uActual = document.getElementById('inpUser').value.trim();
+      document.getElementById('inpRecupUsuario').value = uActual;
+      document.getElementById('modalRecuperarClave').classList.add('open');
+    }
+
+    async function enviarRecuperacionClaveApp() {
+      var crit = document.getElementById('inpRecupUsuario').value.trim();
+      if (!crit) {
+        mostrarToast('⚠️ Ingresa tu usuario o correo electrónico.');
+        return;
+      }
+      var btn = document.getElementById('btnEnviarRecupClave');
+      btn.disabled = true;
+      btn.textContent = '⏳ Enviando clave temporal...';
+      try {
+        var r = await llamarServidorAPI('recuperar_clave', { usuarioOCorreo: crit });
+        mostrarToast((r && r.mensaje) || 'Proceso finalizado.');
+        if (r && r.status === 'OK') {
+          cerrarModales();
+        }
+      } catch (e) {
+        mostrarToast('❌ Error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📧 Enviar Clave Temporal al Correo';
+      }
+    }
+
+    async function confirmarCambioClaveApp() {
+      var pend = window._pendienteCambioClave;
+      if (!pend) return;
+      var c1 = document.getElementById('inpNuevaClaveApp').value;
+      var c2 = document.getElementById('inpConfNuevaClaveApp').value;
+      if (!c1 || c1.length < 6) {
+        mostrarToast('⚠️ La nueva contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+      if (c1 !== c2) {
+        mostrarToast('⚠️ Las contraseñas no coinciden.');
+        return;
+      }
+      var btn = document.getElementById('btnGuardarNuevaClave');
+      btn.disabled = true;
+      btn.textContent = '⏳ Guardando...';
+      try {
+        var r = await llamarServidorAPI('cambiar_clave_obligatorio', {
+          usuario: pend.usuario,
+          claveActual: pend.claveActual,
+          claveNueva: c1
+        });
+        if (r && r.status === 'OK') {
+          window._pendienteCambioClave = null;
+          sesionApp = r.sesion;
+          localStorage.setItem('jr_pwa_sesion', JSON.stringify(sesionApp));
+          cerrarModales();
+          mostrarToast('✅ Contraseña actualizada correctamente.');
+          activarSesionEnUI();
+        } else {
+          mostrarToast((r && r.mensaje) || '❌ No se pudo cambiar la contraseña.');
+        }
+      } catch (e) {
+        mostrarToast('❌ Error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Guardar Contraseña e Ingresar';
+      }
+    }
+
+    function mostrarAlertaCompromisosHoyApp(listaHoy, fechaHoyIso) {
+      if (!Array.isArray(listaHoy) || listaHoy.length === 0) return;
+      document.getElementById('tituloAlertaCompHoy').textContent = '⏰ ' + listaHoy.length + ' Compromiso(s) para HOY (' + (fechaHoyIso || '') + ')';
+      document.getElementById('subAlertaCompHoy').textContent = 'Tienes compromisos de pago programados para gestionar hoy:';
+      var box = document.getElementById('listaAlertaCompHoyBox');
+      box.innerHTML = listaHoy.map(function(c) {
+        var tel = (c.telefono || '').toString().replace(/\D/g, '');
+        if (tel.length === 10 && tel.charAt(0) === '3') tel = '57' + tel;
+        var msgWa = 'Hola ' + (c.deudor || '') + ', te saludamos de ' + (c.empresa || 'Almacén JR') +
+          '. Te recordamos amablemente que hoy (' + (c.fechaPrometida || '') + ') vence tu compromiso de pago por $' + (c.monto || '0') +
+          ' de la factura ' + (c.factura || '') + '.';
+        var btnWa = tel.length >= 10
+          ? '<a href="https://wa.me/' + tel + '?text=' + encodeURIComponent(msgWa) + '" target="_blank" style="display:inline-block;margin-top:6px;background:#16a34a;color:#fff;text-decoration:none;padding:6px 10px;border-radius:7px;font-size:11px;font-weight:800;">📲 Recordar por WhatsApp</a>'
+          : '';
+        return '<div style="background:#f0fdf4;border:1.5px solid #6ee7b7;border-left:5px solid #047857;border-radius:10px;padding:10px;margin-bottom:8px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#065f46;">' +
+            '<span>🏢 ' + (c.empresa || '') + ' · Fact: ' + (c.factura || '') + '</span>' +
+            '<span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;">⏰ Vence HOY</span>' +
+          '</div>' +
+          '<div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + (c.deudor || '') + '</div>' +
+          '<div style="font-size:12px;color:#334155;">🪪 ' + (c.cedula || '') + ' · 💰 Monto: <b style="color:#047857;">$' + (c.monto || '0') + '</b></div>' +
+          (c.observaciones ? '<div style="font-size:11px;color:#64748b;margin-top:3px;">📝 ' + c.observaciones + '</div>' : '') +
+          btnWa +
+        '</div>';
+      }).join('');
+      document.getElementById('modalAlertaCompromisosHoy').classList.add('open');
+    }
+
+    async function verificarCompromisosHoyApp(mostrarSiVacio) {
+      if (!sesionApp) return;
+      try {
+        var hoyIso = new Date().toISOString().split('T')[0];
+        var listaHoy = [];
+        if (navigator.onLine) {
+          var r = await llamarServidorAPI('compromisos_hoy_login', { usuario: sesionApp.usuario });
+          if (r && r.status === 'OK') {
+            listaHoy = r.compromisos || [];
+            hoyIso = r.hoyIso || hoyIso;
+          }
+        } else {
+          var rawC = localStorage.getItem('jr_pwa_compromisos_cache');
+          if (rawC) {
+            var pC = JSON.parse(rawC);
+            listaHoy = (pC.compromisos || []).filter(function(c) {
+              return (c.fechaPrometida || '').substring(0, 10) === hoyIso &&
+                (c.estado === 'PENDIENTE' || c.estado === 'VENCIDO / POR GESTIONAR');
+            });
+          }
+        }
+        var bHoy = document.getElementById('badgeCompHoyInicio');
+        if (bHoy) {
+          bHoy.textContent = listaHoy.length > 0 ? ('⏰ ' + listaHoy.length + ' para HOY') : '✅ 0 hoy';
+          bHoy.style.background = listaHoy.length > 0 ? '#fef3c7' : '#dcfce7';
+          bHoy.style.color = listaHoy.length > 0 ? '#92400e' : '#166534';
+        }
+        if (listaHoy.length > 0) {
+          mostrarAlertaCompromisosHoyApp(listaHoy, hoyIso);
+        } else if (mostrarSiVacio) {
+          mostrarToast('✅ No tienes compromisos pendientes venciendo el día de hoy.');
+        }
+      } catch (e) {}
+    }
+
     function activarSesionEnUI() {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('hdrUser').textContent = '👤 ' + (sesionApp.nombreCompleto || sesionApp.usuario);
       aplicarPermisosModulosApp();
       cambiarVistaApp('inicio');
+      // Verificar y mostrar alerta de compromisos para el día de hoy
+      verificarCompromisosHoyApp(false);
       // Sincronización automática sin intervención manual
       procesarColaOfflineApp(false).then(function() {
         sincronizarTodoAutomatico(true);
@@ -2112,9 +2312,15 @@
     function renderizarCompromisosApp() {
       var box = document.getElementById('listaCompromisosBox');
       var q = (document.getElementById('filtroCompBusq').value || '').toLowerCase().trim();
+      var hoyIso = new Date().toISOString().split('T')[0];
       var filtrados = listaCompromisosApp.filter(function(c) {
         if (!q) return true;
         return (c.deudor + ' ' + c.cedula + ' ' + c.factura).toLowerCase().indexOf(q) !== -1;
+      }).slice().sort(function(a, b) {
+        // Ordenar por fecha prometida: la más reciente primero y la más lejana de último
+        var fa = (a.fechaPrometida || '').toString().substring(0, 10);
+        var fb = (b.fechaPrometida || '').toString().substring(0, 10);
+        return fb.localeCompare(fa);
       });
       if (filtrados.length === 0) {
         box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">No hay compromisos para mostrar.</div>';
@@ -2122,8 +2328,11 @@
       }
       box.innerHTML = filtrados.map(function(c) {
         var clsEst = c.estado === 'CUMPLIDO' ? 'ok' : (c.estado === 'INCUMPLIDO' ? 'bad' : '');
-        return '<div class="comp-card">' +
-          '<div class="comp-top"><span style="font-size:11.5px;font-weight:800;color:#0f766e;">📅 ' + c.fechaPrometida + ' · ' + c.unidad + '</span><span class="badge-est ' + clsEst + '">' + c.estado + '</span></div>' +
+        var esHoy = ((c.fechaPrometida || '').substring(0, 10) === hoyIso) && (c.estado === 'PENDIENTE' || c.estado === 'VENCIDO / POR GESTIONAR');
+        var tagHoy = esHoy ? '<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;margin-left:4px;">⏰ HOY</span>' : '';
+        var cardBorder = esHoy ? 'border:2px solid #f59e0b;border-left:6px solid #d97706;background:#fffbeb;' : '';
+        return '<div class="comp-card" style="' + cardBorder + '">' +
+          '<div class="comp-top"><span style="font-size:11.5px;font-weight:800;color:#0f766e;">📅 ' + c.fechaPrometida + tagHoy + ' · ' + c.unidad + '</span><span class="badge-est ' + clsEst + '">' + c.estado + '</span></div>' +
           '<div style="font-size:14px;font-weight:900;color:#0f172a;">👤 ' + c.deudor + '</div>' +
           '<div style="font-size:12px;color:#475569;margin-top:2px;">🪪 ' + c.cedula + ' · 🧾 Fact: <b>' + c.factura + '</b> · 💰 <b>$' + c.monto + '</b></div>' +
           (c.observaciones ? '<div style="font-size:11.5px;color:#64748b;margin-top:4px;">📝 ' + c.observaciones + '</div>' : '') +
