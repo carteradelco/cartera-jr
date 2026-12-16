@@ -4726,7 +4726,7 @@
             fObj.items.sort(function(a, b) { return a.x - b.x; });
             var linea = fObj.items.map(function(i) { return i.str; }).join(' ').replace(/\s+/g, ' ').trim();
             if (/CREDIJR|Cartera General|ORDENAMIENTO|PRESENTACION|Identificación|Deudor\s+Dirección/i.test(linea)) return;
-            if (!/\d{2}\/\d{2}\/\d{4}/.test(linea) && /ZONA/i.test(linea)) {
+            if (!/\d{2}\/\d{2}\/\d{4}/.test(linea) && /\bZONA\b/i.test(linea)) {
               var idxZ = linea.toUpperCase().indexOf('ZONA');
               var zClean = limpiarNombreZonaPwa(linea.substring(idxZ));
               if (zClean.length >= 5) {
@@ -4739,17 +4739,17 @@
             if (mCed) {
               var ced = mCed[1];
               var resto = mCed[2];
-              var mTel = resto.match(/(3\d{9}|60\d{8}|\d{7,10})/);
+              var mTel = resto.match(/\b(3\d{9}|60\d{8}|\d{7,10})\b/);
               var fechas = resto.match(/\d{2}\/\d{2}\/\d{4}/g) || [];
               if (fechas.length >= 1) {
                 volcarCods();
                 var tel = mTel ? mTel[1] : '';
                 var antesTel = mTel ? resto.substring(0, resto.indexOf(tel)).trim() : resto;
                 var despuesTel = mTel ? resto.substring(resto.indexOf(tel) + tel.length).trim() : '';
-                var mFac = despuesTel.match(/^[.,]?\d?\s*(\d{1,6})/);
+                var mFac = despuesTel.match(/^[.,]?\d?\s*(\d{1,6})\b/);
                 var fac = mFac ? mFac[1] : '';
                 var montos = despuesTel.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?/g) || [];
-                var numsFinales = despuesTel.replace(/\d{2}\/\d{2}\/\d{4}/g, ' ').replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?/g, ' ').match(/-?\d+/g) || [];
+                var numsFinales = despuesTel.replace(/\d{2}\/\d{2}\/\d{4}/g, ' ').replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?/g, ' ').match(/-?\b\d+\b/g) || [];
                 var diasV = numsFinales.length > 0 ? numsFinales[numsFinales.length - 1] : '0';
                 var mMail = despuesTel.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
                 var row = new Array(23).fill('');
@@ -5033,8 +5033,7 @@
         tipo: 'Titular',
         asuntoCorreo: asunto,
         asunto: asunto,
-        cuerpo: modo === 'WA' ? cuerpo : ('<p>' + cuerpo.replace(/
-/g, '<br>') + '</p>')
+        cuerpo: modo === 'WA' ? cuerpo : ('<p>' + cuerpo.replace(/\n/g, '<br>') + '</p>')
       });
       mostrarToast((r && r.message) || 'Plantilla guardada.');
       document.getElementById('appPlNombre').value = '';
@@ -5165,7 +5164,7 @@
             '<div style="font-size:11.5px;color:#475569;margin:3px 0;">📧 ' + (u.correo || '') + ' · 🏷️ ' + u.rol + (u.unidadNegocio ? (' · 🏢 ' + u.unidadNegocio) : '') + '</div>' +
             '<div style="display:flex;gap:6px;margin-top:8px;">' +
               '<button type="button" class="btn-sm" style="flex:1;padding:7px;font-size:11px;" onclick="editarUsuarioEnApp(' + idx + ')">✏️ Editar</button>' +
-              (!u.esPrincipal ? '<button type="button" class="btn-sm btn-gray" style="flex:1;padding:7px;font-size:11px;" onclick="regenerarClaveUsuarioApp('' + u.usuario + '')">🔑 Clave Temp.</button>' : '') +
+              (!u.esPrincipal ? '<button type="button" class="btn-sm btn-gray" style="flex:1;padding:7px;font-size:11px;" onclick="regenerarClaveUsuarioApp(\'' + u.usuario + '\')">🔑 Clave Temp.</button>' : '') +
             '</div>' +
           '</div>';
         }).join('');
