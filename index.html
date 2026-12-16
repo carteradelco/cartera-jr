@@ -733,7 +733,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v22</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v27</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -912,7 +912,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5Lh5XK9MJqE9f-untZZXgBLNXqX9aGPDO8gK4gXCgbkFrYX_SvI3ZKs6UhNGVpylE/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_EXsyaW7KS-EWMtJRKVs3j1BxMrW0CuCNJ0PcklpxVyWx5glDUKCJg-PTJ8DhgRwh/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -2488,7 +2488,7 @@
             codeudorCoincidente: matchCod,
             campos: campos,
             valoresFila: fila,
-            timelineCliente: []
+            timelineCliente: [], _tlDesdeOffline: true
           });
         }
       });
@@ -2590,7 +2590,7 @@
           codeudorCoincidente: null,
           campos: campos,
           valoresFila: fila,
-          timelineCliente: []
+          timelineCliente: [], _tlDesdeOffline: true
         });
       });
       return matches.length ? { status: 'OK', resultados: matches, camposVisibles: base.camposVisibles || [] } : null;
@@ -2703,6 +2703,37 @@
       window._resultadosClienteCache = resultados;
       html += construirTarjetaDetalleCliente(resultados[0]);
       box.innerHTML = html;
+      cargarTimelineClienteSiFaltaApp(resultados[0]);
+    }
+
+    async function cargarTimelineClienteSiFaltaApp(item) {
+      if (!item || !estaEnLineaApp()) return;
+      if (Array.isArray(item.timelineCliente) && item.timelineCliente.length > 0 && !item._tlDesdeOffline) return;
+      try {
+        var rTl = await llamarServidorAPI('timeline_cliente', {
+          usuario: sesionApp.usuario,
+          cedula: item.cedula,
+          factura: item.factura,
+          deudor: item.deudor,
+          codeudoresLista: item.codeudoresLista || []
+        });
+        if (rTl && rTl.status === 'OK' && Array.isArray(rTl.timelineCliente)) {
+          item.timelineCliente = rTl.timelineCliente;
+          item._tlDesdeOffline = false;
+          if (clienteActual && clienteActual.factura === item.factura && clienteActual.cedula === item.cedula) {
+            var bodyEl = document.getElementById('tlEventosListaBody');
+            if (bodyEl) {
+              var sumEl = bodyEl.parentElement ? bodyEl.parentElement.querySelector('summary') : null;
+              if (sumEl) sumEl.textContent = '🕒 Historial de Gestiones (' + rTl.timelineCliente.length + ' evento(s))';
+              bodyEl.innerHTML = rTl.timelineCliente.length === 0
+                ? '<div style="font-size:11.5px;color:#64748b;padding:8px;">Sin gestiones previas registradas.</div>'
+                : rTl.timelineCliente.map(function(ev) {
+                    return '<div class="ev-item"><b>' + (ev.icono || '📌') + ' ' + ev.titulo + '</b><br><span style="color:#64748b;">' + ev.fecha + '</span><br>' + ev.detalle + '</div>';
+                  }).join('');
+            }
+          }
+        }
+      } catch (e) {}
     }
 
     function seleccionarFacturaClienteApp(idx) {
@@ -2716,6 +2747,7 @@
       var div = document.createElement('div');
       div.innerHTML = construirTarjetaDetalleCliente(r);
       box.appendChild(div);
+      cargarTimelineClienteSiFaltaApp(r);
     }
 
     function abrirWhatsAppCodeudorApp(telRaw, nombreCod) {
@@ -2889,9 +2921,9 @@
           '</div>' +
         '</div>' +
         '<div class="fields-grid">' + gridHtml + '</div>' +
-        '<details class="hist-box">' +
+        '<details class="hist-box" open>' +
           '<summary>🕒 Historial de Gestiones (' + tl.length + ' evento(s))</summary>' +
-          '<div style="max-height:240px;overflow-y:auto;margin-top:6px;">' + tlHtml + '</div>' +
+          '<div id="tlEventosListaBody" style="max-height:260px;overflow-y:auto;margin-top:6px;">' + tlHtml + '</div>' +
         '</details>' +
       '</div>';
     }
