@@ -16,38 +16,61 @@
   <style>
     :root {
       color-scheme: light only;
-      --primary: #064e3b;
+      --primary: #041e22;
       --primary-light: #0f766e;
       --accent: #10b981;
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --cyan: #06b6d4;
+      --bg: #eef4f7;
+      --card: rgba(255, 255, 255, 0.94);
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --danger: #dc2626;
-      --warn: #d97706;
+      --muted: #475569;
+      --border: rgba(148, 163, 184, 0.38);
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --glow-accent: 0 8px 24px rgba(16, 185, 129, 0.22);
+      --glow-cyan: 0 8px 24px rgba(6, 182, 212, 0.20);
     }
     * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { overscroll-behavior-y: contain; } body { margin: 0; padding: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    html, body { overscroll-behavior-y: contain; }
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.12) 0%, transparent 46%),
+        linear-gradient(180deg, #e8f1f5 0%, #f4f8fa 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
     body.dark-mode {
-      --primary: #022c22;
+      --primary: #030b14;
       --primary-light: #0d9488;
       --accent: #34d399;
-      --bg: #0b1120;
-      --card: #1e293b;
+      --cyan: #22d3ee;
+      --bg: #050c17;
+      --card: rgba(15, 23, 42, 0.88);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
+      --border: rgba(56, 189, 248, 0.22);
+    }
+    body.dark-mode {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(6, 182, 212, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.15) 0%, transparent 45%),
+        #050c17;
     }
     body.dark-mode .card,
     body.dark-mode .selector-card,
     body.dark-mode .comp-card,
     body.dark-mode .modal-sheet,
     body.dark-mode .ver-mas-menu {
-      background: #1e293b !important;
+      background: rgba(15, 23, 42, 0.92) !important;
       color: #f8fafc !important;
-      border-color: #334155 !important;
+      border-color: rgba(56, 189, 248, 0.28) !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
     }
     body.dark-mode .selector-title,
     body.dark-mode .client-name,
@@ -57,105 +80,217 @@
     body.dark-mode .field-item,
     body.dark-mode .ev-item,
     body.dark-mode details.hist-box {
-      background: #0f172a !important;
-      border-color: #334155 !important;
+      background: #0b1324 !important;
+      border-color: #1e293b !important;
       color: #e2e8f0 !important;
     }
     body.dark-mode .inp {
-      background: #0f172a !important;
+      background: #0b1324 !important;
       color: #f8fafc !important;
-      border-color: #475569 !important;
+      border-color: #334155 !important;
     }
     body.dark-mode .client-banner {
-      background: #064e3b !important;
+      background: linear-gradient(135deg, #042f2e 0%, #0f172a 100%) !important;
       border-color: #10b981 !important;
     }
 
     /* LOGIN SCREEN */
-    .login-screen { position: fixed; inset: 0; background: linear-gradient(145deg, #052e2b 0%, #064e3b 50%, #0f766e 100%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999; }
+    .login-screen { position: fixed; inset: 0; background: radial-gradient(circle at top right, #0e7490 0%, #042f2e 48%, #020617 100%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999; }
     .login-screen.hidden { display: none; }
-    .login-box { background: #fff; width: 100%; max-width: 390px; border-radius: 20px; padding: 28px 22px; box-shadow: 0 24px 48px rgba(0,0,0,0.35); text-align: center; }
-    .login-badge { display: inline-block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
-    .login-title { margin: 0; font-size: 20px; font-weight: 900; color: var(--primary); }
+    .login-box { background: rgba(255,255,255,0.97); backdrop-filter: blur(16px); width: 100%; max-width: 390px; border-radius: 24px; padding: 28px 22px; box-shadow: 0 28px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.3); text-align: center; }
+    .login-badge { display: inline-block; background: linear-gradient(135deg, #ecfdf5 0%, #cffafe 100%); color: #065f46; border: 1px solid #67e8f9; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; letter-spacing: 0.3px; }
+    .login-title { margin: 0; font-size: 20px; font-weight: 900; color: #042f2e; }
     .login-sub { margin: 4px 0 18px 0; font-size: 12.5px; color: var(--muted); }
     .field-grp { text-align: left; margin-bottom: 12px; }
-    .field-grp label { display: block; font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 5px; }
-    .inp { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; background: #f8fafc; color: var(--text); outline: none; }
-    .inp:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(16,185,129,0.18); }
-    .btn-main { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0f766e 0%, #10b981 100%); color: #fff; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; cursor: pointer; box-shadow: 0 6px 16px rgba(15,118,110,0.28); }
+    .field-grp label { display: block; font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 0.4px; }
+    .inp { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 14.5px; background: #f8fafc; color: var(--text); outline: none; transition: all 0.2s ease; }
+    .inp:focus { border-color: var(--cyan); background: #fff; box-shadow: 0 0 0 3.5px rgba(6, 182, 212, 0.18); }
+    .btn-main { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #0d9488 0%, #0891b2 100%); color: #fff; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 8px 20px rgba(8, 145, 178, 0.32); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .btn-main:active { transform: scale(0.98); }
     .btn-main:disabled { opacity: 0.6; }
-    .err-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); font-size: 12px; font-weight: 700; padding: 9px 12px; border-radius: 8px; margin-bottom: 12px; text-align: left; }
+    .err-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); font-size: 12px; font-weight: 700; padding: 9px 12px; border-radius: 10px; margin-bottom: 12px; text-align: left; }
 
-    /* TOP BAR */
-    .app-header { background: var(--primary); color: #fff; padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
-    .app-header-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-    .app-header-sub { font-size: 10.5px; color: #a7f3d0; font-weight: 600; }
-    .hdr-actions { display: flex; gap: 6px; align-items: center; }
-    .icon-pill { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    /* TOP BAR FUTURISTA GLASSMORPHISM */
+    .app-header {
+      background: linear-gradient(135deg, #02181b 0%, #064e3b 55%, #0e7490 100%);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(103, 232, 249, 0.32);
+      box-shadow: 0 6px 24px rgba(2, 24, 27, 0.28);
+      backdrop-filter: blur(12px);
+    }
+    .app-header-title { font-size: 15.5px; font-weight: 900; display: flex; align-items: center; gap: 7px; letter-spacing: 0.2px; }
+    .app-header-sub { font-size: 10.5px; color: #67e8f9; font-weight: 600; margin-top: 1px; }
+    .hdr-actions { display: flex; gap: 7px; align-items: center; }
+    .icon-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+    .icon-pill:active { transform: scale(0.95); }
 
     /* MAIN VIEWPORT */
-    .app-body { flex: 1; padding: 12px 12px calc(115px + env(safe-area-inset-bottom, 24px)) 12px; max-width: 680px; width: 100%; margin: 0 auto; }
-    .view-section { display: none; flex-direction: column; gap: 12px; }
+    .app-body { flex: 1; padding: 14px 12px calc(118px + env(safe-area-inset-bottom, 24px)) 12px; max-width: 720px; width: 100%; margin: 0 auto; }
+    .view-section { display: none; flex-direction: column; gap: 12px; animation: fadeTech 0.22s ease-out; }
     .view-section.active { display: flex; }
+    @keyframes fadeTech { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* HOME SELECTOR CARDS */
-    .selector-card { background: #fff; border: 2px solid var(--primary); border-radius: 16px; padding: 18px; display: flex; align-items: center; gap: 14px; text-align: left; cursor: pointer; box-shadow: 0 6px 18px rgba(15,23,42,0.07); }
+    /* TECH HERO BANNER INICIO */
+    .tech-hero-card {
+      background: linear-gradient(135deg, #042f2e 0%, #0f766e 55%, #0891b2 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 12px 28px rgba(6, 78, 59, 0.24);
+      border: 1px solid rgba(103, 232, 249, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .tech-hero-card::after {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(103, 232, 249, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* HOME SELECTOR CARDS - TECH GLASS */
+    .modules-grid-tech {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .modules-grid-tech { grid-template-columns: 1fr 1fr; }
+    }
+    .selector-card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(15, 118, 110, 0.22);
+      border-left: 4px solid var(--accent);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .selector-card:hover {
+      border-color: var(--cyan);
+      box-shadow: var(--glow-cyan);
+    }
     .selector-card:active { transform: scale(0.98); background: #ecfdf5; }
-    .selector-icon { font-size: 32px; flex-shrink: 0; }
-    .selector-title { font-size: 16px; font-weight: 900; color: var(--primary); }
-    .selector-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .selector-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #cffafe 100%);
+      border: 1px solid #a5f3fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.8);
+    }
+    .selector-title { font-size: 15px; font-weight: 900; color: #042f2e; letter-spacing: -0.1px; }
+    .selector-desc { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
 
     /* CARDS & FORMS */
-    .card { background: var(--card); border-radius: 14px; padding: 14px; border: 1px solid #e2e8f0; box-shadow: 0 4px 14px rgba(15,23,42,0.05); }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
     .search-row { display: flex; gap: 8px; margin-top: 6px; }
-    .btn-sm { padding: 11px 14px; border: none; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; background: var(--primary-light); white-space: nowrap; }
-    .btn-gray { background: #64748b; }
-    .btn-green { background: #16a34a; }
-    .btn-red { background: #dc2626; }
+    .btn-sm { padding: 11px 15px; border: none; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; background: linear-gradient(135deg, #0f766e 0%, #0891b2 100%); white-space: nowrap; box-shadow: 0 4px 12px rgba(8, 145, 178, 0.24); }
+    .btn-sm:active { transform: scale(0.97); }
+    .btn-gray { background: #64748b; box-shadow: none; }
+    .btn-green { background: linear-gradient(135deg, #16a34a 0%, #059669 100%); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24); }
+    .btn-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24); }
 
     /* CLIENT RESULT CARD */
-    .client-banner { background: #ecfdf5; border: 1.5px solid #6ee7b7; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .client-name { font-size: 15px; font-weight: 900; color: #064e3b; margin: 4px 0; }
-    .client-meta { font-size: 12px; color: #047857; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; }
+    .client-banner { background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%); border: 1.5px solid #34d399; border-radius: 14px; padding: 13px; margin-bottom: 10px; }
+    .client-name { font-size: 15.5px; font-weight: 900; color: #064e3b; margin: 4px 0; }
+    .client-meta { font-size: 12px; color: #0f766e; font-weight: 700; display: flex; flex-wrap: wrap; gap: 8px; }
     .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .field-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+    .field-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
     .field-lbl { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
     .field-val { font-size: 13px; font-weight: 800; color: var(--text); margin-top: 2px; word-break: break-word; }
 
-    details.hist-box { margin-top: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    details.hist-box summary { font-size: 12.5px; font-weight: 800; color: var(--primary); cursor: pointer; }
-    .ev-item { background: #fff; border-left: 3px solid var(--accent); border-radius: 6px; padding: 8px; margin-top: 7px; font-size: 11.5px; border: 1px solid #e2e8f0; }
+    details.hist-box { margin-top: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    details.hist-box summary { font-size: 12.5px; font-weight: 800; color: var(--primary-light); cursor: pointer; }
+    .ev-item { background: #fff; border-left: 3px solid var(--cyan); border-radius: 8px; padding: 8px; margin-top: 7px; font-size: 11.5px; border: 1px solid #e2e8f0; }
 
     /* COMPROMISOS LIST */
-    .comp-card { background: #fff; border: 1.5px solid #cbd5e1; border-left: 5px solid #0f766e; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .comp-card { background: var(--card); border: 1.5px solid var(--border); border-left: 5px solid var(--cyan); border-radius: 14px; padding: 13px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(15,23,42,0.05); }
     .comp-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .badge-est { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .badge-est { padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
     .badge-est.ok { background: #dcfce7; color: #166534; }
     .badge-est.bad { background: #fee2e2; color: #991b1b; }
     .comp-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
-    .comp-actions button { flex: 1; padding: 8px; border: none; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: #fff; cursor: pointer; }
+    .comp-actions button { flex: 1; padding: 9px; border: none; border-radius: 10px; font-size: 11.5px; font-weight: 800; color: #fff; cursor: pointer; }
 
-    /* BOTTOM FIXED BAR */
-    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; min-height: 68px; height: auto; background: var(--primary); border-top: 2px solid var(--accent); display: flex; align-items: center; justify-content: space-around; z-index: 500; box-shadow: 0 -4px 16px rgba(0,0,0,0.22); padding: 6px 6px calc(14px + env(safe-area-inset-bottom, 12px)) 6px; }
-    .b-btn { background: transparent; border: none; color: #a7f3d0; flex: 1; height: 52px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
-    .b-btn.active { color: #fff; background: rgba(255,255,255,0.14); }
+    /* BOTTOM FIXED BAR FUTURISTA */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      min-height: 70px;
+      height: auto;
+      background: linear-gradient(180deg, #031d21 0%, #021215 100%);
+      border-top: 1.5px solid rgba(34, 211, 238, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 500;
+      box-shadow: 0 -8px 26px rgba(2, 18, 21, 0.35);
+      padding: 6px 6px calc(14px + env(safe-area-inset-bottom, 12px)) 6px;
+      backdrop-filter: blur(12px);
+    }
+    .b-btn { background: transparent; border: none; color: #94a3b8; flex: 1; height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 800; cursor: pointer; transition: all 0.18s ease; }
+    .b-btn.active { color: #ffffff; background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(6, 182, 212, 0.28) 100%); border: 1px solid rgba(103, 232, 249, 0.35); box-shadow: 0 4px 12px rgba(6, 182, 212, 0.18); }
     .b-btn .ico { font-size: 18px; }
-    .b-act { background: rgba(255,255,255,0.12); border: 1px solid rgba(167,243,208,0.35); color: #fff; margin: 0 3px; }
+    .b-act { background: rgba(255,255,255,0.12); border: 1px solid rgba(103,232,249,0.35); color: #fff; margin: 0 3px; }
 
     /* VER MAS POPUP */
-    .ver-mas-menu { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom, 12px)); right: 10px; background: #fff; border: 2px solid var(--primary); border-radius: 14px; box-shadow: 0 14px 30px rgba(0,0,0,0.3); padding: 10px; display: none; flex-direction: column; gap: 7px; z-index: 600; min-width: 220px; }
+    .ver-mas-menu { position: fixed; bottom: calc(86px + env(safe-area-inset-bottom, 12px)); right: 10px; background: #fff; border: 2px solid var(--cyan); border-radius: 16px; box-shadow: 0 16px 34px rgba(0,0,0,0.34); padding: 10px; display: none; flex-direction: column; gap: 7px; z-index: 600; min-width: 225px; }
     .ver-mas-menu.open { display: flex; }
-    .ver-mas-menu button, .ver-mas-menu a { width: 100%; text-align: left; padding: 10px 12px; border: none; border-radius: 8px; font-size: 13px; font-weight: 800; color: #fff; text-decoration: none; cursor: pointer; display: block; }
+    .ver-mas-menu button, .ver-mas-menu a { width: 100%; text-align: left; padding: 10px 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 800; color: #fff; text-decoration: none; cursor: pointer; display: block; }
 
     /* MODALS */
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center; z-index: 1000; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.68); backdrop-filter: blur(5px); display: none; align-items: flex-end; justify-content: center; z-index: 1000; }
     .modal-bg.open { display: flex; }
-    .modal-sheet { background: #fff; width: 100%; max-width: 540px; border-radius: 20px 20px 0 0; padding: 20px 16px 24px 16px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.22s ease-out; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 540px; border-radius: 24px 24px 0 0; padding: 20px 16px 24px 16px; max-height: 90vh; overflow-y: auto; animation: slideUp 0.22s ease-out; border-top: 2px solid var(--cyan); }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .modal-hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
-    .modal-hdr h3 { margin: 0; font-size: 16px; color: var(--primary); }
+    .modal-hdr h3 { margin: 0; font-size: 16px; color: #042f2e; font-weight: 900; }
     .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 900; font-size: 15px; cursor: pointer; }
-    .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 2000; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.25); max-width: 92vw; text-align: center; }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #02181b 0%, #0f172a 100%); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 2000; display: none; box-shadow: 0 10px 26px rgba(0,0,0,0.35); border: 1px solid rgba(103, 232, 249, 0.4); max-width: 92vw; text-align: center; }
   </style>
 </head>
 <body>
@@ -284,8 +419,7 @@
     </div>
     <div class="hdr-actions">
       <button type="button" id="btnInstalarPwaHdr" class="icon-pill" style="display:none;background:#10b981;border-color:#a7f3d0;color:#052e2b;font-weight:900;" onclick="instalarPwaNativa()">📲 Instalar</button>
-      <span id="netStatusPill" class="icon-pill" style="cursor:default;background:rgba(16,185,129,0.28);border-color:#34d399;">🟢 Online</span>
-      <button type="button" id="btnActualizarAppHdr" class="icon-pill" style="background:#0284c7;border-color:#7dd3fc;color:#ffffff;font-weight:800;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Actualizar</button>
+      <button type="button" id="netStatusPill" class="icon-pill" onclick="alternarModoOfflineManualApp()" title="Toca para alternar entre modo En Línea y modo Offline" style="cursor:pointer;background:rgba(16,185,129,0.28);border-color:#34d399;">🟢 Online</button>
       <button type="button" id="btnColaSyncHdr" class="icon-pill" style="display:none;background:#f59e0b;border-color:#fde68a;color:#0f172a;font-weight:900;" onclick="procesarColaOfflineApp(true)">⏳ 0 pend.</button>
       <button type="button" class="icon-pill" onclick="cerrarSesionApp()">🚪 Salir</button>
     </div>
@@ -294,87 +428,90 @@
   <!-- CONTENIDO PRINCIPAL -->
   <main class="app-body">
 
-    <!-- 1. INICIO SELECTOR (MANTIENE ESENCIA ORIGINAL + TODOS LOS MÓDULOS OPERATIVOS SEGÚN PERMISOS) -->
+    <!-- 1. INICIO SELECTOR · DISEÑO TECNOLÓGICO MODERNO -->
     <section id="viewInicio" class="view-section active">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div class="tech-hero-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
-            <h3 style="margin:0 0 3px 0;color:#064e3b;">👋 ¿Qué deseas gestionar hoy?</h3>
-            <p style="margin:0;font-size:12px;color:#64748b;">Selecciona una opción disponible para tu perfil:</p>
+            <span style="display:inline-block;background:rgba(103,232,249,0.18);border:1px solid rgba(103,232,249,0.45);color:#a5f3fc;font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:0.5px;margin-bottom:6px;">⚡ CENTRO DE COMANDO MÓVIL</span>
+            <h3 style="margin:0 0 3px 0;color:#ffffff;font-size:17px;font-weight:900;">👋 ¿Qué deseas gestionar hoy?</h3>
+            <p style="margin:0;font-size:11.5px;color:#cbd5e1;">Toca el estado superior <b>Online / Offline</b> para alternar conexión.</p>
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
-            <span id="badgeMetaDiariaInicio" style="background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:8px;white-space:nowrap;">🎯 Hoy: --</span>
-            <button type="button" id="btnNotifPushInicio" onclick="solicitarPermisoNotificacionesNativasApp(true)" style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:10px;font-weight:800;padding:3px 7px;border-radius:8px;cursor:pointer;white-space:nowrap;">🔕 Activar Push</button>
+          <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+            <span id="badgeMetaDiariaInicio" style="background:rgba(255,255,255,0.15);border:1px solid rgba(167,243,208,0.45);color:#ffffff;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;">🎯 Hoy: --</span>
+            <button type="button" id="btnNotifPushInicio" onclick="solicitarPermisoNotificacionesNativasApp(true)" style="background:#f59e0b;border:none;color:#0f172a;font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;">🔔 Push</button>
           </div>
         </div>
       </div>
 
-      <button type="button" id="cardModCartera" class="selector-card" onclick="cambiarVistaApp('cartera')">
-        <span class="selector-icon">🔎</span>
-        <div>
-          <div class="selector-title">Cartera Cliente</div>
-          <div class="selector-desc">Consultar deudores y codeudores, compromisos, anotaciones, correo, WhatsApp, fotos y GPS.</div>
-        </div>
-      </button>
-
-      <button type="button" id="cardModCompromisos" class="selector-card" style="border-color:#0f766e;" onclick="cambiarVistaApp('compromisos')">
-        <span class="selector-icon">🤝</span>
-        <div style="flex:1;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <div class="selector-title" style="color:#0f766e;">Compromisos Activos</div>
-            <span id="badgeCompHoyInicio" onclick="event.stopPropagation(); verificarCompromisosHoyApp(true);" style="background:#fef3c7;color:#92400e;font-size:10px;font-weight:900;padding:3px 7px;border-radius:999px;">⏰ Hoy</span>
+      <div class="modules-grid-tech">
+        <button type="button" id="cardModCartera" class="selector-card" style="border-left-color:#10b981;" onclick="cambiarVistaApp('cartera')">
+          <div class="selector-icon-wrap">🔎</div>
+          <div>
+            <div class="selector-title">Cartera Cliente</div>
+            <div class="selector-desc">Consultar por cédula, factura, nombre o por tus zonas asignadas.</div>
           </div>
-          <div class="selector-desc">Ver compromisos en orden de vencimiento (más próximos primero), marcar cumplidos, incumplidos o reprogramar.</div>
-        </div>
-      </button>
+        </button>
 
-      <button type="button" id="cardModMetas" class="selector-card" style="border-color:#10b981;" onclick="cambiarVistaApp('metas')">
-        <span class="selector-icon">🎯</span>
-        <div>
-          <div class="selector-title" style="color:#065f46;">Meta Recaudo CREDIJR</div>
-          <div class="selector-desc">Consultar el valor faltante de la meta asignada y detalle por sucursal/cobrador.</div>
-        </div>
-      </button>
+        <button type="button" id="cardModCompromisos" class="selector-card" style="border-left-color:#06b6d4;" onclick="cambiarVistaApp('compromisos')">
+          <div class="selector-icon-wrap">🤝</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div class="selector-title">Compromisos Activos</div>
+              <span id="badgeCompHoyInicio" onclick="event.stopPropagation(); verificarCompromisosHoyApp(true);" style="background:#fef3c7;color:#92400e;font-size:10px;font-weight:900;padding:3px 7px;border-radius:999px;">⏰ Hoy</span>
+            </div>
+            <div class="selector-desc">Control de vencimientos, cumplidos, incumplidos y reprogramaciones.</div>
+          </div>
+        </button>
 
-      <button type="button" id="cardModColaWa" class="selector-card" style="border-color:#16a34a;" onclick="cambiarVistaApp('colawa')">
-        <span class="selector-icon">📲</span>
-        <div>
-          <div class="selector-title" style="color:#15803d;">Cola Rápida WhatsApp</div>
-          <div class="selector-desc">Listado priorizado de clientes en mora para gestión rápida por WhatsApp y correo.</div>
-        </div>
-      </button>
+        <button type="button" id="cardModMetas" class="selector-card" style="border-left-color:#14b8a6;" onclick="cambiarVistaApp('metas')">
+          <div class="selector-icon-wrap">🎯</div>
+          <div>
+            <div class="selector-title">Meta Recaudo CREDIJR</div>
+            <div class="selector-desc">Valor faltante del mes y cumplimiento primeros 15 días.</div>
+          </div>
+        </button>
 
-      <button type="button" id="cardModHistoria" class="selector-card" style="border-color:#0284c7;" onclick="cambiarVistaApp('historia')">
-        <span class="selector-icon">🔔</span>
-        <div>
-          <div class="selector-title" style="color:#0369a1;">Historia de Notificaciones</div>
-          <div class="selector-desc">Ver aperturas de correos en tiempo real (Hot Leads) y marcarlos como gestionados.</div>
-        </div>
-      </button>
+        <button type="button" id="cardModColaWa" class="selector-card" style="border-left-color:#22c55e;" onclick="cambiarVistaApp('colawa')">
+          <div class="selector-icon-wrap">📲</div>
+          <div>
+            <div class="selector-title">Cola Rápida WhatsApp</div>
+            <div class="selector-desc">Clientes en mora priorizados para gestión rápida en 1 clic.</div>
+          </div>
+        </button>
 
-      <button type="button" id="cardModRespuestas" class="selector-card" style="border-color:#d97706;" onclick="cambiarVistaApp('respuestas')">
-        <span class="selector-icon">⚡</span>
-        <div>
-          <div class="selector-title" style="color:#b45309;">Respuestas Rápidas Clientes</div>
-          <div class="selector-desc">Revisar respuestas recibidas desde botones del correo (Ya pagué / Solicito acuerdo).</div>
-        </div>
-      </button>
+        <button type="button" id="cardModHistoria" class="selector-card" style="border-left-color:#0284c7;" onclick="cambiarVistaApp('historia')">
+          <div class="selector-icon-wrap">🔔</div>
+          <div>
+            <div class="selector-title">Historia Notificaciones</div>
+            <div class="selector-desc">Aperturas de correos en tiempo real (Hot Leads) y gestión.</div>
+          </div>
+        </button>
 
-      <button type="button" id="cardModEnvioUnico" class="selector-card" style="border-color:#4f46e5;" onclick="cambiarVistaApp('enviounico')">
-        <span class="selector-icon">✉️</span>
-        <div>
-          <div class="selector-title" style="color:#4338ca;">Envío Único de Correo</div>
-          <div class="selector-desc">Enviar un correo individual con seguimiento de apertura a cualquier destinatario.</div>
-        </div>
-      </button>
+        <button type="button" id="cardModRespuestas" class="selector-card" style="border-left-color:#f59e0b;" onclick="cambiarVistaApp('respuestas')">
+          <div class="selector-icon-wrap">⚡</div>
+          <div>
+            <div class="selector-title">Respuestas Clientes</div>
+            <div class="selector-desc">Respuestas recibidas desde los botones interactivos del correo.</div>
+          </div>
+        </button>
 
-      <button type="button" id="cardModConfig" class="selector-card" style="border-color:#334155;" onclick="cambiarVistaApp('config')">
-        <span class="selector-icon">⚙️</span>
-        <div>
-          <div class="selector-title" style="color:#1e293b;">Configuración y Apariencia</div>
-          <div class="selector-desc">Activar/desactivar notificaciones, modo claro/oscuro, validar actualizaciones y comunicados.</div>
-        </div>
-      </button>
+        <button type="button" id="cardModEnvioUnico" class="selector-card" style="border-left-color:#6366f1;" onclick="cambiarVistaApp('enviounico')">
+          <div class="selector-icon-wrap">✉️</div>
+          <div>
+            <div class="selector-title">Envío Único Correo</div>
+            <div class="selector-desc">Envío individual con rastreo de apertura inmediato.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModConfig" class="selector-card" style="border-left-color:#475569;" onclick="cambiarVistaApp('config')">
+          <div class="selector-icon-wrap">⚙️</div>
+          <div>
+            <div class="selector-title">Configuración y App</div>
+            <div class="selector-desc">Sincronización, notificaciones, modo oscuro y actualizaciones.</div>
+          </div>
+        </button>
+      </div>
 
       <div id="offlineInfoBox" style="font-size:11.5px;color:#047857;font-weight:700;text-align:center;padding:6px;"></div>
       <div id="installBottomCard" class="card" style="background:linear-gradient(135deg,#064e3b 0%,#0f766e 100%);color:#ffffff;text-align:center;padding:14px;border:none;">
@@ -391,7 +528,7 @@
 
     <!-- 2. MÓDULO CARTERA CLIENTE -->
     <section id="viewCartera" class="view-section">
-      <div id="appFechasCargueCarteraBox" style="background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:12px;padding:8px 11px;font-size:11px;color:#065f46;font-weight:800;">
+      <div id="appFechasCargueCarteraBox" style="background:linear-gradient(135deg,#ecfdf5 0%,#f0f9ff 100%);border:1.5px solid #67e8f9;border-radius:14px;padding:9px 12px;font-size:11px;color:#065f46;font-weight:800;">
         📅 Cargue de Cartera: <span id="appFechasCargueCarteraLbl" style="font-weight:700;color:#0f172a;">⏳ Verificando fechas...</span>
       </div>
       <div class="card">
@@ -401,8 +538,19 @@
           <button type="button" id="btnBuscar" class="btn-sm" onclick="buscarClienteApp()">Buscar</button>
           <button type="button" class="btn-sm btn-gray" onclick="limpiarClienteApp()">✖</button>
         </div>
-        <label style="display:flex;align-items:center;gap:7px;margin-top:8px;padding:6px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;font-size:11.5px;font-weight:800;color:#92400e;cursor:pointer;">
-          <input type="checkbox" id="chkTodaCarteraApp" style="width:16px;height:16px;margin:0;">
+
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+          <label style="font-size:11px;font-weight:800;color:#0f766e;text-transform:uppercase;">🗺️ Consultar por Zona:</label>
+          <div class="search-row">
+            <select id="selZonaCarteraApp" class="inp" style="padding:10px 12px;font-size:13.5px;font-weight:700;">
+              <option value="">-- Selecciona una zona --</option>
+            </select>
+            <button type="button" id="btnBuscarZonaApp" class="btn-sm btn-green" onclick="buscarPorZonaApp()">🗺️ Ver Zona</button>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:7px;margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;font-size:11.5px;font-weight:800;color:#92400e;cursor:pointer;">
+          <input type="checkbox" id="chkTodaCarteraApp" onchange="poblarSelectZonasCarteraApp()" style="width:16px;height:16px;margin:0;">
           🌐 Toda la cartera (desmarcado: solo mis zonas asignadas)
         </label>
       </div>
@@ -764,7 +912,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz0tw7RnSNHDVFOPGgBZTEOfL-tGrkixf77Pli19hOHXra3JXlvdHLrONQMHWXKgCDj/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5Lh5XK9MJqE9f-untZZXgBLNXqX9aGPDO8gK4gXCgbkFrYX_SvI3ZKs6UhNGVpylE/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1043,7 +1191,7 @@
     async function ejecutarChequeoRecordatoriosAutomaticosCelular() {
       if (!estanNotificacionesAppActivas()) return;
       if (!estaPermitidoAlertasColombiaApp()) return;
-      if (!sesionApp || !navigator.onLine) return;
+      if (!sesionApp || !estaEnLineaApp()) return;
       try {
         var ahora = new Date();
         var hora = ahora.getHours();
@@ -1175,12 +1323,36 @@
       }
     }
 
+    var modoOfflineManualForzado = (localStorage.getItem('jr_pwa_offline_manual') === '1');
+
+    function estaEnLineaApp() {
+      return Boolean(navigator.onLine) && !modoOfflineManualForzado;
+    }
+
+    function alternarModoOfflineManualApp() {
+      modoOfflineManualForzado = !modoOfflineManualForzado;
+      localStorage.setItem('jr_pwa_offline_manual', modoOfflineManualForzado ? '1' : '0');
+      actualizarIndicadoresRedYCola();
+      if (modoOfflineManualForzado) {
+        mostrarToast('🟠 Modo Offline activado manualmente · Trabajando con la base guardada en el dispositivo.');
+      } else {
+        if (!estaEnLineaApp()) {
+          mostrarToast('⚠️ Tu dispositivo no tiene señal de internet en este momento.');
+        } else {
+          mostrarToast('🟢 Modo En Línea activado · Sincronizando datos...');
+          procesarColaOfflineApp(false).then(function() {
+            sincronizarTodoAutomatico(true);
+          });
+        }
+      }
+    }
+
     function actualizarIndicadoresRedYCola() {
-      var online = navigator.onLine;
+      var online = estaEnLineaApp();
       var pill = document.getElementById('netStatusPill');
       if (pill) {
-        pill.textContent = online ? '🟢 Online' : '🟠 Offline';
-        pill.style.background = online ? 'rgba(16,185,129,0.28)' : 'rgba(217,119,6,0.45)';
+        pill.textContent = online ? '🟢 Online' : (modoOfflineManualForzado ? '🟠 Offline (Manual)' : '🟠 Offline');
+        pill.style.background = online ? 'rgba(16,185,129,0.28)' : 'rgba(217,119,6,0.52)';
         pill.style.borderColor = online ? '#34d399' : '#fbbf24';
       }
 
@@ -1244,7 +1416,7 @@
     }
 
     async function ejecutarConRespaldoOffline(accion, payload, descripcion, mensajeOfflineOk) {
-      if (navigator.onLine) {
+      if (estaEnLineaApp()) {
         try {
           var resp = await llamarServidorAPI(accion, payload);
           return resp;
@@ -1266,7 +1438,7 @@
     }
 
     async function procesarColaOfflineApp(mostrarAvisoVacio) {
-      if (sincronizandoColaAhora || !navigator.onLine) return;
+      if (sincronizandoColaAhora || !estaEnLineaApp()) return;
       var cola = obtenerColaOffline();
       if (cola.length === 0) {
         if (mostrarAvisoVacio) mostrarToast('✅ Todas las gestiones están sincronizadas.');
@@ -1302,7 +1474,7 @@
     }
 
     async function sincronizarTodoAutomatico(silencioso) {
-      if (!sesionApp || !navigator.onLine) {
+      if (!sesionApp || !estaEnLineaApp()) {
         actualizarIndicadoresRedYCola();
       actualizarVisibilidadInstalarApp();
         return;
@@ -1319,6 +1491,7 @@
           actualizarIndicadoresRedYCola();
           actualizarVisibilidadInstalarApp();
           renderizarFechasCargueCarteraApp(r.meta || null);
+          poblarSelectZonasCarteraApp();
           if (!silencioso) {
             mostrarToast('✅ Base y plantillas actualizadas automáticamente.');
           }
@@ -1561,7 +1734,7 @@
       try {
         var hoyIso = new Date().toISOString().split('T')[0];
         var listaHoy = [];
-        if (navigator.onLine) {
+        if (estaEnLineaApp()) {
           var r = await llamarServidorAPI('compromisos_hoy_login', { usuario: sesionApp.usuario });
           if (r && r.status === 'OK') {
             listaHoy = r.compromisos || [];
@@ -1644,7 +1817,7 @@
     }
 
     async function verificarComunicadosAdminApp(forzarMostrarUltimo) {
-      if (!sesionApp || !navigator.onLine) return;
+      if (!sesionApp || !estaEnLineaApp()) return;
       try {
         var r = await llamarServidorAPI('comunicados_pendientes', { usuario: sesionApp.usuario });
         if (r && r.status === 'OK') {
@@ -1677,6 +1850,7 @@
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('hdrUser').textContent = '👤 ' + (sesionApp.nombreCompleto || sesionApp.usuario);
       aplicarPermisosModulosApp();
+      poblarSelectZonasCarteraApp();
       cambiarVistaApp('inicio');
       // Activar y verificar Notificaciones Push Nativas y recordatorios 8AM/2PM + Hot Leads
       actualizarEstadoBtnNotifApp();
@@ -1694,7 +1868,7 @@
       procesarColaOfflineApp(false).then(function() {
         sincronizarTodoAutomatico(true);
       });
-      if (navigator.onLine) {
+      if (estaEnLineaApp()) {
         llamarServidorAPI('meta_diaria_asesor', { usuario: sesionApp.usuario }).then(function(rm) {
           var b = document.getElementById('badgeMetaDiariaInicio');
           if (b && rm && rm.status === 'OK') {
@@ -1782,7 +1956,7 @@
       var box = document.getElementById('listaColaWaBox');
       box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando clientes en mora...</div>';
       try {
-        if (!navigator.onLine) {
+        if (!estaEnLineaApp()) {
           // Construir cola offline desde base local
           var rawB = localStorage.getItem('jr_pwa_base_offline');
           if (rawB) {
@@ -2178,7 +2352,7 @@
       var totEl = document.getElementById('metaTotalFaltanteLbl');
       totEl.textContent = '⏳ Cargando...';
       try {
-        if (navigator.onLine) {
+        if (estaEnLineaApp()) {
           var r = await llamarServidorAPI('obtener_metas', { usuario: sesionApp.usuario });
           if (r && r.status === 'OK') {
             localStorage.setItem('jr_pwa_metas_cache', JSON.stringify(r));
@@ -2321,6 +2495,151 @@
       return matches.length ? { status: 'OK', resultados: matches, camposVisibles: base.camposVisibles || [] } : null;
     }
 
+    function limpiarNombreZonaPwa(rawZ) {
+      var z = (rawZ || '').toString().trim().toUpperCase();
+      if (!z || z === 'SIN ZONA' || z === 'N/A') return '';
+      z = z.replace(/\b\d{1,3}-\d{1,4}\b/g, ' ');
+      z = z.replace(/[.,]?\b\d+(?:[.,]\d+)*\b[.,]?/g, ' ');
+      z = z.replace(/[.,]+/g, ' ');
+      z = z.replace(/\s+/g, ' ').trim();
+      if (!z || z === 'ZONA') return '';
+      return z;
+    }
+
+    function poblarSelectZonasCarteraApp() {
+      var sel = document.getElementById('selZonaCarteraApp');
+      if (!sel) return;
+      var verToda = Boolean(document.getElementById('chkTodaCarteraApp') && document.getElementById('chkTodaCarteraApp').checked);
+      var zonasUsr = (sesionApp && Array.isArray(sesionApp.zonasAsignadas))
+        ? sesionApp.zonasAsignadas.map(limpiarNombreZonaPwa).filter(Boolean)
+        : [];
+      var esPrincipal = Boolean(sesionApp && sesionApp.esPrincipal);
+
+      var todasZonas = [];
+      try {
+        var rawB = localStorage.getItem('jr_pwa_base_offline');
+        if (rawB) {
+          var base = JSON.parse(rawB);
+          if (Array.isArray(base.zonasCatalogo)) {
+            base.zonasCatalogo.forEach(function(z) {
+              var zc = limpiarNombreZonaPwa(z);
+              if (zc && todasZonas.indexOf(zc) === -1) todasZonas.push(zc);
+            });
+          }
+          (base.registros || []).forEach(function(f) {
+            var zf = limpiarNombreZonaPwa(f[22] || '');
+            if (zf && todasZonas.indexOf(zf) === -1) todasZonas.push(zf);
+          });
+        }
+      } catch (e) {}
+      zonasUsr.forEach(function(zu) {
+        if (zu && todasZonas.indexOf(zu) === -1) todasZonas.push(zu);
+      });
+      todasZonas.sort();
+
+      var listaMostrar = [];
+      if (verToda || (esPrincipal && zonasUsr.length === 0)) {
+        listaMostrar = todasZonas;
+      } else {
+        listaMostrar = zonasUsr.slice().sort();
+      }
+
+      var prevVal = sel.value;
+      if (listaMostrar.length === 0) {
+        sel.innerHTML = '<option value="">-- Sin zonas asignadas (marca Toda la cartera) --</option>';
+      } else {
+        sel.innerHTML = '<option value="">-- Selecciona una zona (' + listaMostrar.length + ') --</option>';
+        listaMostrar.forEach(function(z) {
+          sel.add(new Option('🗺️ ' + z, z));
+        });
+      }
+      if (prevVal && listaMostrar.indexOf(prevVal) !== -1) {
+        sel.value = prevVal;
+      }
+    }
+
+    function buscarClientesPorZonaOfflineLocal(zonaObjetivo) {
+      var raw = localStorage.getItem('jr_pwa_base_offline');
+      if (!raw) return null;
+      var base = JSON.parse(raw);
+      if (base.plantillasWa) plantillasWaApp = base.plantillasWa;
+      if (base.camposVisibles) camposVisiblesApp = base.camposVisibles;
+      var zTarget = limpiarNombreZonaPwa(zonaObjetivo);
+      var headers = base.encabezados || [];
+      var matches = [];
+      (base.registros || []).forEach(function(fila, idx) {
+        var zFila = limpiarNombreZonaPwa(fila[22] || '');
+        if (!zTarget || zFila !== zTarget) return;
+        var ced = (fila[1] || '').toString().replace(/[.,\s-]/g, '');
+        var fac = (fila[6] || '').toString().replace(/[.,\s-]/g, '');
+        var codLista = parsearCodeudoresOfflineLocal(fila[21]);
+        var campos = headers.map(function(h, i) { return { campo: h, valor: fila[i] || 'N/A' }; });
+        var evalSaldo = evaluarEstadoSaldoOfflineLocal(fila[12], fila[10]);
+        campos.push({ campo: 'Estado Saldo Pendiente', valor: evalSaldo.texto });
+        campos.push({ campo: 'Valor Pendiente', valor: evalSaldo.valorPendienteTexto });
+        matches.push({
+          filaSheet: idx + 2,
+          empresa: fila[0] || 'N/A',
+          cedula: ced,
+          deudor: fila[2] || 'N/A',
+          direccion: fila[3] || '',
+          ubicacion: fila[4] || '',
+          factura: fac,
+          codeudoresRaw: (fila[21] || '').toString(),
+          codeudoresLista: codLista,
+          codeudorCoincidente: null,
+          campos: campos,
+          valoresFila: fila,
+          timelineCliente: []
+        });
+      });
+      return matches.length ? { status: 'OK', resultados: matches, camposVisibles: base.camposVisibles || [] } : null;
+    }
+
+    async function buscarPorZonaApp() {
+      var sel = document.getElementById('selZonaCarteraApp');
+      var zonaVal = sel ? sel.value.trim() : '';
+      if (!zonaVal) {
+        mostrarToast('⚠️ Selecciona primero una zona de la lista.');
+        return;
+      }
+      var box = document.getElementById('resultadoClienteBox');
+      var btn = document.getElementById('btnBuscarZonaApp');
+      if (btn) btn.disabled = true;
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Consultando clientes en ' + zonaVal + '...</div>';
+      try {
+        var res = null;
+        if (estaEnLineaApp()) {
+          res = await llamarServidorAPI('consultar_cartera_zona_empresa', { usuario: sesionApp.usuario, zona: zonaVal, empresa: '' });
+        } else {
+          res = buscarClientesPorZonaOfflineLocal(zonaVal);
+        }
+        if (res && res.status === 'OK' && res.resultados && res.resultados.length > 0) {
+          if (res.camposVisibles) camposVisiblesApp = res.camposVisibles;
+          if (res.plantillasWa) plantillasWaApp = res.plantillasWa;
+          clienteActual = res.resultados[0];
+          renderizarClienteApp(res.resultados);
+          actualizarBarraInferior(true);
+        } else {
+          clienteActual = null;
+          actualizarBarraInferior(false);
+          box.innerHTML = '<div class="card" style="text-align:center;color:#dc2626;font-weight:700;">' + ((res && res.mensaje) || ('No se encontraron clientes en ' + zonaVal + '.')) + '</div>';
+        }
+      } catch (e) {
+        var offZ = buscarClientesPorZonaOfflineLocal(zonaVal);
+        if (offZ) {
+          clienteActual = offZ.resultados[0];
+          renderizarClienteApp(offZ.resultados);
+          actualizarBarraInferior(true);
+          mostrarToast('🟠 Mostrando zona desde copia local sin internet.');
+        } else {
+          box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function buscarClienteApp() {
       var crit = document.getElementById('inpBuscarCliente').value.trim();
       if (!crit) { mostrarToast('⚠️ Escribe una cédula, nombre o factura.'); return; }
@@ -2331,7 +2650,7 @@
 
       try {
         var res = null;
-        if (navigator.onLine) {
+        if (estaEnLineaApp()) {
           var verToda = Boolean(document.getElementById('chkTodaCarteraApp') && document.getElementById('chkTodaCarteraApp').checked);
           res = await llamarServidorAPI('consultar_cartera', { usuario: sesionApp.usuario, criterio: crit, verTodaCartera: verToda });
         } else {
@@ -2672,7 +2991,7 @@
       document.getElementById('modalComp').classList.add('open');
 
       // Actualizar desde servidor si hay internet
-      if (navigator.onLine) {
+      if (estaEnLineaApp()) {
         try {
           var rUsr = await llamarServidorAPI('obtener_usuarios_asignacion', {
             usuario: sesionApp.usuario,
@@ -2977,7 +3296,7 @@
       modoMensajeApp = 'correo';
       document.getElementById('mMsgTitulo').textContent = '📧 Enviar Correo al Titular';
       document.getElementById('mMsgAsuntoBox').style.display = 'block';
-      document.getElementById('btnEnviarMsg').textContent = navigator.onLine ? '📧 Enviar Correo' : '📤 Encolar Correo Offline';
+      document.getElementById('btnEnviarMsg').textContent = estaEnLineaApp() ? '📧 Enviar Correo' : '📤 Encolar Correo Offline';
       poblarPlantillasMensajeApp();
       document.getElementById('modalMensaje').classList.add('open');
     }
@@ -3138,7 +3457,7 @@
       box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando compromisos...</div>';
       try {
         var r = null;
-        if (navigator.onLine) {
+        if (estaEnLineaApp()) {
           r = await llamarServidorAPI('listar_compromisos', {
             usuario: sesionApp.usuario,
             filtros: { estado: est }
@@ -3309,7 +3628,7 @@
 
     async function eliminarCompromisoApp(idComp) {
       if (!confirm('⚠️ ¿Estás seguro de ELIMINAR permanentemente este compromiso de pago?')) return;
-      if (!navigator.onLine) {
+      if (!estaEnLineaApp()) {
         mostrarToast('⚠️ Se requiere conexión a internet para eliminar un compromiso.');
         return;
       }
