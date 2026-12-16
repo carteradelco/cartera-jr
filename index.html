@@ -30,6 +30,47 @@
     * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { overscroll-behavior-y: contain; } body { margin: 0; padding: 0; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
+    body.dark-mode {
+      --primary: #022c22;
+      --primary-light: #0d9488;
+      --accent: #34d399;
+      --bg: #0b1120;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    body.dark-mode .card,
+    body.dark-mode .selector-card,
+    body.dark-mode .comp-card,
+    body.dark-mode .modal-sheet,
+    body.dark-mode .ver-mas-menu {
+      background: #1e293b !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .selector-title,
+    body.dark-mode .client-name,
+    body.dark-mode .modal-hdr h3 {
+      color: #34d399 !important;
+    }
+    body.dark-mode .field-item,
+    body.dark-mode .ev-item,
+    body.dark-mode details.hist-box {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .inp {
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode .client-banner {
+      background: #064e3b !important;
+      border-color: #10b981 !important;
+    }
+
     /* LOGIN SCREEN */
     .login-screen { position: fixed; inset: 0; background: linear-gradient(145deg, #052e2b 0%, #064e3b 50%, #0f766e 100%); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 9999; }
     .login-screen.hidden { display: none; }
@@ -203,6 +244,22 @@
     </div>
   </div>
 
+  <!-- MODAL COMUNICADO EMERGENTE DEL ADMINISTRADOR PRINCIPAL -->
+  <div id="modalComunicadoAdmin" class="modal-bg" style="z-index:10009; align-items:center; padding:16px;" onclick="if(event.target===this) cerrarModalComunicadoAdminApp()">
+    <div class="modal-sheet" style="border-radius:20px; border-top:5px solid #dc2626; max-width:440px;">
+      <div class="modal-hdr">
+        <h3 id="comAdminModalTitulo" style="color:#b91c1c;">📢 Comunicado Importante</h3>
+        <button type="button" class="close-x" onclick="cerrarModalComunicadoAdminApp()">✕</button>
+      </div>
+      <div id="comAdminModalMeta" style="font-size:11px; color:#64748b; font-weight:700; margin-bottom:8px;"></div>
+      <div id="comAdminModalFotoBox" style="display:none; margin-bottom:10px; text-align:center;">
+        <img id="comAdminModalFotoImg" style="max-width:100%; max-height:240px; border-radius:12px; border:1.5px solid #cbd5e1; object-fit:contain;">
+      </div>
+      <div id="comAdminModalTexto" style="font-size:13.5px; line-height:1.5; white-space:pre-line; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px;"></div>
+      <button type="button" class="btn-main" style="background:linear-gradient(135deg,#064e3b,#10b981);" onclick="cerrarModalComunicadoAdminApp()">✅ Entendido, Continuar</button>
+    </div>
+  </div>
+
   <!-- MODAL ALERTA DE COMPROMISOS PARA EL DÍA DE HOY -->
   <div id="modalAlertaCompromisosHoy" class="modal-bg" style="z-index:10004;" onclick="if(event.target===this) cerrarModales()">
     <div class="modal-sheet">
@@ -308,6 +365,14 @@
         <div>
           <div class="selector-title" style="color:#4338ca;">Envío Único de Correo</div>
           <div class="selector-desc">Enviar un correo individual con seguimiento de apertura a cualquier destinatario.</div>
+        </div>
+      </button>
+
+      <button type="button" id="cardModConfig" class="selector-card" style="border-color:#334155;" onclick="cambiarVistaApp('config')">
+        <span class="selector-icon">⚙️</span>
+        <div>
+          <div class="selector-title" style="color:#1e293b;">Configuración y Apariencia</div>
+          <div class="selector-desc">Activar/desactivar notificaciones, modo claro/oscuro, validar actualizaciones y comunicados.</div>
         </div>
       </button>
 
@@ -483,6 +548,55 @@
       </div>
     </section>
 
+    <!-- 9. MÓDULO CONFIGURACIÓN DE LA APP MÓVIL -->
+    <section id="viewConfig" class="view-section">
+      <div class="card" style="border-left:5px solid #0f766e;">
+        <h3 style="margin:0 0 4px 0;font-size:16px;color:#064e3b;">⚙️ Configuración de la App Móvil</h3>
+        <p style="margin:0;font-size:12px;color:var(--muted);">Personaliza la apariencia, alertas y sincronización de tu dispositivo.</p>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:900;">🌓 Tema de Apariencia (Claro / Oscuro)</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Cambia entre modo claro de alto contraste y modo oscuro nocturno.</div>
+          </div>
+          <button type="button" id="btnToggleDarkAppCfg" class="btn-sm" onclick="alternarModoOscuroApp()">🌙 Oscuro</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:900;">🔔 Notificaciones y Recordatorios</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Alertas de compromisos del día, aperturas de correo y comunicados.</div>
+          </div>
+          <input type="checkbox" id="chkNotifAppEnabled" checked onchange="guardarPreferenciaNotifApp(this.checked)" style="width:22px;height:22px;cursor:pointer;">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="solicitarPermisoNotificacionesNativasApp(true)">📲 Permiso Push Celular</button>
+          <button type="button" class="btn-sm" style="flex:1;" onclick="verificarCompromisosHoyApp(true)">⏰ Ver Compromisos Hoy</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v22</b> · Conectada a Google Sheets</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
+          <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
+        </div>
+      </div>
+
+      <div class="card" id="cardComunicadosHistorialApp">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-size:13.5px;font-weight:900;">📢 Comunicados de Administración</div>
+          <button type="button" class="btn-sm btn-gray" style="padding:5px 9px;font-size:11px;" onclick="verificarComunicadosAdminApp(true)">↻ Revisar</button>
+        </div>
+        <div id="listaComunicadosHistorialApp" style="font-size:12px;color:var(--muted);">Sin comunicados recientes.</div>
+      </div>
+    </section>
+
     <div style="text-align:center;font-size:11px;color:#64748b;font-weight:700;padding:12px 6px 6px 6px;">Sistema de cartera y notificaciones diseñado por <b>Yeferson David Cambronell Palacio</b></div>
   </main>
 
@@ -569,11 +683,15 @@
       </div>
       <div class="field-grp">
         <label>👤 Quién Atendió</label>
-        <select id="mAnotAtendio" class="inp">
+        <select id="mAnotAtendio" class="inp" onchange="toggleSelectorCodeudorAnotApp()">
           <option value="Titular">🪪 Titular</option>
           <option value="Codeudor">🤝 Codeudor</option>
           <option value="Tercero">👥 Tercero</option>
         </select>
+      </div>
+      <div class="field-grp" id="mAnotCodeudorBox" style="display:none;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px;">
+        <label style="color:#1e40af;">🤝 Selecciona el Codeudor que Atendió</label>
+        <select id="mAnotCodeudorEspecifico" class="inp" style="border-color:#3b82f6;font-weight:800;"></select>
       </div>
       <div class="field-grp">
         <label>✍️ Detalle de la Anotación</label>
@@ -642,7 +760,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwluKPP0UjgHAsNzHjTdY2_qMNjAXWjbEBOIxbr3DBq5YODoiQaP7YMz_2VWchco8_B/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjtJkgFR_3s2NBZvveFbBtWOWzWao5KCkldluP7UmcSrjH5KMXOXE-gXe2tV2HApvO/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -754,7 +872,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v21) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v22) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -919,6 +1037,7 @@
     }
 
     async function ejecutarChequeoRecordatoriosAutomaticosCelular() {
+      if (!estanNotificacionesAppActivas()) return;
       if (!estaPermitidoAlertasColombiaApp()) return;
       if (!sesionApp || !navigator.onLine) return;
       try {
@@ -934,7 +1053,10 @@
           if (rComp && rComp.status === 'OK' && Array.isArray(rComp.compromisos) && rComp.compromisos.length > 0) {
             var nHoy = rComp.compromisos.length;
             var nReprog = rComp.compromisos.filter(function(x) { return x.alertaReprogramacion; }).length;
-            var msgPush = 'Tienes ' + nHoy + ' compromiso(s) programado(s) para gestionar HOY (' + hoyStr + ').' +
+            var listaNombresPush = rComp.compromisos.slice(0, 4).map(function(x) {
+              return (x.deudor || 'Cliente') + ' ($' + (x.monto || '0') + ')';
+            }).join(', ') + (nHoy > 4 ? (' y ' + (nHoy - 4) + ' más') : '');
+            var msgPush = 'Tienes ' + nHoy + ' compromiso(s) HOY con: ' + listaNombresPush + '.' +
               (nReprog > 0 ? (' ⚠️ ' + nReprog + ' con reprogramación múltiple.') : '');
             await dispararNotificacionNativaLocal('⏰ Recordatorio Compromisos JR (' + (hora < 13 ? '8:00 AM' : '2:00 PM') + ')', msgPush, claveFranja);
             localStorage.setItem(claveFranja, '1');
@@ -1400,8 +1522,9 @@
 
     function mostrarAlertaCompromisosHoyApp(listaHoy, fechaHoyIso) {
       if (!Array.isArray(listaHoy) || listaHoy.length === 0) return;
+      var nombresResumen = listaHoy.slice(0, 4).map(function(x) { return x.deudor || x.cedula || 'Cliente'; }).join(', ') + (listaHoy.length > 4 ? (' y ' + (listaHoy.length - 4) + ' más') : '');
       document.getElementById('tituloAlertaCompHoy').textContent = '⏰ ' + listaHoy.length + ' Compromiso(s) para HOY (' + (fechaHoyIso || '') + ')';
-      document.getElementById('subAlertaCompHoy').textContent = 'Tienes compromisos de pago programados para gestionar hoy:';
+      document.getElementById('subAlertaCompHoy').innerHTML = 'Tienes <b>' + listaHoy.length + ' compromiso(s)</b> hoy con: <b>' + nombresResumen + '</b>';
       var box = document.getElementById('listaAlertaCompHoyBox');
       box.innerHTML = listaHoy.map(function(c) {
         var tel = (c.telefono || '').toString().replace(/\D/g, '');
@@ -1464,6 +1587,88 @@
       } catch (e) {}
     }
 
+    function aplicarTemaAppGuardado() {
+      var dark = localStorage.getItem('jr_pwa_dark_mode') === '1';
+      document.body.classList.toggle('dark-mode', dark);
+      var btn = document.getElementById('btnToggleDarkAppCfg');
+      if (btn) btn.textContent = dark ? '☀️ Claro' : '🌙 Oscuro';
+    }
+
+    function alternarModoOscuroApp() {
+      var isDark = !document.body.classList.contains('dark-mode');
+      localStorage.setItem('jr_pwa_dark_mode', isDark ? '1' : '0');
+      aplicarTemaAppGuardado();
+      mostrarToast(isDark ? '🌙 Modo oscuro activado.' : '☀️ Modo claro activado.');
+    }
+
+    function estanNotificacionesAppActivas() {
+      return localStorage.getItem('jr_pwa_notif_enabled') !== '0';
+    }
+
+    function guardarPreferenciaNotifApp(activo) {
+      localStorage.setItem('jr_pwa_notif_enabled', activo ? '1' : '0');
+      mostrarToast(activo ? '🔔 Notificaciones activadas.' : '🔕 Notificaciones silenciadas.');
+    }
+
+    var comunicadoAdminActualId = '';
+    function cerrarModalComunicadoAdminApp() {
+      var modal = document.getElementById('modalComunicadoAdmin');
+      if (modal) modal.classList.remove('open');
+      if (comunicadoAdminActualId && sesionApp && navigator.onLine) {
+        llamarServidorAPI('marcar_comunicado_visto', {
+          usuario: sesionApp.usuario,
+          idComunicado: comunicadoAdminActualId
+        }).catch(function() {});
+      }
+    }
+
+    function mostrarModalComunicadoAdminApp(com) {
+      if (!com) return;
+      comunicadoAdminActualId = com.id || '';
+      document.getElementById('comAdminModalTitulo').textContent = com.titulo || '📢 Comunicado Importante';
+      document.getElementById('comAdminModalMeta').textContent = '👤 ' + (com.enviadoPor || 'Administrador') + ' · 🕒 ' + (com.fecha || '');
+      document.getElementById('comAdminModalTexto').textContent = com.mensaje || '';
+      var fBox = document.getElementById('comAdminModalFotoBox');
+      var fImg = document.getElementById('comAdminModalFotoImg');
+      if (com.fotoUrl) {
+        fImg.src = com.fotoUrl;
+        fBox.style.display = 'block';
+      } else {
+        fBox.style.display = 'none';
+      }
+      document.getElementById('modalComunicadoAdmin').classList.add('open');
+    }
+
+    async function verificarComunicadosAdminApp(forzarMostrarUltimo) {
+      if (!sesionApp || !navigator.onLine) return;
+      try {
+        var r = await llamarServidorAPI('comunicados_pendientes', { usuario: sesionApp.usuario });
+        if (r && r.status === 'OK') {
+          var histBox = document.getElementById('listaComunicadosHistorialApp');
+          if (histBox && Array.isArray(r.historial)) {
+            if (r.historial.length === 0) {
+              histBox.innerHTML = 'Sin comunicados recientes.';
+            } else {
+              histBox.innerHTML = r.historial.slice(0, 8).map(function(h) {
+                return '<div style="border-bottom:1px dashed #cbd5e1;padding:6px 0;">' +
+                  '<b style="color:var(--primary);">' + h.titulo + '</b> <span style="font-size:10px;color:var(--muted);">(' + h.fecha + ')</span><br>' +
+                  '<span>' + (h.mensaje || '') + '</span>' +
+                '</div>';
+              }).join('');
+            }
+          }
+          if (Array.isArray(r.pendientes) && r.pendientes.length > 0 && (estanNotificacionesAppActivas() || forzarMostrarUltimo)) {
+            mostrarModalComunicadoAdminApp(r.pendientes[0]);
+            dispararNotificacionNativaLocal(r.pendientes[0].titulo || '📢 Comunicado Admin', r.pendientes[0].mensaje || 'Nuevo aviso importante', 'com-admin-' + r.pendientes[0].id);
+          } else if (forzarMostrarUltimo && Array.isArray(r.historial) && r.historial.length > 0) {
+            mostrarModalComunicadoAdminApp(r.historial[0]);
+          } else if (forzarMostrarUltimo) {
+            mostrarToast('ℹ️ No hay comunicados nuevos.');
+          }
+        }
+      } catch (e) {}
+    }
+
     function activarSesionEnUI() {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('hdrUser').textContent = '👤 ' + (sesionApp.nombreCompleto || sesionApp.usuario);
@@ -1476,8 +1681,11 @@
       });
       clearInterval(window._pushReminderInterval);
       window._pushReminderInterval = setInterval(ejecutarChequeoRecordatoriosAutomaticosCelular, 15 * 60 * 1000);
+      aplicarTemaAppGuardado();
+      // Verificar comunicados emergentes del Administrador Principal
+      verificarComunicadosAdminApp(false);
       // Verificar y mostrar alerta de compromisos para el día de hoy
-      verificarCompromisosHoyApp(false);
+      if (estanNotificacionesAppActivas()) verificarCompromisosHoyApp(false);
       // Sincronización automática sin intervención manual
       procesarColaOfflineApp(false).then(function() {
         sincronizarTodoAutomatico(true);
@@ -1501,7 +1709,7 @@
 
     function cambiarVistaApp(vista) {
       cerrarVerMasApp();
-      ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico'].forEach(function(id) {
+      ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico', 'viewConfig'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.classList.remove('active');
       });
@@ -1551,6 +1759,14 @@
         document.getElementById('viewEnvioUnico').classList.add('active');
         document.getElementById('hdrTitle').textContent = '✉️ Envío Único Correo';
         actualizarBarraInferior(false);
+      } else if (vista === 'config') {
+        document.getElementById('viewConfig').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '⚙️ Configuración App';
+        actualizarBarraInferior(false);
+        aplicarTemaAppGuardado();
+        var chkN = document.getElementById('chkNotifAppEnabled');
+        if (chkN) chkN.checked = estanNotificacionesAppActivas();
+        verificarComunicadosAdminApp(false);
       }
     }
 
@@ -2487,9 +2703,33 @@
       }
     }
 
-    // ANOTACIÓN (CON SOPORTE OFFLINE AUTOMÁTICO)
+    // ANOTACIÓN (CON SOPORTE OFFLINE AUTOMÁTICO Y CARGA DINÁMICA DE CODEUDORES)
+    function toggleSelectorCodeudorAnotApp() {
+      var val = document.getElementById('mAnotAtendio').value;
+      var box = document.getElementById('mAnotCodeudorBox');
+      if (box) box.style.display = (val === 'Codeudor') ? 'block' : 'none';
+    }
+
+    function poblarCodeudoresModalAnotApp() {
+      var sel = document.getElementById('mAnotCodeudorEspecifico');
+      if (!sel) return;
+      sel.innerHTML = '';
+      var lista = (clienteActual && Array.isArray(clienteActual.codeudoresLista)) ? clienteActual.codeudoresLista : [];
+      if (lista.length === 0) {
+        sel.add(new Option('Codeudor (Sin codeudores registrados)', 'Codeudor'));
+      } else {
+        lista.forEach(function(cd, idx) {
+          var lbl = 'Codeudor ' + (idx + 1) + ': ' + (cd.nombre || 'Sin nombre') + (cd.cedula ? (' (C.C. ' + cd.cedula + ')') : '');
+          sel.add(new Option(lbl, 'Codeudor: ' + (cd.nombre || '') + (cd.cedula ? (' (C.C. ' + cd.cedula + ')') : '')));
+        });
+      }
+    }
+
     function abrirModalAnotApp() {
       if (!clienteActual) return;
+      document.getElementById('mAnotAtendio').value = 'Titular';
+      poblarCodeudoresModalAnotApp();
+      toggleSelectorCodeudorAnotApp();
       document.getElementById('mAnotTexto').value = '';
       document.getElementById('modalAnot').classList.add('open');
     }
@@ -2500,7 +2740,10 @@
       var btn = document.getElementById('btnGuardarAnot');
       btn.disabled = true;
       var canal = document.getElementById('mAnotCanal').value;
-      var atendio = document.getElementById('mAnotAtendio').value;
+      var atendioBase = document.getElementById('mAnotAtendio').value;
+      var atendio = (atendioBase === 'Codeudor' && document.getElementById('mAnotCodeudorEspecifico'))
+        ? document.getElementById('mAnotCodeudorEspecifico').value
+        : atendioBase;
       var payload = {
         usuario: sesionApp.usuario,
         empresa: clienteActual.empresa,
