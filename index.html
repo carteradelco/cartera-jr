@@ -13,6 +13,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
   <title>Cartera JR · App Móvil</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       color-scheme: light only;
@@ -504,6 +506,14 @@
           </div>
         </button>
 
+        <button type="button" id="cardModRutaMapa" class="selector-card" style="border-left-color:#0ea5e9;" onclick="cambiarVistaApp('rutamapa')">
+          <div class="selector-icon-wrap">🗺️</div>
+          <div>
+            <div class="selector-title">Ruta GPS y Mapa Campo</div>
+            <div class="selector-desc">Filtrar zona y mora, ver ruta en mapa dentro de la app y confirmar llegada en sitio.</div>
+          </div>
+        </button>
+
         <button type="button" id="cardModConfig" class="selector-card" style="border-left-color:#475569;" onclick="cambiarVistaApp('config')">
           <div class="selector-icon-wrap">⚙️</div>
           <div>
@@ -700,6 +710,64 @@
       </div>
     </section>
 
+    <!-- 8.5 MÓDULO RUTA INTELIGENTE DE VISITAS Y MAPA GPS EN LA APP -->
+    <section id="viewRutaMapa" class="view-section">
+      <div class="card" style="border-left:5px solid #0ea5e9;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15.5px;color:#0369a1;">🗺️ Ruta GPS y Mapa de Cobranza</h3>
+          <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="actualizarGpsYRutaMapaApp(true)">📡 Mi GPS</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label style="font-size:10px;font-weight:800;color:#0f766e;text-transform:uppercase;">🗺️ Zona Asignada:</label>
+            <select id="selZonaRutaMapa" class="inp" style="padding:9px;font-size:13px;font-weight:700;margin-top:3px;"></select>
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:800;color:#0f766e;text-transform:uppercase;">📊 Tipo Cartera:</label>
+            <select id="selModoMoraRutaMapa" class="inp" style="padding:9px;font-size:13px;font-weight:700;margin-top:3px;" onchange="toggleRangoDiasRutaMapa()">
+              <option value="RANGO">⏳ Rango días vencidos</option>
+              <option value="TODOS_VENCIDOS">🚨 Todos los vencidos (&gt;0d)</option>
+              <option value="TODA_ZONA">📋 Toda la zona (incl. al día)</option>
+            </select>
+          </div>
+        </div>
+        <div id="boxRangoDiasRutaMapa" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label style="font-size:10px;font-weight:800;color:#475569;">Días Vencidos Mínimo:</label>
+            <input type="number" id="inpDiasMinRutaMapa" class="inp" value="1" min="0" style="padding:8px;font-size:13px;margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:800;color:#475569;">Días Vencidos Máximo:</label>
+            <input type="number" id="inpDiasMaxRutaMapa" class="inp" value="999" min="0" style="padding:8px;font-size:13px;margin-top:2px;">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:7px;margin-bottom:9px;padding:6px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:9px;font-size:11px;font-weight:800;color:#92400e;cursor:pointer;">
+          <input type="checkbox" id="chkTodasZonasRutaMapa" onchange="poblarZonasRutaMapaApp()" style="width:15px;height:15px;margin:0;">
+          🌐 Incluir todas las zonas (desmarcado: solo mis zonas asignadas)
+        </label>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-main" style="flex:1.4;padding:11px;font-size:13px;" onclick="generarRutaInteligenteEnMapaApp()">🧭 Trazar Ruta Optimizada</button>
+          <button type="button" id="btnMapsExternoRuta" class="btn-sm btn-green" style="flex:0.8;display:none;" onclick="abrirRutaGoogleMapsExterno()">🚗 Google Maps</button>
+        </div>
+        <div id="resumenRutaMapaLbl" style="font-size:11.5px;font-weight:800;color:#0369a1;margin-top:8px;"></div>
+      </div>
+
+      <!-- CONTENEDOR DEL MAPA INTERACTIVO DENTRO DE LA APP -->
+      <div class="card" style="padding:8px;overflow:hidden;">
+        <div id="mapaRutaInAppContainer" style="width:100%;height:320px;border-radius:12px;background:#e2e8f0;z-index:1;"></div>
+        <div id="alertaProximidadClienteBox" style="display:none;margin-top:8px;background:linear-gradient(135deg,#ecfdf5 0%,#cffafe 100%);border:2px solid #10b981;border-radius:12px;padding:12px;">
+          <div style="font-size:12px;font-weight:900;color:#065f46;margin-bottom:4px;">📍 LLEGADA DETECTADA EN COORDENADAS DEL CLIENTE</div>
+          <div id="alertaProximidadClienteTexto" style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:9px;"></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="btnConfirmarLlegadaSi" class="btn-sm btn-green" style="flex:1;">✅ Sí, abrir ficha</button>
+            <button type="button" id="btnConfirmarLlegadaNo" class="btn-sm btn-gray" style="flex:1;" onclick="descartarAlertaProximidadRuta()">✖ No, continuar ruta</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="listaParadasRutaBox"></div>
+    </section>
+
     <!-- 9. MÓDULO CONFIGURACIÓN DE LA APP MÓVIL -->
     <section id="viewConfig" class="view-section">
       <div class="card" style="border-left:5px solid #0f766e;">
@@ -733,7 +801,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v27</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v28</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -846,8 +914,11 @@
         <select id="mAnotCodeudorEspecifico" class="inp" style="border-color:#3b82f6;font-weight:800;"></select>
       </div>
       <div class="field-grp">
-        <label>✍️ Detalle de la Anotación</label>
-        <textarea id="mAnotTexto" class="inp" rows="3" placeholder="Escribe el resultado de la gestión..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label style="margin:0;">✍️ Detalle de la Anotación</label>
+          <button type="button" id="btnVozAnot" onclick="iniciarDictadoVozCampoApp('mAnotTexto', 'btnVozAnot')" style="background:linear-gradient(135deg,#0891b2,#0f766e);color:#fff;border:none;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;">🎤 Dictar por voz</button>
+        </div>
+        <textarea id="mAnotTexto" class="inp" rows="3" placeholder="Escribe o dicta con el micrófono el resultado de la gestión..."></textarea>
       </div>
       <button type="button" id="btnGuardarAnot" class="btn-main" onclick="guardarAnotacionApp()">💾 Guardar Anotación</button>
     </div>
@@ -878,8 +949,11 @@
         <button type="button" class="btn-sm btn-gray" style="padding:7px 10px;font-size:11px;" onclick="capturarGpsApp()">📡 Capturar GPS</button>
       </div>
       <div class="field-grp">
-        <label>✍️ Observaciones</label>
-        <textarea id="mVisNotas" class="inp" rows="2" placeholder="Observaciones en sitio..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+          <label style="margin:0;">✍️ Observaciones</label>
+          <button type="button" id="btnVozVisita" onclick="iniciarDictadoVozCampoApp('mVisNotas', 'btnVozVisita')" style="background:linear-gradient(135deg,#0891b2,#0f766e);color:#fff;border:none;border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;">🎤 Dictar por voz</button>
+        </div>
+        <textarea id="mVisNotas" class="inp" rows="2" placeholder="Escribe o dicta con el micrófono las observaciones en sitio..."></textarea>
       </div>
       <button type="button" id="btnGuardarVisita" class="btn-main" onclick="guardarVisitaCampoApp()">💾 Guardar Visita</button>
     </div>
@@ -912,7 +986,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx_EXsyaW7KS-EWMtJRKVs3j1BxMrW0CuCNJ0PcklpxVyWx5glDUKCJg-PTJ8DhgRwh/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQg73Iod2k0sOeFmZs1opgnyK0nARBbpw1FlxYTzs4GK7nbGZI9AISHruPHfD0d6lM/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1887,7 +1961,7 @@
 
     function cambiarVistaApp(vista) {
       cerrarVerMasApp();
-      ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico', 'viewConfig'].forEach(function(id) {
+      ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico', 'viewRutaMapa', 'viewConfig'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.classList.remove('active');
       });
@@ -1937,6 +2011,11 @@
         document.getElementById('viewEnvioUnico').classList.add('active');
         document.getElementById('hdrTitle').textContent = '✉️ Envío Único Correo';
         actualizarBarraInferior(false);
+      } else if (vista === 'rutamapa') {
+        document.getElementById('viewRutaMapa').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🗺️ Ruta GPS y Mapa';
+        actualizarBarraInferior(false);
+        inicializarVistaRutaMapaApp();
       } else if (vista === 'config') {
         document.getElementById('viewConfig').classList.add('active');
         document.getElementById('hdrTitle').textContent = '⚙️ Configuración App';
@@ -2488,7 +2567,10 @@
             codeudorCoincidente: matchCod,
             campos: campos,
             valoresFila: fila,
-            timelineCliente: [], _tlDesdeOffline: true
+            ultimaFotoUrl: '',
+            ultimoGps: (base.gpsPorClave && (base.gpsPorClave[ced + '|' + fac] || base.gpsPorClave[ced])) || '',
+            timelineCliente: (base.timelinesPorClave && (base.timelinesPorClave[ced + '|' + fac] || base.timelinesPorClave[ced + '|*'])) || [],
+            _tlDesdeOffline: true
           });
         }
       });
@@ -2590,7 +2672,10 @@
           codeudorCoincidente: null,
           campos: campos,
           valoresFila: fila,
-          timelineCliente: [], _tlDesdeOffline: true
+          ultimaFotoUrl: '',
+            ultimoGps: (base.gpsPorClave && (base.gpsPorClave[ced + '|' + fac] || base.gpsPorClave[ced])) || '',
+            timelineCliente: (base.timelinesPorClave && (base.timelinesPorClave[ced + '|' + fac] || base.timelinesPorClave[ced + '|*'])) || [],
+            _tlDesdeOffline: true
         });
       });
       return matches.length ? { status: 'OK', resultados: matches, camposVisibles: base.camposVisibles || [] } : null;
@@ -2638,6 +2723,425 @@
       } finally {
         if (btn) btn.disabled = false;
       }
+    }
+
+    // =========================================================================
+    // DICTADO DE VOZ A TEXTO EN ANOTACIONES Y VISITAS DE CAMPO
+    // =========================================================================
+    var reconocimientoVozActivo = null;
+    function iniciarDictadoVozCampoApp(idTextarea, idBoton) {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        mostrarToast('⚠️ Tu navegador no soporta dictado por voz. Usa el micrófono del teclado del celular.');
+        return;
+      }
+      var btn = document.getElementById(idBoton);
+      var txtArea = document.getElementById(idTextarea);
+      if (!txtArea) return;
+
+      if (reconocimientoVozActivo) {
+        try { reconocimientoVozActivo.stop(); } catch (e) {}
+        reconocimientoVozActivo = null;
+        if (btn) {
+          btn.textContent = '🎤 Dictar por voz';
+          btn.style.background = 'linear-gradient(135deg,#0891b2,#0f766e)';
+        }
+        return;
+      }
+
+      var rec = new SpeechRec();
+      rec.lang = 'es-CO';
+      rec.continuous = false;
+      rec.interimResults = false;
+      reconocimientoVozActivo = rec;
+
+      if (btn) {
+        btn.textContent = '🔴 Escuchando... (Toca para parar)';
+        btn.style.background = '#dc2626';
+      }
+      mostrarToast('🎤 Habla ahora para dictar la novedad...');
+
+      rec.onresult = function(event) {
+        var transcript = '';
+        for (var i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript;
+          }
+        }
+        transcript = (transcript || '').trim();
+        if (transcript) {
+          var prev = txtArea.value.trim();
+          txtArea.value = prev ? (prev + ' ' + transcript) : transcript;
+          mostrarToast('✅ Texto dictado agregado.');
+        }
+      };
+
+      rec.onerror = function(ev) {
+        mostrarToast('⚠️ No se pudo captar voz (' + (ev.error || 'error') + ').');
+      };
+
+      rec.onend = function() {
+        reconocimientoVozActivo = null;
+        if (btn) {
+          btn.textContent = '🎤 Dictar por voz';
+          btn.style.background = 'linear-gradient(135deg,#0891b2,#0f766e)';
+        }
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        reconocimientoVozActivo = null;
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO RUTA INTELIGENTE DE VISITAS Y MAPA INTERACTIVO DENTRO DE LA APP
+    // =========================================================================
+    var mapaLeafletApp = null;
+    var capaRutaLeafletApp = null;
+    var marcadorUsuarioLeaflet = null;
+    var watchGpsRutaId = null;
+    var ubicacionActualUsuarioRuta = null;
+    var paradasRutaActuales = [];
+    var alertasLlegadaDescartadas = {};
+
+    function toggleRangoDiasRutaMapa() {
+      var modo = document.getElementById('selModoMoraRutaMapa').value;
+      var box = document.getElementById('boxRangoDiasRutaMapa');
+      if (box) box.style.display = (modo === 'RANGO') ? 'grid' : 'none';
+    }
+
+    function poblarZonasRutaMapaApp() {
+      var sel = document.getElementById('selZonaRutaMapa');
+      if (!sel) return;
+      var verTodas = Boolean(document.getElementById('chkTodasZonasRutaMapa') && document.getElementById('chkTodasZonasRutaMapa').checked);
+      var zonasUsr = (sesionApp && Array.isArray(sesionApp.zonasAsignadas))
+        ? sesionApp.zonasAsignadas.map(limpiarNombreZonaPwa).filter(Boolean)
+        : [];
+      var esPrincipal = Boolean(sesionApp && sesionApp.esPrincipal);
+
+      var todas = [];
+      try {
+        var rawB = localStorage.getItem('jr_pwa_base_offline');
+        if (rawB) {
+          var base = JSON.parse(rawB);
+          if (Array.isArray(base.zonasCatalogo)) {
+            base.zonasCatalogo.forEach(function(z) {
+              var zc = limpiarNombreZonaPwa(z);
+              if (zc && todas.indexOf(zc) === -1) todas.push(zc);
+            });
+          }
+          (base.registros || []).forEach(function(f) {
+            var zf = limpiarNombreZonaPwa(f[22] || '');
+            if (zf && todas.indexOf(zf) === -1) todas.push(zf);
+          });
+        }
+      } catch (e) {}
+      zonasUsr.forEach(function(zu) { if (zu && todas.indexOf(zu) === -1) todas.push(zu); });
+      todas.sort();
+
+      var lista = (verTodas || (esPrincipal && zonasUsr.length === 0)) ? todas : zonasUsr.slice().sort();
+      var prev = sel.value;
+      sel.innerHTML = '';
+      if (lista.length === 0) {
+        sel.add(new Option('-- Sin zonas asignadas --', ''));
+      } else {
+        lista.forEach(function(z) { sel.add(new Option('🗺️ ' + z, z)); });
+      }
+      if (prev && lista.indexOf(prev) !== -1) sel.value = prev;
+    }
+
+    function inicializarVistaRutaMapaApp() {
+      poblarZonasRutaMapaApp();
+      toggleRangoDiasRutaMapa();
+      var cont = document.getElementById('mapaRutaInAppContainer');
+      if (cont && typeof L !== 'undefined' && !mapaLeafletApp) {
+        mapaLeafletApp = L.map('mapaRutaInAppContainer').setView([11.2408, -74.1990], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '© OpenStreetMap'
+        }).addTo(mapaLeafletApp);
+        capaRutaLeafletApp = L.layerGroup().addTo(mapaLeafletApp);
+      }
+      if (mapaLeafletApp) {
+        setTimeout(function() { mapaLeafletApp.invalidateSize(); }, 250);
+      }
+      actualizarGpsYRutaMapaApp(false);
+    }
+
+    function calcularDistanciaMetrosHaversine(lat1, lon1, lat2, lon2) {
+      var R = 6371000;
+      var dLat = (lat2 - lat1) * Math.PI / 180;
+      var dLon = (lon2 - lon1) * Math.PI / 180;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function parsearCoordenadasLatLngApp(gpsStr) {
+      if (!gpsStr) return null;
+      var m = gpsStr.toString().match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (!m) return null;
+      var lat = parseFloat(m[1]);
+      var lng = parseFloat(m[2]);
+      if (isNaN(lat) || isNaN(lng)) return null;
+      return { lat: lat, lng: lng };
+    }
+
+    function actualizarGpsYRutaMapaApp(mostrarAviso) {
+      if (!navigator.geolocation) {
+        if (mostrarAviso) mostrarToast('⚠️ Tu dispositivo no soporta GPS.');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        ubicacionActualUsuarioRuta = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (mapaLeafletApp && typeof L !== 'undefined') {
+          if (marcadorUsuarioLeaflet) {
+            marcadorUsuarioLeaflet.setLatLng([ubicacionActualUsuarioRuta.lat, ubicacionActualUsuarioRuta.lng]);
+          } else {
+            marcadorUsuarioLeaflet = L.circleMarker([ubicacionActualUsuarioRuta.lat, ubicacionActualUsuarioRuta.lng], {
+              radius: 9,
+              fillColor: '#0284c7',
+              color: '#ffffff',
+              weight: 3,
+              opacity: 1,
+              fillOpacity: 0.95
+            }).addTo(mapaLeafletApp).bindPopup('📍 Tu ubicación actual');
+          }
+          if (paradasRutaActuales.length === 0) {
+            mapaLeafletApp.setView([ubicacionActualUsuarioRuta.lat, ubicacionActualUsuarioRuta.lng], 15);
+          }
+        }
+        verificarProximidadAClientesEnRuta();
+        if (mostrarAviso) mostrarToast('📡 Ubicación GPS actualizada.');
+      }, function() {
+        if (mostrarAviso) mostrarToast('⚠️ Activa la ubicación GPS del celular.');
+      }, { enableHighAccuracy: true, timeout: 10000 });
+
+      if (watchGpsRutaId === null) {
+        watchGpsRutaId = navigator.geolocation.watchPosition(function(pos) {
+          ubicacionActualUsuarioRuta = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          if (marcadorUsuarioLeaflet) {
+            marcadorUsuarioLeaflet.setLatLng([ubicacionActualUsuarioRuta.lat, ubicacionActualUsuarioRuta.lng]);
+          }
+          verificarProximidadAClientesEnRuta();
+        }, function() {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+      }
+    }
+
+    function generarRutaInteligenteEnMapaApp() {
+      var zonaSel = (document.getElementById('selZonaRutaMapa').value || '').trim();
+      if (!zonaSel) {
+        mostrarToast('⚠️ Selecciona una zona para generar la ruta.');
+        return;
+      }
+      var modoMora = document.getElementById('selModoMoraRutaMapa').value;
+      var dMin = parseInt(document.getElementById('inpDiasMinRutaMapa').value, 10) || 0;
+      var dMax = parseInt(document.getElementById('inpDiasMaxRutaMapa').value, 10) || 99999;
+
+      var rawB = localStorage.getItem('jr_pwa_base_offline');
+      if (!rawB) {
+        mostrarToast('⚠️ No hay base sincronizada localmente todavía.');
+        return;
+      }
+      var base = JSON.parse(rawB);
+      var gpsMap = base.gpsPorClave || {};
+      var zTarget = limpiarNombreZonaPwa(zonaSel);
+      var candidatos = [];
+
+      (base.registros || []).forEach(function(fila) {
+        var zFila = limpiarNombreZonaPwa(fila[22] || '');
+        if (zFila !== zTarget) return;
+        var diasV = parseInt((fila[19] || '0').toString().replace(/[^0-9-]/g, ''), 10) || 0;
+        if (modoMora === 'TODOS_VENCIDOS' && diasV <= 0) return;
+        if (modoMora === 'RANGO' && (diasV < dMin || diasV > dMax)) return;
+
+        var ced = (fila[1] || '').toString().replace(/[.,\s-]/g, '');
+        var fac = (fila[6] || '').toString().replace(/[.,\s-]/g, '');
+        var gpsStr = gpsMap[ced + '|' + fac] || gpsMap[ced] || '';
+        var coords = parsearCoordenadasLatLngApp(gpsStr);
+
+        candidatos.push({
+          empresa: fila[0] || '',
+          cedula: ced,
+          deudor: fila[2] || 'Cliente',
+          direccion: fila[3] || '',
+          ubicacion: fila[4] || '',
+          telefono: fila[5] || '',
+          factura: fac,
+          saldo: fila[12] || '0',
+          diasVencidos: diasV,
+          gpsStr: gpsStr,
+          coords: coords
+        });
+      });
+
+      if (candidatos.length === 0) {
+        paradasRutaActuales = [];
+        document.getElementById('resumenRutaMapaLbl').textContent = 'Sin clientes en ' + zonaSel + ' con ese filtro de mora.';
+        document.getElementById('listaParadasRutaBox').innerHTML = '';
+        document.getElementById('btnMapsExternoRuta').style.display = 'none';
+        if (capaRutaLeafletApp) capaRutaLeafletApp.clearLayers();
+        return;
+      }
+
+      var conGps = candidatos.filter(function(c) { return Boolean(c.coords); });
+      var sinGps = candidatos.filter(function(c) { return !c.coords; }).sort(function(a, b) { return b.diasVencidos - a.diasVencidos; });
+
+      var ordenadosGps = [];
+      var puntoRef = ubicacionActualUsuarioRuta || (conGps[0] ? conGps[0].coords : null);
+      var pendientesGps = conGps.slice();
+      while (pendientesGps.length > 0) {
+        var bestIdx = 0;
+        var bestDist = Infinity;
+        for (var i = 0; i < pendientesGps.length; i++) {
+          var d = puntoRef
+            ? calcularDistanciaMetrosHaversine(puntoRef.lat, puntoRef.lng, pendientesGps[i].coords.lat, pendientesGps[i].coords.lng)
+            : 0;
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        var elegido = pendientesGps.splice(bestIdx, 1)[0];
+        elegido.distanciaMts = Math.round(bestDist);
+        ordenadosGps.push(elegido);
+        puntoRef = elegido.coords;
+      }
+
+      paradasRutaActuales = ordenadosGps.concat(sinGps);
+
+      document.getElementById('resumenRutaMapaLbl').textContent =
+        '✅ ' + paradasRutaActuales.length + ' cliente(s) en ' + zonaSel + ' (' + ordenadosGps.length + ' con GPS en mapa · ' + sinGps.length + ' sin GPS aún)';
+      document.getElementById('btnMapsExternoRuta').style.display = ordenadosGps.length > 0 ? 'inline-block' : 'none';
+
+      if (mapaLeafletApp && capaRutaLeafletApp && typeof L !== 'undefined') {
+        capaRutaLeafletApp.clearLayers();
+        var puntosLinea = [];
+        if (ubicacionActualUsuarioRuta) {
+          puntosLinea.push([ubicacionActualUsuarioRuta.lat, ubicacionActualUsuarioRuta.lng]);
+        }
+        var bounds = [];
+        ordenadosGps.forEach(function(p, idxP) {
+          var latlng = [p.coords.lat, p.coords.lng];
+          puntosLinea.push(latlng);
+          bounds.push(latlng);
+          var marker = L.marker(latlng).addTo(capaRutaLeafletApp);
+          marker.bindPopup(
+            '<b>#' + (idxP + 1) + ' · ' + p.deudor + '</b><br>' +
+            'Fact: ' + p.factura + ' · Mora: ' + p.diasVencidos + 'd<br>' +
+            'Saldo: $' + p.saldo + '<br>' +
+            '<button type="button" onclick="abrirFichaDesdeRutaMapa('' + p.factura + '')" style="margin-top:5px;background:#0f766e;color:#fff;border:none;border-radius:6px;padding:5px 9px;font-weight:bold;cursor:pointer;">🔎 Abrir Ficha</button>'
+          );
+        });
+        if (puntosLinea.length >= 2) {
+          L.polyline(puntosLinea, { color: '#0891b2', weight: 4, opacity: 0.85, dashArray: '6, 6' }).addTo(capaRutaLeafletApp);
+        }
+        if (bounds.length > 0) {
+          mapaLeafletApp.fitBounds(bounds, { padding: [28, 28] });
+        }
+      }
+
+      renderizarListaParadasRutaApp();
+      verificarProximidadAClientesEnRuta();
+    }
+
+    function renderizarListaParadasRutaApp() {
+      var box = document.getElementById('listaParadasRutaBox');
+      if (!box) return;
+      box.innerHTML = paradasRutaActuales.map(function(p, idx) {
+        var badgeGps = p.coords
+          ? '<span style="background:#dcfce7;color:#166534;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:900;">📍 GPS OK' + (p.distanciaMts !== undefined ? (' · ~' + p.distanciaMts + 'm') : '') + '</span>'
+          : '<span style="background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">⚠️ Sin GPS guardado</span>';
+        return '<div class="card" style="margin-bottom:8px;border-left:5px solid ' + (p.coords ? '#0ea5e9' : '#f59e0b') + ';">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span style="font-size:11.5px;font-weight:900;color:#0369a1;">Parada #' + (idx + 1) + ' · ' + p.empresa + '</span>' +
+            badgeGps +
+          '</div>' +
+          '<div style="font-size:14px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + p.deudor + '</div>' +
+          '<div style="font-size:12px;color:#475569;">🪪 ' + p.cedula + ' · 🧾 Fact: <b>' + p.factura + '</b> · ⏳ <b>' + p.diasVencidos + 'd mora</b> · 💰 <b>$' + p.saldo + '</b></div>' +
+          '<div style="font-size:11.5px;color:#64748b;margin-top:2px;">🏠 ' + [p.direccion, p.ubicacion].filter(Boolean).join(' - ') + '</div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px;">' +
+            '<button type="button" class="btn-sm" style="flex:1;" onclick="abrirFichaDesdeRutaMapa('' + (p.factura || p.cedula) + '')">🔎 Abrir Ficha Cartera</button>' +
+            '<button type="button" class="btn-sm btn-green" style="flex:1;" onclick="confirmarLlegadaManualClienteRuta(' + idx + ')">📍 Estoy donde el cliente</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function verificarProximidadAClientesEnRuta() {
+      if (!ubicacionActualUsuarioRuta || paradasRutaActuales.length === 0) return;
+      var boxAlert = document.getElementById('alertaProximidadClienteBox');
+      var txtAlert = document.getElementById('alertaProximidadClienteTexto');
+      var btnSi = document.getElementById('btnConfirmarLlegadaSi');
+      if (!boxAlert || !txtAlert || !btnSi) return;
+
+      for (var i = 0; i < paradasRutaActuales.length; i++) {
+        var p = paradasRutaActuales[i];
+        if (!p.coords) continue;
+        var claveP = p.cedula + '|' + p.factura;
+        if (alertasLlegadaDescartadas[claveP]) continue;
+        var dist = calcularDistanciaMetrosHaversine(ubicacionActualUsuarioRuta.lat, ubicacionActualUsuarioRuta.lng, p.coords.lat, p.coords.lng);
+        if (dist <= 65) {
+          window._clienteProximoActual = p;
+          txtAlert.innerHTML = 'Estás a <b>' + Math.round(dist) + ' metros</b> de <b>' + p.deudor + '</b> (Fact. ' + p.factura + '). ¿Estás donde el cliente?';
+          btnSi.onclick = function() {
+            boxAlert.style.display = 'none';
+            abrirFichaDesdeRutaMapa(p.factura || p.cedula);
+          };
+          boxAlert.style.display = 'block';
+          return;
+        }
+      }
+    }
+
+    function confirmarLlegadaManualClienteRuta(idx) {
+      var p = paradasRutaActuales[idx];
+      if (!p) return;
+      window._clienteProximoActual = p;
+      var boxAlert = document.getElementById('alertaProximidadClienteBox');
+      var txtAlert = document.getElementById('alertaProximidadClienteTexto');
+      var btnSi = document.getElementById('btnConfirmarLlegadaSi');
+      txtAlert.innerHTML = '¿Confirmas que estás donde el cliente <b>' + p.deudor + '</b> (Fact. ' + p.factura + ')?';
+      btnSi.onclick = function() {
+        boxAlert.style.display = 'none';
+        abrirFichaDesdeRutaMapa(p.factura || p.cedula);
+      };
+      boxAlert.style.display = 'block';
+      boxAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function descartarAlertaProximidadRuta() {
+      var boxAlert = document.getElementById('alertaProximidadClienteBox');
+      if (boxAlert) boxAlert.style.display = 'none';
+      if (window._clienteProximoActual) {
+        alertasLlegadaDescartadas[window._clienteProximoActual.cedula + '|' + window._clienteProximoActual.factura] = true;
+      }
+    }
+
+    function abrirFichaDesdeRutaMapa(criterio) {
+      document.getElementById('inpBuscarCliente').value = criterio;
+      cambiarVistaApp('cartera');
+      buscarClienteApp();
+    }
+
+    function abrirRutaGoogleMapsExterno() {
+      var conGps = paradasRutaActuales.filter(function(p) { return Boolean(p.coords); }).slice(0, 10);
+      if (conGps.length === 0) {
+        mostrarToast('⚠️ Ningún cliente filtrado tiene coordenadas GPS registradas aún.');
+        return;
+      }
+      var origen = ubicacionActualUsuarioRuta ? (ubicacionActualUsuarioRuta.lat + ',' + ubicacionActualUsuarioRuta.lng) : '';
+      var destino = conGps[conGps.length - 1].coords.lat + ',' + conGps[conGps.length - 1].coords.lng;
+      var waypoints = conGps.slice(0, -1).map(function(p) { return p.coords.lat + ',' + p.coords.lng; }).join('|');
+      var url = 'https://www.google.com/maps/dir/?api=1&travelmode=driving' +
+        (origen ? ('&origin=' + encodeURIComponent(origen)) : '') +
+        '&destination=' + encodeURIComponent(destino) +
+        (waypoints ? ('&waypoints=' + encodeURIComponent(waypoints)) : '');
+      window.open(url, '_blank');
     }
 
     async function buscarClienteApp() {
@@ -2886,6 +3390,32 @@
         '</div>';
       }).join('');
 
+      // Semáforo visual de cumplimiento Ley 2300 ("Dejen de Fregar")
+      var leyInfo = item.contactosSemanaLey2300 || null;
+      var semLeyHtml = '';
+      if (leyInfo) {
+        var totSem = parseInt(leyInfo.total || 0, 10);
+        var limSem = parseInt(leyInfo.limite || 2, 10);
+        var horOk = (leyInfo.horarioPermitido !== false);
+        if (!horOk) {
+          semLeyHtml = '<div style="margin-top:6px;background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;">' +
+            '🔴 Ley 2300: Horario restringido (' + (leyInfo.motivoHorario || 'Fuera de jornada legal') + ') · Contactos semana: ' + totSem + '/' + limSem +
+          '</div>';
+        } else if (leyInfo.excede || totSem >= limSem) {
+          semLeyHtml = '<div style="margin-top:6px;background:#fef2f2;border:1.5px solid #ef4444;color:#991b1b;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;">' +
+            '🔴 Ley 2300: Límite semanal alcanzado (' + totSem + '/' + limSem + ' contactos)' + (leyInfo.proximaFechaHabilSemana ? (' · Próximo: ' + leyInfo.proximaFechaHabilSemana) : '') +
+          '</div>';
+        } else if (totSem === limSem - 1) {
+          semLeyHtml = '<div style="margin-top:6px;background:#fffbeb;border:1.5px solid #f59e0b;color:#92400e;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;">' +
+            '🟡 Ley 2300: ' + totSem + '/' + limSem + ' contacto esta semana (Último contacto semanal disponible)' +
+          '</div>';
+        } else {
+          semLeyHtml = '<div style="margin-top:6px;background:#dcfce7;border:1.5px solid #22c55e;color:#166534;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800;">' +
+            '🟢 Ley 2300: ' + totSem + '/' + limSem + ' contactos esta semana · Horario hábil permitido' +
+          '</div>';
+        }
+      }
+
       // Indicador "⚠️ Ya gestionado hoy (...)" y bloqueo de 3 días por obligación/factura
       var g24 = Array.isArray(item.gestiones24h) ? item.gestiones24h : [];
       var chkB3 = verificarBloqueo3DiasApp(item);
@@ -2912,6 +3442,7 @@
         '<div class="client-banner">' +
           '<div class="client-meta"><span>🏢 ' + item.empresa + '</span><span>🪪 C.C. ' + item.cedula + '</span><span>🧾 Fact. ' + item.factura + '</span></div>' +
           '<div class="client-name">👤 ' + item.deudor + '</div>' +
+          semLeyHtml +
           banner24Html +
           '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;">' +
             '<button type="button" onclick="abrirModalCompApp()" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">🤝<br>Compromiso</button>' +
