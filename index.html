@@ -15,6 +15,7 @@
   <title>Cartera JR · App Móvil</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
   <style>
     :root {
       color-scheme: light only;
@@ -514,6 +515,78 @@
           </div>
         </button>
 
+        <button type="button" id="cardModDashboard" class="selector-card" style="border-left-color:#0d9488;" onclick="cambiarVistaApp('dashboard')">
+          <div class="selector-icon-wrap">📊</div>
+          <div>
+            <div class="selector-title">Dashboard & Certificados</div>
+            <div class="selector-desc">Métricas globales de envíos, aperturas, rebotes y constancias PDF.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModCargarPdf" class="selector-card" style="border-left-color:#dc2626;" onclick="cambiarVistaApp('cargarpdf')">
+          <div class="selector-icon-wrap">📤</div>
+          <div>
+            <div class="selector-title">Cargar PDF Cartera</div>
+            <div class="selector-desc">Extraer PDF de cartera por empresa y actualizar Google Sheets.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModZonas" class="selector-card" style="border-left-color:#d97706;" onclick="cambiarVistaApp('zonas')">
+          <div class="selector-icon-wrap">🧭</div>
+          <div>
+            <div class="selector-title">Módulo de Zonas</div>
+            <div class="selector-desc">Catálogo de zonas y asignación por cada cobrador / usuario.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModReenvioNa" class="selector-card" style="border-left-color:#0284c7;" onclick="cambiarVistaApp('reenviona')">
+          <div class="selector-icon-wrap">🔁</div>
+          <div>
+            <div class="selector-title">Reenviar No Abiertos</div>
+            <div class="selector-desc">Filtrar correos enviados sin apertura y reenviar en 1 clic.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModFeErratas" class="selector-card" style="border-left-color:#991b1b;" onclick="cambiarVistaApp('feerratas')">
+          <div class="selector-icon-wrap">🛑</div>
+          <div>
+            <div class="selector-title">Fe de Erratas / Caso Omiso</div>
+            <div class="selector-desc">Enviar aviso aclaratorio sobre comunicaciones previas.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModPlantillas" class="selector-card" style="border-left-color:#16a34a;" onclick="cambiarVistaApp('plantillas')">
+          <div class="selector-icon-wrap">💬</div>
+          <div>
+            <div class="selector-title">Plantillas WA y Correo</div>
+            <div class="selector-desc">Crear, editar y eliminar plantillas con etiquetas dinámicas.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModConsulta" class="selector-card" style="border-left-color:#4f46e5;" onclick="cambiarVistaApp('consulta')">
+          <div class="selector-icon-wrap">🔍</div>
+          <div>
+            <div class="selector-title">Auditoría Correo / Enviados</div>
+            <div class="selector-desc">Trazabilidad por correo/cuenta, bandeja Gmail y depuración.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModInformes" class="selector-card" style="border-left-color:#0f766e;" onclick="cambiarVistaApp('informes')">
+          <div class="selector-icon-wrap">📈</div>
+          <div>
+            <div class="selector-title">Informes y Rebotes</div>
+            <div class="selector-desc">Generar reportes consolidados, novedades, sedes y rebotes.</div>
+          </div>
+        </button>
+
+        <button type="button" id="cardModUsuarios" class="selector-card" style="border-left-color:#7c3aed;" onclick="cambiarVistaApp('usuarios')">
+          <div class="selector-icon-wrap">👥</div>
+          <div>
+            <div class="selector-title">Usuarios, Permisos y Avisos</div>
+            <div class="selector-desc">Crear usuarios, asignar permisos/cargos y comunicados emergentes.</div>
+          </div>
+        </button>
+
         <button type="button" id="cardModConfig" class="selector-card" style="border-left-color:#475569;" onclick="cambiarVistaApp('config')">
           <div class="selector-icon-wrap">⚙️</div>
           <div>
@@ -768,6 +841,252 @@
       <div id="listaParadasRutaBox"></div>
     </section>
 
+    <!-- 10. MÓDULO DASHBOARD Y CERTIFICADOS -->
+    <section id="viewDashboard" class="view-section">
+      <div class="card" style="border-left:5px solid #0d9488;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15.5px;color:#064e3b;">📊 Dashboard & Certificados</h3>
+          <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="cargarDashboardApp()">↻ Actualizar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <div>
+            <label style="font-size:10px;font-weight:800;color:#475569;">Desde:</label>
+            <input type="date" id="appDashDesde" class="inp" style="padding:8px;font-size:12.5px;margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-size:10px;font-weight:800;color:#475569;">Hasta:</label>
+            <input type="date" id="appDashHasta" class="inp" style="padding:8px;font-size:12.5px;margin-top:2px;">
+          </div>
+        </div>
+        <div class="search-row">
+          <input type="text" id="appDashBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Buscar nombre, correo o cuenta...">
+          <button type="button" class="btn-sm" onclick="cargarDashboardApp()">Filtrar</button>
+        </div>
+        <div id="appDashKpisGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;"></div>
+      </div>
+      <div id="appDashListaBox"></div>
+    </section>
+
+    <!-- 11. MÓDULO CARGAR PDF CARTERA CLIENTE -->
+    <section id="viewCargarPdf" class="view-section">
+      <div class="card" style="border-left:5px solid #dc2626;">
+        <h3 style="margin:0 0 6px 0;font-size:15.5px;color:#991b1b;">📤 Cargar PDF de Cartera Cliente</h3>
+        <p style="margin:0 0 10px 0;font-size:11.5px;color:#475569;">Extrae automáticamente titulares, codeudores, saldos y zonas desde el PDF de cartera y actualiza Google Sheets.</p>
+        <div class="field-grp">
+          <label>🏢 Nombre de la Empresa / Unidad de Negocio</label>
+          <input type="text" id="appPdfEmpresa" class="inp" placeholder="Ej: DELCO SAS, CREDIJR, ALMACEN JR..." style="text-transform:uppercase;">
+        </div>
+        <div class="field-grp">
+          <label>👥 Modo de Extracción</label>
+          <select id="appPdfModoDeteccion" class="inp">
+            <option value="TITULAR_Y_CODEUDOR" selected>Titular y Codeudor (Completo)</option>
+            <option value="SOLO_TITULAR">Solo Titular</option>
+          </select>
+        </div>
+        <div class="field-grp">
+          <label>📄 Seleccionar Archivo PDF de Cartera</label>
+          <input type="file" id="appPdfFileInput" accept="application/pdf" class="inp" onchange="procesarPdfCarteraApp(this)">
+        </div>
+        <div id="appPdfResumenBox" style="display:none;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;font-size:12px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btnGuardarPdfApp" class="btn-main" style="display:none;flex:1.5;" onclick="guardarPdfCarteraEnServidorApp()">💾 Guardar Base en Servidor</button>
+          <button type="button" class="btn-sm btn-gray" style="flex:0.6;" onclick="limpiarPdfCarteraApp()">✖ Limpiar</button>
+        </div>
+      </div>
+
+      <div id="appAdminEliminarBaseCard" class="card" style="display:none;border-left:5px solid #b91c1c;">
+        <h4 style="margin:0 0 6px 0;font-size:14px;color:#b91c1c;">🗑️ Eliminar Base por Empresa (Solo Principal)</h4>
+        <div class="search-row">
+          <select id="appSelEmpresaEliminar" class="inp" style="padding:9px;font-size:13px;"></select>
+          <button type="button" class="btn-sm btn-red" onclick="eliminarBaseEmpresaApp()">🗑️ Eliminar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. MÓDULO DE ZONAS (CATÁLOGO Y ASIGNACIÓN POR COBRADOR) -->
+    <section id="viewZonas" class="view-section">
+      <div class="card" style="border-left:5px solid #d97706;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15.5px;color:#92400e;">🧭 Módulo de Zonas</h3>
+          <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="cargarModuloZonasApp(true)">↻ Sincronizar</button>
+        </div>
+        <label style="font-size:10.5px;font-weight:800;color:#475569;text-transform:uppercase;">➕ Añadir Zona al Catálogo:</label>
+        <div class="search-row" style="margin-bottom:10px;">
+          <input type="text" id="appInpNuevaZona" class="inp" placeholder="Ej: ZONA NORTE, SANTA MARTA..." style="text-transform:uppercase;">
+          <button type="button" class="btn-sm btn-green" onclick="agregarZonaCatalogoApp()">➕ Añadir</button>
+        </div>
+        <div id="appZonasChipsBox" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+
+      <div class="card" style="border-left:5px solid #0f766e;">
+        <h4 style="margin:0 0 8px 0;font-size:14px;color:#064e3b;">👤 Asignar Zonas a Cobrador / Usuario</h4>
+        <div class="field-grp">
+          <label>Selecciona el Usuario:</label>
+          <select id="appZonasSelUsuario" class="inp" onchange="seleccionarUsuarioZonasApp(this.value)"></select>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:8px;">
+          <button type="button" class="btn-sm btn-gray" style="flex:1;padding:7px;font-size:11px;" onclick="marcarTodasZonasApp(true)">✅ Marcar Todas</button>
+          <button type="button" class="btn-sm btn-gray" style="flex:1;padding:7px;font-size:11px;" onclick="marcarTodasZonasApp(false)">⬜ Desmarcar Todas</button>
+        </div>
+        <div id="appZonasUsuarioCheckboxes" style="max-height:240px;overflow-y:auto;display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:10px;"></div>
+        <button type="button" id="btnGuardarZonasUsrApp" class="btn-main" onclick="guardarAsignacionZonasApp()">💾 Guardar Zonas del Usuario</button>
+      </div>
+    </section>
+
+    <!-- 13. MÓDULO REENVIAR NO ABIERTOS -->
+    <section id="viewReenvioNa" class="view-section">
+      <div class="card" style="border-left:5px solid #0284c7;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;color:#0369a1;">🔁 Reenviar Correos No Abiertos</h3>
+          <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="cargarNoAbiertosApp()">↻ Buscar</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <input type="date" id="appRnaDesde" class="inp" style="padding:8px;font-size:12.5px;">
+          <input type="date" id="appRnaHasta" class="inp" style="padding:8px;font-size:12.5px;">
+        </div>
+        <input type="text" id="appRnaAsunto" class="inp" style="padding:9px;font-size:13px;margin-bottom:8px;" placeholder="Filtrar por asunto...">
+        <div id="appRnaResumenLbl" style="font-size:11.5px;font-weight:800;color:#0369a1;"></div>
+      </div>
+      <div id="appRnaListaBox"></div>
+    </section>
+
+    <!-- 14. MÓDULO FE DE ERRATAS / CASO OMISO -->
+    <section id="viewFeErratas" class="view-section">
+      <div class="card" style="border-left:5px solid #991b1b;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;color:#991b1b;">🛑 Fe de Erratas / Caso Omiso</h3>
+          <button type="button" class="btn-sm btn-red" style="padding:7px 11px;font-size:11.5px;" onclick="cargarFeErratasApp()">↻ Consultar</button>
+        </div>
+        <div class="search-row">
+          <input type="text" id="appFeBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Buscar cliente, correo o cuenta...">
+          <button type="button" class="btn-sm" onclick="cargarFeErratasApp()">Buscar</button>
+        </div>
+      </div>
+      <div id="appFeListaBox"></div>
+    </section>
+
+    <!-- 15. MÓDULO PLANTILLAS WHATSAPP Y CORREO -->
+    <section id="viewPlantillas" class="view-section">
+      <div class="card" style="border-left:5px solid #16a34a;">
+        <h3 style="margin:0 0 8px 0;font-size:15.5px;color:#15803d;">💬 Plantillas WhatsApp y Correo</h3>
+        <div class="field-grp">
+          <label>Tipo de Plantilla:</label>
+          <select id="appPlTipoModo" class="inp" onchange="cargarPlantillasEditorApp()">
+            <option value="WA" selected>📲 Plantillas WhatsApp / Cartera</option>
+            <option value="CORREO">📧 Plantillas Correo Masivo</option>
+          </select>
+        </div>
+        <div class="field-grp">
+          <label>Nombre de la Plantilla:</label>
+          <input type="text" id="appPlNombre" class="inp" placeholder="Ej: Recordatorio Preventivo">
+        </div>
+        <div class="field-grp">
+          <label>Asunto de Correo:</label>
+          <input type="text" id="appPlAsunto" class="inp" placeholder="Recordatorio Factura {{Factura}} - {{Empresa}}">
+        </div>
+        <div class="field-grp">
+          <label>Cuerpo del Mensaje (Etiquetas: {{Deudor}}, {{Factura}}, {{Saldo Pendiente}}, {{Dias vencidos}}):</label>
+          <textarea id="appPlCuerpo" class="inp" rows="4" placeholder="Escribe el mensaje con etiquetas..."></textarea>
+        </div>
+        <button type="button" class="btn-main" onclick="guardarPlantillaApp()">💾 Guardar Plantilla</button>
+      </div>
+      <div id="appPlListaBox"></div>
+    </section>
+
+    <!-- 16. MÓDULO AUDITORÍA POR CORREO / ENVIADOS / DEPURACIÓN -->
+    <section id="viewConsulta" class="view-section">
+      <div class="card" style="border-left:5px solid #4f46e5;">
+        <h3 style="margin:0 0 8px 0;font-size:15.5px;color:#4338ca;">🔍 Auditoría Correo, Enviados y Depuración</h3>
+        <div class="field-grp">
+          <label>Modo de Consulta:</label>
+          <select id="appConsModo" class="inp">
+            <option value="BITACORA" selected>📊 Trazabilidad por Correo / Cuenta (Bitácora)</option>
+            <option value="GMAIL">📬 Bandeja de Enviados Gmail (Oct 2026+)</option>
+          </select>
+        </div>
+        <div class="search-row">
+          <input type="text" id="appConsCriterio" class="inp" placeholder="Correo, nombre o cuenta...">
+          <button type="button" class="btn-sm" onclick="ejecutarConsultaAuditoriaApp()">Buscar</button>
+        </div>
+      </div>
+      <div id="appConsResultadosBox"></div>
+
+      <div id="appCardDepuracion" class="card" style="display:none;border-left:5px solid #dc2626;">
+        <h4 style="margin:0 0 6px 0;font-size:14px;color:#b91c1c;">🗑️ Depuración de Registros por Correo</h4>
+        <div class="search-row">
+          <input type="email" id="appDepCorreo" class="inp" placeholder="correo@dominio.com">
+          <button type="button" class="btn-sm btn-red" onclick="depurarCorreoApp()">Depurar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. MÓDULO INFORMES Y REBOTES -->
+    <section id="viewInformes" class="view-section">
+      <div class="card" style="border-left:5px solid #0f766e;">
+        <h3 style="margin:0 0 6px 0;font-size:15.5px;color:#064e3b;">📈 Informes Consolidados y Rebotes</h3>
+        <p style="margin:0 0 12px 0;font-size:12px;color:#475569;">Genera y envía por correo los reportes oficiales del sistema.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn-main" onclick="ejecutarInformeApp('generar_informe_general')">📊 Enviar Informe General de Estados</button>
+          <button type="button" class="btn-main" style="background:linear-gradient(135deg,#0284c7,#0369a1);" onclick="ejecutarInformeApp('generar_informe_sedes')">📍 Enviar Consolidado por Sede y Responsable</button>
+          <button type="button" class="btn-main" style="background:linear-gradient(135deg,#d97706,#b45309);" onclick="ejecutarInformeNovedadesApp()">⚠️ Enviar Reporte de Novedades (Excel + Correo)</button>
+          <button type="button" class="btn-main" style="background:linear-gradient(135deg,#7c3aed,#5b21b6);" onclick="ejecutarInformeApp('sincronizar_rebotes')">↩️ Sincronizar Rebotes de Gmail Ahora</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18. MÓDULO GESTIÓN DE USUARIOS, PERMISOS Y COMUNICADOS -->
+    <section id="viewUsuarios" class="view-section">
+      <div id="appCardComunicadoPrincipal" class="card" style="display:none;border-left:5px solid #dc2626;">
+        <h3 style="margin:0 0 6px 0;font-size:15px;color:#b91c1c;">📢 Enviar Comunicado Emergente a Todos</h3>
+        <div class="field-grp">
+          <label>Título del Aviso:</label>
+          <input type="text" id="appComTitulo" class="inp" placeholder="📢 Aviso Importante de Cartera">
+        </div>
+        <div class="field-grp">
+          <label>Mensaje para los Usuarios:</label>
+          <textarea id="appComMensaje" class="inp" rows="3" placeholder="Escribe el comunicado que aparecerá en la App de todos..."></textarea>
+        </div>
+        <button type="button" class="btn-main" style="background:linear-gradient(135deg,#dc2626,#991b1b);" onclick="enviarComunicadoAdminDesdeApp()">🚀 Publicar Comunicado Ahora</button>
+      </div>
+
+      <div class="card" style="border-left:5px solid #7c3aed;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15.5px;color:#5b21b6;">👥 Crear / Editar Usuario y Permisos</h3>
+          <button type="button" class="btn-sm btn-gray" style="padding:6px 10px;font-size:11px;" onclick="limpiarFormUsuarioApp()">Nuevo</button>
+        </div>
+        <div class="field-grp">
+          <label>👤 Usuario de Acceso:</label>
+          <input type="text" id="appUsrLogin" class="inp" placeholder="Ej: jperez">
+        </div>
+        <div class="field-grp">
+          <label>🪪 Nombre Completo:</label>
+          <input type="text" id="appUsrNombre" class="inp" placeholder="Juan Pérez">
+        </div>
+        <div class="field-grp">
+          <label>📧 Correo Electrónico:</label>
+          <input type="email" id="appUsrCorreo" class="inp" placeholder="usuario@delcojr.com">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div>
+            <label style="font-size:10.5px;font-weight:800;color:#334155;">🏷️ Cargo / Rol:</label>
+            <select id="appUsrRol" class="inp" style="padding:9px;font-size:13px;" onchange="aplicarPermisosDeCargoEnApp(this.value)"></select>
+          </div>
+          <div>
+            <label style="font-size:10.5px;font-weight:800;color:#334155;">🏢 Unidad Negocio:</label>
+            <input type="text" id="appUsrUnidad" class="inp" style="padding:9px;font-size:13px;" placeholder="CREDIJR / DELCO">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12.5px;font-weight:800;">
+          <input type="checkbox" id="appUsrActivo" checked style="width:17px;height:17px;"> 🟢 Usuario Activo
+        </label>
+        <div style="font-size:11px;font-weight:900;color:#5b21b6;margin-bottom:6px;">🛡️ MÓDULOS Y PERMISOS ASIGNADOS:</div>
+        <div id="appUsrPermisosGrid" style="max-height:220px;overflow-y:auto;display:grid;grid-template-columns:1fr;gap:5px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px;margin-bottom:12px;"></div>
+        <button type="button" id="btnGuardarUsrApp" class="btn-main" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);" onclick="guardarUsuarioDesdeApp()">💾 Guardar Usuario y Permisos</button>
+      </div>
+
+      <div id="appListaUsuariosBox"></div>
+    </section>
+
     <!-- 9. MÓDULO CONFIGURACIÓN DE LA APP MÓVIL -->
     <section id="viewConfig" class="view-section">
       <div class="card" style="border-left:5px solid #0f766e;">
@@ -801,7 +1120,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v29</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v30</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -986,7 +1305,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQg73Iod2k0sOeFmZs1opgnyK0nARBbpw1FlxYTzs4GK7nbGZI9AISHruPHfD0d6lM/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHwK1YLf4V-kckrFT0m9VUb-I-LjWqp0_md7o6yAqCbL7BFtdhO8njdIAF7EO9glK-/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1098,7 +1417,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v22) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v30) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1681,13 +2000,22 @@
       var okEnvioUnico = tieneP('envio_unico');
 
       var mapCards = [
+        { id: 'cardModDashboard', ok: tieneP('dashboard') },
         { id: 'cardModCartera', ok: okCartera },
+        { id: 'cardModCargarPdf', ok: tieneP('cartera_cargar_pdf') },
+        { id: 'cardModZonas', ok: tieneP('zonas_cartera') || tieneP('usuarios') },
         { id: 'cardModCompromisos', ok: okCompromisos },
         { id: 'cardModMetas', ok: okMetas },
         { id: 'cardModColaWa', ok: okColaWa },
         { id: 'cardModHistoria', ok: okHistoria },
         { id: 'cardModRespuestas', ok: okRespuestas },
-        { id: 'cardModEnvioUnico', ok: okEnvioUnico }
+        { id: 'cardModReenvioNa', ok: tieneP('reenvio_noabiertos') },
+        { id: 'cardModFeErratas', ok: tieneP('fe_erratas') },
+        { id: 'cardModEnvioUnico', ok: okEnvioUnico },
+        { id: 'cardModPlantillas', ok: tieneP('plantillas') || tieneP('plantillas_whatsapp') },
+        { id: 'cardModConsulta', ok: tieneP('consulta') || tieneP('enviados_correo') || tieneP('depuracion') },
+        { id: 'cardModInformes', ok: tieneP('informes') },
+        { id: 'cardModUsuarios', ok: tieneP('usuarios') }
       ];
       mapCards.forEach(function(m) {
         var el = document.getElementById(m.id);
@@ -1961,7 +2289,7 @@
 
     function cambiarVistaApp(vista) {
       cerrarVerMasApp();
-      ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico', 'viewRutaMapa', 'viewConfig'].forEach(function(id) {
+      ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico', 'viewRutaMapa', 'viewDashboard', 'viewCargarPdf', 'viewZonas', 'viewReenvioNa', 'viewFeErratas', 'viewPlantillas', 'viewConsulta', 'viewInformes', 'viewUsuarios', 'viewConfig'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.classList.remove('active');
       });
@@ -2016,6 +2344,51 @@
         document.getElementById('hdrTitle').textContent = '🗺️ Ruta GPS y Mapa';
         actualizarBarraInferior(false);
         inicializarVistaRutaMapaApp();
+      } else if (vista === 'dashboard') {
+        document.getElementById('viewDashboard').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '📊 Dashboard & Certificados';
+        actualizarBarraInferior(false);
+        cargarDashboardApp();
+      } else if (vista === 'cargarpdf') {
+        document.getElementById('viewCargarPdf').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '📤 Cargar PDF Cartera';
+        actualizarBarraInferior(false);
+        inicializarVistaCargarPdfApp();
+      } else if (vista === 'zonas') {
+        document.getElementById('viewZonas').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🧭 Módulo de Zonas';
+        actualizarBarraInferior(false);
+        cargarModuloZonasApp(false);
+      } else if (vista === 'reenviona') {
+        document.getElementById('viewReenvioNa').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🔁 Reenviar No Abiertos';
+        actualizarBarraInferior(false);
+        cargarNoAbiertosApp();
+      } else if (vista === 'feerratas') {
+        document.getElementById('viewFeErratas').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🛑 Fe de Erratas';
+        actualizarBarraInferior(false);
+        cargarFeErratasApp();
+      } else if (vista === 'plantillas') {
+        document.getElementById('viewPlantillas').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '💬 Plantillas WA y Correo';
+        actualizarBarraInferior(false);
+        cargarPlantillasEditorApp();
+      } else if (vista === 'consulta') {
+        document.getElementById('viewConsulta').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '🔍 Auditoría y Enviados';
+        actualizarBarraInferior(false);
+        var cDep = document.getElementById('appCardDepuracion');
+        if (cDep) cDep.style.display = (sesionApp && (sesionApp.esPrincipal || (sesionApp.permisos || []).indexOf('depuracion') !== -1)) ? 'block' : 'none';
+      } else if (vista === 'informes') {
+        document.getElementById('viewInformes').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '📈 Informes y Rebotes';
+        actualizarBarraInferior(false);
+      } else if (vista === 'usuarios') {
+        document.getElementById('viewUsuarios').classList.add('active');
+        document.getElementById('hdrTitle').textContent = '👥 Usuarios y Permisos';
+        actualizarBarraInferior(false);
+        cargarModuloUsuariosApp();
       } else if (vista === 'config') {
         document.getElementById('viewConfig').classList.add('active');
         document.getElementById('hdrTitle').textContent = '⚙️ Configuración App';
@@ -4210,6 +4583,687 @@
         mostrarToast('❌ Error al eliminar: ' + e.message);
       }
     }
+
+    // =========================================================================
+    // MÓDULOS COMPLETOS INTEGRADOS EN PWA v30 (CON CONTROL DE PERMISOS)
+    // =========================================================================
+
+    // --- 10. DASHBOARD Y CERTIFICADOS ---
+    async function cargarDashboardApp() {
+      var kpiBox = document.getElementById('appDashKpisGrid');
+      var listBox = document.getElementById('appDashListaBox');
+      var desde = document.getElementById('appDashDesde').value || '';
+      var hasta = document.getElementById('appDashHasta').value || '';
+      var busq = document.getElementById('appDashBusq').value.trim();
+      listBox.innerHTML = '<div class="card" style="text-align:center;">⏳ Consultando métricas...</div>';
+      try {
+        var r = await llamarServidorAPI('metricas_dashboard', { desde: desde, hasta: hasta, busqueda: busq });
+        kpiBox.innerHTML =
+          '<div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:10px;font-weight:800;color:#065f46;">✉️ Enviados</div><div style="font-size:16px;font-weight:900;color:#047857;">' + (r.enviados || 0) + '</div></div>' +
+          '<div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:10px;font-weight:800;color:#1e40af;">👁️ Abiertos</div><div style="font-size:16px;font-weight:900;color:#1d4ed8;">' + (r.abiertos || 0) + '</div></div>' +
+          '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:10px;font-weight:800;color:#475569;">💤 No Abiertos</div><div style="font-size:16px;font-weight:900;color:#334155;">' + (r.noAbiertos || 0) + '</div></div>' +
+          '<div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:10px;font-weight:800;color:#991b1b;">❌ Errados</div><div style="font-size:16px;font-weight:900;color:#dc2626;">' + (r.errados || 0) + '</div></div>' +
+          '<div style="background:#f3e8ff;border:1px solid #d8b4fe;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:10px;font-weight:800;color:#6b21a8;">↩️ Rebotados</div><div style="font-size:16px;font-weight:900;color:#7e22ce;">' + (r.rebotados || 0) + '</div></div>' +
+          '<div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:8px;text-align:center;"><div style="font-size:10px;font-weight:800;color:#92400e;">📭 Sin Correo</div><div style="font-size:16px;font-weight:900;color:#d97706;">' + (r.sinCorreo || 0) + '</div></div>';
+
+        var lista = Array.isArray(r.listaDetallada) ? r.listaDetallada : [];
+        if (!lista.length) {
+          listBox.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Sin registros para este filtro.</div>';
+          return;
+        }
+        var baseUrl = (API_APPS_SCRIPT_URL || '').trim().split('?')[0];
+        listBox.innerHTML = lista.slice(0, 60).map(function(it) {
+          var esAb = it.estadoApertura === 'Abierto';
+          var qrLink = baseUrl ? (baseUrl + '?verificar=' + encodeURIComponent(it.idEnvio || '')) : '';
+          return '<div class="card" style="margin-bottom:8px;border-left:4px solid ' + (esAb ? '#16a34a' : '#0284c7') + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<span style="font-size:10.5px;font-weight:800;color:#475569;">📅 ' + (it.fechaEnvio || '') + '</span>' +
+              '<span class="badge-est ' + (esAb ? 'ok' : '') + '">' + (esAb ? ('👁️ Abierto (' + (it.fechaApertura || '') + ')') : (it.estadoApertura || it.estadoEntrega || '')) + '</span>' +
+            '</div>' +
+            '<div style="font-size:13.5px;font-weight:900;color:#0f172a;margin:3px 0;">👤 ' + (it.nombre || 'N/A') + ' · Cta: ' + (it.cuenta || 'N/A') + '</div>' +
+            '<div style="font-size:11.5px;color:#475569;">📧 ' + (it.destinatario || '') + ' · ' + (it.asunto || '') + '</div>' +
+            '<div style="display:flex;gap:8px;margin-top:8px;">' +
+              (qrLink ? '<a href="' + qrLink + '" target="_blank" style="background:#064e3b;color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;">📜 Certificado / QR</a>' : '') +
+              (it.evidenciaDriveUrl ? '<a href="' + it.evidenciaDriveUrl + '" target="_blank" style="background:#0f766e;color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;">📁 Evidencia Drive</a>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      } catch (e) {
+        listBox.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+      }
+    }
+
+    // --- 11. CARGAR PDF CARTERA CLIENTE DESDE CELULAR ---
+    var appPdfFilasExtraidas = [];
+    var appPdfNombreArchivo = '';
+
+    async function inicializarVistaCargarPdfApp() {
+      var cardDel = document.getElementById('appAdminEliminarBaseCard');
+      var selDel = document.getElementById('appSelEmpresaEliminar');
+      if (!cardDel || !selDel) return;
+      if (sesionApp && sesionApp.esPrincipal && estaEnLineaApp()) {
+        try {
+          var r = await llamarServidorAPI('estado_cartera', {});
+          var cargas = (r && r.meta && r.meta.cargasPorEmpresa) ? r.meta.cargasPorEmpresa : {};
+          var keys = Object.keys(cargas).sort();
+          if (keys.length > 0) {
+            selDel.innerHTML = '<option value="">-- Seleccionar Empresa --</option>';
+            keys.forEach(function(k) { selDel.add(new Option(k + ' (' + (cargas[k].registros || 0) + ' reg.)', k)); });
+            cardDel.style.display = 'block';
+          } else {
+            cardDel.style.display = 'none';
+          }
+        } catch (e) {}
+      } else {
+        cardDel.style.display = 'none';
+      }
+    }
+
+    function limpiarPdfCarteraApp() {
+      appPdfFilasExtraidas = [];
+      appPdfNombreArchivo = '';
+      document.getElementById('appPdfFileInput').value = '';
+      document.getElementById('appPdfResumenBox').style.display = 'none';
+      document.getElementById('btnGuardarPdfApp').style.display = 'none';
+    }
+
+    async function procesarPdfCarteraApp(input) {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      if (typeof pdfjsLib === 'undefined') {
+        mostrarToast('❌ Librería PDF.js no disponible sin conexión.');
+        return;
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      appPdfNombreArchivo = file.name;
+      var box = document.getElementById('appPdfResumenBox');
+      var btnSave = document.getElementById('btnGuardarPdfApp');
+      box.style.display = 'block';
+      box.innerHTML = '⏳ Analizando páginas de <b>' + file.name + '</b>...';
+      btnSave.style.display = 'none';
+
+      try {
+        var ab = await file.arrayBuffer();
+        var pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+        var incluirCod = document.getElementById('appPdfModoDeteccion').value === 'TITULAR_Y_CODEUDOR';
+        var empresaTxt = (document.getElementById('appPdfEmpresa').value || '').trim().toUpperCase();
+        var registros = [];
+        var zonaActual = 'SIN ZONA';
+
+        for (var p = 1; p <= pdf.numPages; p++) {
+          var page = await pdf.getPage(p);
+          var tc = await page.getTextContent();
+          var items = (tc.items || []).map(function(it) {
+            return { str: (it.str || '').trim(), x: it.transform ? it.transform[4] : 0, y: it.transform ? it.transform[5] : 0 };
+          }).filter(function(x) { return x.str !== ''; });
+
+          items.sort(function(a, b) {
+            if (Math.abs(b.y - a.y) > 3.5) return b.y - a.y;
+            return a.x - b.x;
+          });
+
+          var filasY = [];
+          items.forEach(function(it) {
+            var ult = filasY.length ? filasY[filasY.length - 1] : null;
+            if (ult && Math.abs(ult.y - it.y) <= 3.5) ult.items.push(it);
+            else filasY.push({ y: it.y, items: [it] });
+          });
+
+          var ultTitIdx = -1;
+          var ultTitCed = '';
+          var codsActual = [];
+
+          function volcarCods() {
+            if (incluirCod && ultTitIdx !== -1 && codsActual.length > 0) {
+              registros[ultTitIdx][21] = codsActual.map(function(c) {
+                return [c.cedula, c.nombre, c.direccion, c.ubicacion, c.telefono].join('|');
+              }).join(';;');
+            }
+            codsActual = [];
+          }
+
+          filasY.forEach(function(fObj) {
+            fObj.items.sort(function(a, b) { return a.x - b.x; });
+            var linea = fObj.items.map(function(i) { return i.str; }).join(' ').replace(/\s+/g, ' ').trim();
+            if (/CREDIJR|Cartera General|ORDENAMIENTO|PRESENTACION|Identificación|Deudor\s+Dirección/i.test(linea)) return;
+            if (!/\d{2}\/\d{2}\/\d{4}/.test(linea) && /ZONA/i.test(linea)) {
+              var idxZ = linea.toUpperCase().indexOf('ZONA');
+              var zClean = limpiarNombreZonaPwa(linea.substring(idxZ));
+              if (zClean.length >= 5) {
+                volcarCods();
+                zonaActual = zClean;
+                return;
+              }
+            }
+            var mCed = linea.match(/^(\d{5,13})\s+(.+)$/);
+            if (mCed) {
+              var ced = mCed[1];
+              var resto = mCed[2];
+              var mTel = resto.match(/(3\d{9}|60\d{8}|\d{7,10})/);
+              var fechas = resto.match(/\d{2}\/\d{2}\/\d{4}/g) || [];
+              if (fechas.length >= 1) {
+                volcarCods();
+                var tel = mTel ? mTel[1] : '';
+                var antesTel = mTel ? resto.substring(0, resto.indexOf(tel)).trim() : resto;
+                var despuesTel = mTel ? resto.substring(resto.indexOf(tel) + tel.length).trim() : '';
+                var mFac = despuesTel.match(/^[.,]?\d?\s*(\d{1,6})/);
+                var fac = mFac ? mFac[1] : '';
+                var montos = despuesTel.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?/g) || [];
+                var numsFinales = despuesTel.replace(/\d{2}\/\d{2}\/\d{4}/g, ' ').replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?/g, ' ').match(/-?\d+/g) || [];
+                var diasV = numsFinales.length > 0 ? numsFinales[numsFinales.length - 1] : '0';
+                var mMail = despuesTel.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+                var row = new Array(23).fill('');
+                row[0] = empresaTxt;
+                row[1] = ced;
+                row[2] = antesTel.split('  ')[0] || antesTel;
+                row[5] = tel;
+                row[6] = fac;
+                row[7] = fechas[0] || '';
+                row[9] = 'FINANCIERA';
+                row[10] = (montos[0] || '0').replace(/,\d+$/, '');
+                row[11] = (montos[1] || '0').replace(/,\d+$/, '');
+                row[12] = (montos[2] || montos[1] || '0').replace(/,\d+$/, '');
+                row[13] = (montos[3] || '0').replace(/,\d+$/, '');
+                row[14] = (montos[4] || '0').replace(/,\d+$/, '');
+                row[15] = fechas[1] || '';
+                row[16] = fechas[2] || '';
+                row[19] = diasV;
+                row[20] = mMail ? mMail[0] : '';
+                row[22] = zonaActual;
+                ultTitIdx = registros.length;
+                ultTitCed = ced;
+                registros.push(row);
+              } else if (ultTitIdx !== -1 && incluirCod && ced !== ultTitCed) {
+                var telC = mTel ? mTel[1] : '';
+                var nomC = mTel ? resto.substring(0, resto.indexOf(telC)).trim() : resto;
+                codsActual.push({ cedula: ced, nombre: nomC, direccion: '', ubicacion: '', telefono: telC });
+              }
+            }
+          });
+          volcarCods();
+        }
+
+        appPdfFilasExtraidas = registros;
+        if (registros.length === 0) {
+          box.innerHTML = '⚠️ No se detectaron créditos válidos en el PDF.';
+          return;
+        }
+        box.innerHTML = '✅ <b>' + registros.length + ' crédito(s)</b> extraídos de "' + file.name + '".<br>Verifica el nombre de la empresa arriba y pulsa <b>Guardar Base en Servidor</b>.';
+        btnSave.style.display = 'block';
+      } catch (e) {
+        box.innerHTML = '❌ Error al leer PDF: ' + e.message;
+      }
+    }
+
+    async function guardarPdfCarteraEnServidorApp() {
+      var emp = (document.getElementById('appPdfEmpresa').value || '').trim().toUpperCase();
+      if (!emp) {
+        mostrarToast('⚠️ Escribe el nombre de la Empresa antes de guardar.');
+        return;
+      }
+      if (!appPdfFilasExtraidas.length) return;
+      appPdfFilasExtraidas.forEach(function(r) { r[0] = emp; });
+      var btn = document.getElementById('btnGuardarPdfApp');
+      btn.disabled = true;
+      btn.textContent = '⏳ Subiendo base a Google Sheets...';
+      try {
+        var r = await llamarServidorAPI('cargar_pdf_cartera', {
+          usuario: sesionApp.usuario,
+          filasDatos: appPdfFilasExtraidas,
+          nombreArchivoPdf: appPdfNombreArchivo
+        });
+        mostrarToast((r && r.mensaje) || 'Base actualizada.');
+        if (r && r.status === 'OK') {
+          limpiarPdfCarteraApp();
+          inicializarVistaCargarPdfApp();
+          sincronizarTodoAutomatico(true);
+        }
+      } catch (e) {
+        mostrarToast('❌ Error al subir PDF: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Guardar Base en Servidor';
+      }
+    }
+
+    async function eliminarBaseEmpresaApp() {
+      var emp = document.getElementById('appSelEmpresaEliminar').value;
+      if (!emp) { mostrarToast('⚠️ Selecciona la empresa a eliminar.'); return; }
+      if (!confirm('¿Eliminar permanentemente toda la cartera de ' + emp + '?')) return;
+      var r = await llamarServidorAPI('eliminar_base_empresa_cartera', { usuario: sesionApp.usuario, empresa: emp });
+      mostrarToast((r && r.mensaje) || 'Base eliminada.');
+      inicializarVistaCargarPdfApp();
+      sincronizarTodoAutomatico(true);
+    }
+
+    // --- 12. MÓDULO DE ZONAS ---
+    var appZonasCatalogoCache = [];
+    var appZonasUsuariosCache = [];
+
+    async function cargarModuloZonasApp(notificar) {
+      try {
+        var r = await llamarServidorAPI('datos_modulo_zonas', { usuario: sesionApp.usuario });
+        if (!r || r.status !== 'OK') {
+          mostrarToast((r && r.mensaje) || 'Error cargando zonas.');
+          return;
+        }
+        appZonasCatalogoCache = r.zonas || [];
+        appZonasUsuariosCache = r.usuarios || [];
+        renderizarChipsZonasApp();
+
+        var sel = document.getElementById('appZonasSelUsuario');
+        var prev = sel.value;
+        sel.innerHTML = '';
+        appZonasUsuariosCache.forEach(function(u) {
+          sel.add(new Option((u.nombreCompleto || u.usuario) + ' (' + u.usuario + ')', u.usuario));
+        });
+        if (prev) sel.value = prev;
+        if (sel.value) seleccionarUsuarioZonasApp(sel.value);
+        if (notificar) mostrarToast('✅ Zonas actualizadas.');
+      } catch (e) {
+        mostrarToast('❌ Error: ' + e.message);
+      }
+    }
+
+    function renderizarChipsZonasApp() {
+      var box = document.getElementById('appZonasChipsBox');
+      box.innerHTML = appZonasCatalogoCache.map(function(z) {
+        return '<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;">🗺️ ' + z + '</span>';
+      }).join('');
+    }
+
+    async function agregarZonaCatalogoApp() {
+      var inp = document.getElementById('appInpNuevaZona');
+      var z = (inp.value || '').trim().toUpperCase();
+      if (!z) return;
+      if (appZonasCatalogoCache.indexOf(z) === -1) appZonasCatalogoCache.push(z);
+      inp.value = '';
+      var r = await llamarServidorAPI('guardar_zonas_catalogo', { usuario: sesionApp.usuario, zonas: appZonasCatalogoCache });
+      mostrarToast((r && r.mensaje) || 'Zona guardada.');
+      cargarModuloZonasApp(false);
+    }
+
+    function seleccionarUsuarioZonasApp(usrLogin) {
+      var u = appZonasUsuariosCache.find(function(x) { return x.usuario === usrLogin; });
+      var asig = (u && Array.isArray(u.zonasAsignadas)) ? u.zonasAsignadas : [];
+      var box = document.getElementById('appZonasUsuarioCheckboxes');
+      box.innerHTML = appZonasCatalogoCache.map(function(z) {
+        var chk = asig.indexOf(z) !== -1 ? 'checked' : '';
+        return '<label style="display:flex;align-items:center;gap:8px;padding:7px 9px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:12px;font-weight:700;">' +
+          '<input type="checkbox" class="app-chk-zona-usr" value="' + z + '" ' + chk + ' style="width:16px;height:16px;"> 🗺️ ' + z +
+        '</label>';
+      }).join('');
+    }
+
+    function marcarTodasZonasApp(estado) {
+      document.querySelectorAll('.app-chk-zona-usr').forEach(function(c) { c.checked = estado; });
+    }
+
+    async function guardarAsignacionZonasApp() {
+      var usrObj = document.getElementById('appZonasSelUsuario').value;
+      var selZ = [];
+      document.querySelectorAll('.app-chk-zona-usr:checked').forEach(function(c) { selZ.push(c.value); });
+      var btn = document.getElementById('btnGuardarZonasUsrApp');
+      btn.disabled = true;
+      try {
+        var r = await llamarServidorAPI('asignar_zonas_usuario', {
+          usuario: sesionApp.usuario,
+          usuarioObjetivo: usrObj,
+          zonasSeleccionadas: selZ
+        });
+        mostrarToast((r && r.mensaje) || 'Zonas guardadas.');
+        if (r && r.status === 'OK' && sesionApp.usuario.toLowerCase() === usrObj.toLowerCase()) {
+          sesionApp.zonasAsignadas = r.zonasAsignadas || [];
+          localStorage.setItem('jr_pwa_sesion', JSON.stringify(sesionApp));
+          poblarSelectZonasCarteraApp();
+        }
+        cargarModuloZonasApp(false);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // --- 13. REENVIAR NO ABIERTOS ---
+    var appListaNoAbiertos = [];
+    async function cargarNoAbiertosApp() {
+      var box = document.getElementById('appRnaListaBox');
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Consultando correos no abiertos...</div>';
+      try {
+        var r = await llamarServidorAPI('listar_no_abiertos', {
+          desde: document.getElementById('appRnaDesde').value || '',
+          hasta: document.getElementById('appRnaHasta').value || '',
+          asunto: document.getElementById('appRnaAsunto').value.trim()
+        });
+        appListaNoAbiertos = (r && r.items) ? r.items : [];
+        document.getElementById('appRnaResumenLbl').textContent = 'Encontrados: ' + appListaNoAbiertos.length + ' correo(s) sin apertura';
+        if (!appListaNoAbiertos.length) {
+          box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">No hay correos pendientes por abrir.</div>';
+          return;
+        }
+        box.innerHTML = appListaNoAbiertos.slice(0, 60).map(function(it, idx) {
+          return '<div class="card" style="margin-bottom:8px;border-left:4px solid #0284c7;">' +
+            '<div style="font-size:11px;color:#0369a1;font-weight:800;">📅 ' + (it.fechaEnvio || '') + ' · Cta: ' + (it.cuenta || '') + '</div>' +
+            '<div style="font-size:13.5px;font-weight:900;margin:2px 0;">👤 ' + (it.nombre || '') + '</div>' +
+            '<div style="font-size:11.5px;color:#475569;">📧 ' + (it.destinatario || '') + '<br>📝 ' + (it.asunto || '') + '</div>' +
+            '<button type="button" class="btn-sm" style="margin-top:8px;" onclick="reenviarIndividualNoAbiertoApp(' + idx + ')">🔁 Reenviar Ahora</button>' +
+          '</div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+      }
+    }
+
+    async function reenviarIndividualNoAbiertoApp(idx) {
+      var it = appListaNoAbiertos[idx];
+      if (!it) return;
+      mostrarToast('⏳ Reenviando a ' + it.destinatario + '...');
+      var r = await llamarServidorAPI('reenviar_no_abierto', { item: it, plantilla: '', esComercial: false });
+      mostrarToast((r && r.mensaje) || 'Reenviado.');
+      cargarNoAbiertosApp();
+    }
+
+    // --- 14. FE DE ERRATAS / CASO OMISO ---
+    var appListaFeErratas = [];
+    async function cargarFeErratasApp() {
+      var box = document.getElementById('appFeListaBox');
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Consultando últimos envíos...</div>';
+      try {
+        var r = await llamarServidorAPI('listar_fe_erratas', {
+          busqueda: document.getElementById('appFeBusq').value.trim()
+        });
+        appListaFeErratas = (r && r.items) ? r.items : [];
+        if (!appListaFeErratas.length) {
+          box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Sin envíos encontrados.</div>';
+          return;
+        }
+        box.innerHTML = appListaFeErratas.slice(0, 60).map(function(it, idx) {
+          return '<div class="card" style="margin-bottom:8px;border-left:4px solid #991b1b;">' +
+            '<div style="font-size:11px;color:#991b1b;font-weight:800;">📅 ' + (it.fechaEnvio || '') + ' · Cta: ' + (it.cuenta || '') + '</div>' +
+            '<div style="font-size:13.5px;font-weight:900;margin:2px 0;">👤 ' + (it.nombre || '') + '</div>' +
+            '<div style="font-size:11.5px;color:#475569;">📧 ' + (it.destinatario || '') + '<br>📝 ' + (it.asunto || '') + '</div>' +
+            '<button type="button" class="btn-sm btn-red" style="margin-top:8px;" onclick="enviarAvisoCasoOmisoApp(' + idx + ')">🛑 Enviar Aviso Caso Omiso</button>' +
+          '</div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+      }
+    }
+
+    async function enviarAvisoCasoOmisoApp(idx) {
+      var it = appListaFeErratas[idx];
+      if (!it || !confirm('¿Enviar aviso de Fe de Erratas / Caso Omiso a ' + it.destinatario + '?')) return;
+      var r = await llamarServidorAPI('enviar_fe_erratas', { item: it, usuario: sesionApp.usuario });
+      mostrarToast((r && r.mensaje) || 'Aviso enviado.');
+    }
+
+    // --- 15. PLANTILLAS WA Y CORREO ---
+    async function cargarPlantillasEditorApp() {
+      var box = document.getElementById('appPlListaBox');
+      var modo = document.getElementById('appPlTipoModo').value;
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando plantillas...</div>';
+      var accion = modo === 'WA' ? 'listar_plantillas_wa' : 'listar_plantillas_correo';
+      var r = await llamarServidorAPI(accion, {});
+      var pls = (r && r.plantillas) ? r.plantillas : {};
+      var keys = Object.keys(pls);
+      if (!keys.length) {
+        box.innerHTML = '<div class="card" style="text-align:center;color:#64748b;">Sin plantillas guardadas.</div>';
+        return;
+      }
+      box.innerHTML = keys.map(function(k) {
+        var p = pls[k];
+        var asu = p.asuntoCorreo || p.asunto || '';
+        return '<div class="card" style="margin-bottom:8px;border-left:4px solid #16a34a;">' +
+          '<div style="font-size:13.5px;font-weight:900;color:#064e3b;">💬 ' + k + '</div>' +
+          (asu ? '<div style="font-size:11px;color:#0369a1;margin:2px 0;">✉️ ' + asu + '</div>' : '') +
+          '<div style="font-size:11.5px;color:#475569;white-space:pre-line;margin-top:4px;">' + (p.cuerpo || '').replace(/<[^>]*>/g, '').substring(0, 180) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function guardarPlantillaApp() {
+      var modo = document.getElementById('appPlTipoModo').value;
+      var nombre = document.getElementById('appPlNombre').value.trim();
+      var asunto = document.getElementById('appPlAsunto').value.trim();
+      var cuerpo = document.getElementById('appPlCuerpo').value.trim();
+      if (!nombre || !cuerpo) { mostrarToast('⚠️ Ingresa nombre y mensaje de la plantilla.'); return; }
+      var accion = modo === 'WA' ? 'guardar_plantilla_wa' : 'guardar_plantilla_correo';
+      var r = await llamarServidorAPI(accion, {
+        nombre: nombre,
+        categoria: 'Cartera Móvil',
+        tipo: 'Titular',
+        asuntoCorreo: asunto,
+        asunto: asunto,
+        cuerpo: modo === 'WA' ? cuerpo : ('<p>' + cuerpo.replace(/
+/g, '<br>') + '</p>')
+      });
+      mostrarToast((r && r.message) || 'Plantilla guardada.');
+      document.getElementById('appPlNombre').value = '';
+      document.getElementById('appPlAsunto').value = '';
+      document.getElementById('appPlCuerpo').value = '';
+      cargarPlantillasEditorApp();
+      sincronizarTodoAutomatico(true);
+    }
+
+    // --- 16. AUDITORÍA CORREO / ENVIADOS / DEPURACIÓN ---
+    async function ejecutarConsultaAuditoriaApp() {
+      var box = document.getElementById('appConsResultadosBox');
+      var modo = document.getElementById('appConsModo').value;
+      var crit = document.getElementById('appConsCriterio').value.trim();
+      if (!crit) { mostrarToast('⚠️ Escribe un criterio de búsqueda.'); return; }
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Buscando trazabilidad...</div>';
+      try {
+        if (modo === 'BITACORA') {
+          var r = await llamarServidorAPI('consulta_correo_cuenta', { criterio: crit });
+          var grupos = (r && r.grupos) ? r.grupos : [];
+          if (!grupos.length) { box.innerHTML = '<div class="card">Sin resultados en bitácora.</div>'; return; }
+          box.innerHTML = grupos.slice(0, 30).map(function(g) {
+            return '<div class="card" style="margin-bottom:8px;border-left:4px solid #4f46e5;">' +
+              '<div style="font-size:13px;font-weight:900;">👤 ' + g.nombre + ' · Cta: ' + g.cuenta + '</div>' +
+              '<div style="font-size:11.5px;color:#4338ca;">📧 ' + g.correo + '</div>' +
+              '<div style="font-size:11px;margin-top:4px;">✉️ Env: <b>' + g.totalEnviados + '</b> · 👁️ Abiertos: <b>' + g.totalAbiertos + '</b> · 💤 No Ab: <b>' + g.totalNoAbiertos + '</b></div>' +
+            '</div>';
+          }).join('');
+        } else {
+          var rg = await llamarServidorAPI('consulta_enviados_gmail', { criterio: crit, tipoFiltro: crit.indexOf('@') !== -1 ? 'correo' : 'texto' });
+          if (!rg || rg.status !== 'OK') { box.innerHTML = '<div class="card" style="color:#dc2626;">' + ((rg && rg.mensaje) || 'Error') + '</div>'; return; }
+          var items = rg.items || [];
+          box.innerHTML = '<div class="card" style="font-size:12px;font-weight:800;">Total Gmail: ' + rg.totalEnviados + ' · Abiertos (Oct 2026+): ' + rg.abiertosDesdeOct2026 + '</div>' +
+            items.slice(0, 40).map(function(it) {
+              return '<div class="card" style="margin-bottom:8px;border-left:4px solid ' + (it.fueAbierto ? '#16a34a' : '#64748b') + ';">' +
+                '<div style="font-size:11px;font-weight:800;">📅 ' + it.fechaStr + ' · ' + it.estadoApertura + '</div>' +
+                '<div style="font-size:12.5px;font-weight:900;">📧 ' + it.correo + '</div>' +
+                '<div style="font-size:11.5px;color:#475569;">' + it.asunto + '</div>' +
+              '</div>';
+            }).join('');
+        }
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+      }
+    }
+
+    async function depurarCorreoApp() {
+      var cor = document.getElementById('appDepCorreo').value.trim();
+      if (!cor || cor.indexOf('@') === -1) { mostrarToast('⚠️ Ingresa un correo válido.'); return; }
+      if (!confirm('¿Eliminar permanentemente todos los registros de ' + cor + '?')) return;
+      var r = await llamarServidorAPI('depurar_registros_correo', { correo: cor });
+      mostrarToast((r && r.mensaje) || 'Depurado.');
+    }
+
+    // --- 17. INFORMES Y REBOTES ---
+    async function ejecutarInformeApp(accion) {
+      mostrarToast('⏳ Generando y enviando informe...');
+      var r = await llamarServidorAPI(accion, {});
+      mostrarToast((r && r.mensaje) || 'Proceso completado.');
+    }
+
+    async function ejecutarInformeNovedadesApp() {
+      var hoy = new Date().toISOString().split('T')[0];
+      var d1 = prompt('Fecha inicial (AAAA-MM-DD):', hoy);
+      if (!d1) return;
+      var d2 = prompt('Fecha final (AAAA-MM-DD):', hoy);
+      if (!d2) return;
+      mostrarToast('⏳ Generando Excel y enviando novedades...');
+      var r = await llamarServidorAPI('generar_informe_novedades', { desde: d1, hasta: d2 });
+      mostrarToast((r && r.mensaje) || 'Reporte enviado.');
+    }
+
+    // --- 18. USUARIOS, PERMISOS Y COMUNICADOS ---
+    var appCargosCache = {};
+    var appUsuariosListaCache = [];
+    var appPermisosEtiquetas = {
+      'dashboard': '📊 Dashboard y Certificados',
+      'analitica': '📈 Analítica Visual',
+      'mapa_calor': '🗺️ Mapa de Calor Geográfico',
+      'historia_notificaciones': '🔔 Historia Notificaciones',
+      'respuestas_clientes': '⚡ Respuestas Clientes',
+      'metas_recaudo': '🎯 Metas Recaudo CREDIJR',
+      'cartera_cliente': '💼 Cartera Cliente (Consulta)',
+      'cola_whatsapp': '📲 Cola Rápida WhatsApp',
+      'compromisos_pago': '🤝 Compromisos Activos',
+      'cartera_cargar_pdf': '📤 Cartera Cliente (Cargar PDF)',
+      'zonas_cartera': '🧭 Módulo de Zonas',
+      'compromisos_ver_todos_usuarios': '🌐 Compromisos: Ver Todos',
+      'compromisos_eliminar': '🗑️ Eliminar Compromisos',
+      'envios': '🚀 Envío mediante plantilla',
+      'reenvio_noabiertos': '🔁 Reenviar No Abiertos',
+      'fe_erratas': '🛑 Fe de Erratas / Caso Omiso',
+      'envio_unico': '✉️ Envío Único',
+      'plantillas': '🎨 Diseño Plantillas Correo',
+      'plantillas_whatsapp': '💬 Plantillas WhatsApp',
+      'consulta': '🔎 Informe Correo / Cuenta',
+      'enviados_correo': '📬 Informe de Enviados',
+      'depuracion': '🗑️ Depuración Registros',
+      'informes': '📊 Informes y Rebotes',
+      'config': '⚙️ Configuración Sistema',
+      'usuarios': '👥 Gestión de Usuarios'
+    };
+
+    async function cargarModuloUsuariosApp() {
+      var cardCom = document.getElementById('appCardComunicadoPrincipal');
+      if (cardCom) cardCom.style.display = (sesionApp && sesionApp.esPrincipal) ? 'block' : 'none';
+
+      renderizarCheckboxesPermisosApp([]);
+      try {
+        var rc = await llamarServidorAPI('listar_cargos', {});
+        appCargosCache = (rc && rc.cargos) ? rc.cargos : {};
+        var selRol = document.getElementById('appUsrRol');
+        selRol.innerHTML = '';
+        Object.keys(appCargosCache).forEach(function(k) { selRol.add(new Option(k, k)); });
+      } catch (e) {}
+
+      var box = document.getElementById('appListaUsuariosBox');
+      box.innerHTML = '<div class="card" style="text-align:center;">⏳ Cargando usuarios...</div>';
+      try {
+        var r = await llamarServidorAPI('listar_usuarios', { usuario: sesionApp.usuario });
+        appUsuariosListaCache = (r && r.usuarios) ? r.usuarios : [];
+        box.innerHTML = appUsuariosListaCache.map(function(u, idx) {
+          return '<div class="card" style="margin-bottom:8px;border-left:4px solid ' + (u.activo ? '#16a34a' : '#dc2626') + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<span style="font-size:13.5px;font-weight:900;">👤 ' + u.nombreCompleto + ' (' + u.usuario + ')</span>' +
+              '<span class="badge-est ' + (u.activo ? 'ok' : 'bad') + '">' + (u.activo ? 'ACTIVO' : 'INACTIVO') + '</span>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#475569;margin:3px 0;">📧 ' + (u.correo || '') + ' · 🏷️ ' + u.rol + (u.unidadNegocio ? (' · 🏢 ' + u.unidadNegocio) : '') + '</div>' +
+            '<div style="display:flex;gap:6px;margin-top:8px;">' +
+              '<button type="button" class="btn-sm" style="flex:1;padding:7px;font-size:11px;" onclick="editarUsuarioEnApp(' + idx + ')">✏️ Editar</button>' +
+              (!u.esPrincipal ? '<button type="button" class="btn-sm btn-gray" style="flex:1;padding:7px;font-size:11px;" onclick="regenerarClaveUsuarioApp('' + u.usuario + '')">🔑 Clave Temp.</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="color:#dc2626;">❌ Error: ' + e.message + '</div>';
+      }
+    }
+
+    function renderizarCheckboxesPermisosApp(permsActivos) {
+      var grid = document.getElementById('appUsrPermisosGrid');
+      var arr = Array.isArray(permsActivos) ? permsActivos : [];
+      grid.innerHTML = Object.keys(appPermisosEtiquetas).map(function(pKey) {
+        var chk = arr.indexOf(pKey) !== -1 ? 'checked' : '';
+        return '<label style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:4px 6px;">' +
+          '<input type="checkbox" class="app-chk-perm-usr" value="' + pKey + '" ' + chk + ' style="width:15px;height:15px;"> ' + appPermisosEtiquetas[pKey] +
+        '</label>';
+      }).join('');
+    }
+
+    function aplicarPermisosDeCargoEnApp(cargoNombre) {
+      var cObj = appCargosCache[cargoNombre];
+      if (cObj && Array.isArray(cObj.permisos)) {
+        renderizarCheckboxesPermisosApp(cObj.permisos);
+      }
+    }
+
+    function limpiarFormUsuarioApp() {
+      document.getElementById('appUsrLogin').value = '';
+      document.getElementById('appUsrLogin').disabled = false;
+      document.getElementById('appUsrNombre').value = '';
+      document.getElementById('appUsrCorreo').value = '';
+      document.getElementById('appUsrUnidad').value = '';
+      document.getElementById('appUsrActivo').checked = true;
+      renderizarCheckboxesPermisosApp([]);
+    }
+
+    function editarUsuarioEnApp(idx) {
+      var u = appUsuariosListaCache[idx];
+      if (!u) return;
+      document.getElementById('appUsrLogin').value = u.usuario;
+      document.getElementById('appUsrLogin').disabled = true;
+      document.getElementById('appUsrNombre').value = u.nombreCompleto || '';
+      document.getElementById('appUsrCorreo').value = u.correo || '';
+      document.getElementById('appUsrRol').value = u.rol || 'Operador de Envíos';
+      document.getElementById('appUsrUnidad').value = u.unidadNegocio || '';
+      document.getElementById('appUsrActivo').checked = Boolean(u.activo);
+      renderizarCheckboxesPermisosApp(u.permisos || []);
+      document.getElementById('viewUsuarios').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function guardarUsuarioDesdeApp() {
+      var perms = [];
+      document.querySelectorAll('.app-chk-perm-usr:checked').forEach(function(c) { perms.push(c.value); });
+      var datos = {
+        usuario: document.getElementById('appUsrLogin').value.trim(),
+        nombreCompleto: document.getElementById('appUsrNombre').value.trim(),
+        correo: document.getElementById('appUsrCorreo').value.trim(),
+        rol: document.getElementById('appUsrRol').value,
+        unidadNegocio: document.getElementById('appUsrUnidad').value.trim().toUpperCase(),
+        activo: document.getElementById('appUsrActivo').checked,
+        permisos: perms
+      };
+      var btn = document.getElementById('btnGuardarUsrApp');
+      btn.disabled = true;
+      try {
+        var r = await llamarServidorAPI('guardar_usuario', { usuario: sesionApp.usuario, datosUsuario: datos });
+        mostrarToast((r && r.mensaje) || 'Usuario guardado.');
+        if (r && r.status === 'OK') {
+          limpiarFormUsuarioApp();
+          cargarModuloUsuariosApp();
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function regenerarClaveUsuarioApp(usrObj) {
+      if (!confirm('¿Generar nueva clave temporal para ' + usrObj + ' y enviarla a su correo?')) return;
+      var r = await llamarServidorAPI('regenerar_clave_usuario', { usuario: sesionApp.usuario, usuarioObjetivo: usrObj });
+      mostrarToast((r && r.mensaje) || 'Clave regenerada.');
+    }
+
+    async function enviarComunicadoAdminDesdeApp() {
+      var tit = document.getElementById('appComTitulo').value.trim();
+      var msg = document.getElementById('appComMensaje').value.trim();
+      if (!msg) { mostrarToast('⚠️ Escribe el mensaje del comunicado.'); return; }
+      var r = await llamarServidorAPI('enviar_comunicado_admin', {
+        usuario: sesionApp.usuario,
+        titulo: tit || '📢 Comunicado Importante',
+        mensaje: msg
+      });
+      mostrarToast((r && r.mensaje) || 'Comunicado publicado.');
+      if (r && r.status === 'OK') {
+        document.getElementById('appComTitulo').value = '';
+        document.getElementById('appComMensaje').value = '';
+      }
+    }
+
   </script>
 </body>
 </html>
