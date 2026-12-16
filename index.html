@@ -401,6 +401,10 @@
           <button type="button" id="btnBuscar" class="btn-sm" onclick="buscarClienteApp()">Buscar</button>
           <button type="button" class="btn-sm btn-gray" onclick="limpiarClienteApp()">✖</button>
         </div>
+        <label style="display:flex;align-items:center;gap:7px;margin-top:8px;padding:6px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;font-size:11.5px;font-weight:800;color:#92400e;cursor:pointer;">
+          <input type="checkbox" id="chkTodaCarteraApp" style="width:16px;height:16px;margin:0;">
+          🌐 Toda la cartera (desmarcado: solo mis zonas asignadas)
+        </label>
       </div>
       <div id="resultadoClienteBox"></div>
     </section>
@@ -760,7 +764,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwjtJkgFR_3s2NBZvveFbBtWOWzWao5KCkldluP7UmcSrjH5KMXOXE-gXe2tV2HApvO/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz0tw7RnSNHDVFOPGgBZTEOfL-tGrkixf77Pli19hOHXra3JXlvdHLrONQMHWXKgCDj/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1783,7 +1787,16 @@
           var rawB = localStorage.getItem('jr_pwa_base_offline');
           if (rawB) {
             var base = JSON.parse(rawB);
-            listaColaWaApp = (base.registros || []).map(function(f) {
+            var zonasUsrCola = (sesionApp && !sesionApp.esPrincipal && Array.isArray(sesionApp.zonasAsignadas)) ? sesionApp.zonasAsignadas : [];
+            listaColaWaApp = (base.registros || []).filter(function(f) {
+              if (zonasUsrCola.length === 0) return true;
+              var zF = (f[22] || '').toString().trim().toLowerCase();
+              if (!zF || zF === 'n/a' || zF === 'sin zona') return true;
+              return zonasUsrCola.some(function(zp) {
+                var zpLow = zp.toString().trim().toLowerCase();
+                return zpLow && (zF === zpLow || zF.indexOf(zpLow) !== -1 || zpLow.indexOf(zF) !== -1);
+              });
+            }).map(function(f) {
               return {
                 empresa: f[0] || '',
                 cedula: (f[1] || '').toString(),
@@ -2253,7 +2266,23 @@
       var qNum = q.replace(/[.,\s-]/g, '');
       var headers = base.encabezados || [];
       var matches = [];
+      var verTodaPwa = Boolean(document.getElementById('chkTodaCarteraApp') && document.getElementById('chkTodaCarteraApp').checked);
+      var zonasUsrPwa = (sesionApp && Array.isArray(sesionApp.zonasAsignadas)) ? sesionApp.zonasAsignadas : [];
+      var esPrincipalPwa = Boolean(sesionApp && sesionApp.esPrincipal);
       (base.registros || []).forEach(function(fila, idx) {
+        if (!verTodaPwa) {
+          if (zonasUsrPwa.length === 0) {
+            if (!esPrincipalPwa) return;
+          } else {
+            var zFilaPwa = (fila[22] || '').toString().trim().toLowerCase();
+            if (!zFilaPwa || zFilaPwa === 'n/a' || zFilaPwa === 'sin zona') return;
+            var okZonaPwa = zonasUsrPwa.some(function(zp) {
+              var zpLow = zp.toString().trim().toLowerCase();
+              return zpLow && (zFilaPwa === zpLow || zFilaPwa.indexOf(zpLow) !== -1 || zpLow.indexOf(zFilaPwa) !== -1);
+            });
+            if (!okZonaPwa) return;
+          }
+        }
         var ced = (fila[1] || '').toString().replace(/[.,\s-]/g, '');
         var deu = (fila[2] || '').toString().toLowerCase();
         var fac = (fila[6] || '').toString().replace(/[.,\s-]/g, '');
@@ -2303,7 +2332,8 @@
       try {
         var res = null;
         if (navigator.onLine) {
-          res = await llamarServidorAPI('consultar_cartera', { usuario: sesionApp.usuario, criterio: crit });
+          var verToda = Boolean(document.getElementById('chkTodaCarteraApp') && document.getElementById('chkTodaCarteraApp').checked);
+          res = await llamarServidorAPI('consultar_cartera', { usuario: sesionApp.usuario, criterio: crit, verTodaCartera: verToda });
         } else {
           res = buscarClienteOfflineLocal(crit);
         }
