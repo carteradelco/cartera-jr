@@ -1120,7 +1120,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v33</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v34</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1305,7 +1305,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyCrlmo2eggIST7xhnnCeSFiRX0nMZEmktsvutfRKwJeOwmFrLRsmKY4YN2rVY0joAq/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2JIEGJ6Vt9B7Z_ZuGyflIv_bKKUMpSQZq8_KD_tMycv1_Ga779X1P6skwt79XIzNu/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1417,7 +1417,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v33) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v34) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1430,7 +1430,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=33').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=34').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2007,7 +2007,7 @@
 
       var mapCards = [
         { id: 'cardModDashboard', ok: tieneP('dashboard') },
-        { id: 'cardModRutaMapa', ok: tieneP('ruta_gps_mapa') || tieneP('cartera_cliente') },
+        { id: 'cardModRutaMapa', ok: tieneP('ruta_gps_mapa') },
         { id: 'cardModCartera', ok: okCartera },
         { id: 'cardModCargarPdf', ok: tieneP('cartera_cargar_pdf') },
         { id: 'cardModZonas', ok: tieneP('zonas_cartera') || tieneP('usuarios') },
