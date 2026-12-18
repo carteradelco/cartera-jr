@@ -654,7 +654,7 @@
             <option value="INCUMPLIDO">❌ Incumplidos</option>
             <option value="TODOS">📋 Todos</option>
           </select>
-          <input type="text" id="filtroCompBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Filtrar cliente..." oninput="renderizarCompromisosApp()">
+          <input type="text" id="filtroCompBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Filtrar cliente..." oninput="jrDebounceApp('compBusq', renderizarCompromisosApp, 220)">
         </div>
         <div id="resumenCompLbl" style="font-size:11.5px;font-weight:800;color:#047857;margin-top:8px;"></div>
         <details id="tableroProductividadDetails" style="margin-top:10px;background:#f8fafc;border:1.5px solid #99f6e4;border-radius:10px;padding:8px 10px;">
@@ -709,7 +709,7 @@
           <button type="button" class="btn-sm btn-green" style="padding:7px 11px;font-size:11.5px;" onclick="cargarColaWaApp()">↻ Actualizar</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <input type="text" id="filtroColaWaBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Buscar cliente/cédula..." oninput="renderizarColaWaApp()">
+          <input type="text" id="filtroColaWaBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Buscar cliente/cédula..." oninput="jrDebounceApp('colaWaBusq', renderizarColaWaApp, 220)">
           <select id="filtroColaWaMora" class="inp" style="padding:9px;font-size:13px;" onchange="renderizarColaWaApp()">
             <option value="0" selected>🔥 Todos en mora</option>
             <option value="15">⏳ +15 días mora</option>
@@ -735,7 +735,7 @@
             <option value="PENDIENTE">⏳ Por gestionar</option>
             <option value="GESTIONADO">✅ Gestionadas</option>
           </select>
-          <input type="text" id="filtroHistBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Filtrar cliente/correo..." oninput="renderizarHistoriaNotifApp()">
+          <input type="text" id="filtroHistBusq" class="inp" style="padding:9px;font-size:13px;" placeholder="Filtrar cliente/correo..." oninput="jrDebounceApp('histBusq', renderizarHistoriaNotifApp, 220)">
         </div>
         <div id="resumenHistNotifLbl" style="font-size:11.5px;font-weight:800;color:#0369a1;margin-top:8px;"></div>
       </div>
@@ -791,9 +791,22 @@
           <button type="button" class="btn-sm" style="padding:7px 11px;font-size:11.5px;" onclick="actualizarGpsYRutaMapaApp(true)">📡 Mi GPS</button>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <div>
-            <label style="font-size:10px;font-weight:800;color:#0f766e;text-transform:uppercase;">🗺️ Zona Asignada:</label>
-            <select id="selZonaRutaMapa" class="inp" style="padding:9px;font-size:13px;font-weight:700;margin-top:3px;"></select>
+          <div id="app-dropdown-zonas-wrap" style="grid-column:1 / -1; position:relative;">
+            <label style="font-size:10px;font-weight:800;color:#0f766e;text-transform:uppercase;">🗺️ Zonas (Buscar y seleccionar una o varias):</label>
+            <button type="button" id="btnAbrirZonasRutaApp" class="inp" style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;padding:10px 12px;margin-top:3px;background:#ffffff;cursor:pointer;" onclick="toggleDropdownZonasRutaApp(event)">
+              <span id="resumenBtnZonasRutaApp">🗺️ Seleccionar zonas (0 sel.)</span>
+              <span>▾</span>
+            </button>
+            <div id="panelZonasRutaApp" style="display:none;margin-top:6px;background:#ffffff;border:1.5px solid #0284c7;border-radius:12px;padding:8px;box-shadow:0 10px 24px rgba(15,23,42,0.16);">
+              <input type="text" id="busqZonaRutaMapaApp" class="inp" placeholder="🔎 Buscar zona..." oninput="filtrarCheckboxesZonasRutaApp()" style="padding:8px 10px;font-size:12.5px;margin-bottom:6px;">
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-sm btn-gray" style="padding:4px 8px;font-size:10.5px;" onclick="marcarTodasZonasRutaApp(true)">✅ Visibles</button>
+                <button type="button" class="btn-sm btn-gray" style="padding:4px 8px;font-size:10.5px;" onclick="marcarTodasZonasRutaApp(false)">⬜ Limpiar</button>
+                <span id="conteoZonasRutaApp" style="font-size:11px;font-weight:800;color:#0369a1;">0 sel.</span>
+                <button type="button" class="btn-sm btn-green" style="margin-left:auto;padding:4px 10px;font-size:10.5px;" onclick="cerrarDropdownZonasRutaApp()">✔ Listo / Cerrar</button>
+              </div>
+              <div id="listaZonasRutaAppCheckboxes" style="max-height:165px;overflow-y:auto;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;"></div>
+            </div>
           </div>
           <div>
             <label style="font-size:10px;font-weight:800;color:#0f766e;text-transform:uppercase;">📊 Tipo Cartera:</label>
@@ -1120,7 +1133,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v34</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v37</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1305,7 +1318,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2JIEGJ6Vt9B7Z_ZuGyflIv_bKKUMpSQZq8_KD_tMycv1_Ga779X1P6skwt79XIzNu/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzybn_ayIo50O5JcuA9d93RUfd1r3VxkqiX5-wpb3viV9sWSC4faRQ9m4q7lY5CIVGp/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1417,7 +1430,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v34) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v37) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1430,7 +1443,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=34').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=37').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2907,6 +2920,10 @@
       var esPrincipalPwa = Boolean(sesionApp && sesionApp.esPrincipal);
       (base.registros || []).forEach(function(fila, idx) {
         if (!verTodaPwa) {
+          var empFilaPwaOff = (fila[0] || '').toString().trim().toUpperCase();
+          if (empFilaPwaOff.indexOf('CREDIJR') === -1) return;
+        }
+        if (!verTodaPwa) {
           if (zonasUsrPwa.length === 0) {
             if (!esPrincipalPwa) return;
           } else {
@@ -3195,9 +3212,48 @@
       if (box) box.style.display = (modo === 'RANGO') ? 'grid' : 'none';
     }
 
+    function toggleDropdownZonasRutaApp(evt) {
+      if (evt) evt.stopPropagation();
+      var p = document.getElementById('panelZonasRutaApp');
+      if (!p) return;
+      p.style.display = (p.style.display === 'none' || !p.style.display) ? 'block' : 'none';
+    }
+    function cerrarDropdownZonasRutaApp() {
+      var p = document.getElementById('panelZonasRutaApp');
+      if (p) p.style.display = 'none';
+    }
+    document.addEventListener('click', function(e) {
+      var wrap = document.getElementById('app-dropdown-zonas-wrap');
+      if (wrap && !wrap.contains(e.target)) cerrarDropdownZonasRutaApp();
+    });
+    function actualizarConteoZonasRutaApp() {
+      var c = document.querySelectorAll('.app-chk-zona-ruta:checked').length;
+      var el = document.getElementById('conteoZonasRutaApp');
+      if (el) el.textContent = c + ' sel.';
+      var btnTxt = document.getElementById('resumenBtnZonasRutaApp');
+      if (btnTxt) btnTxt.textContent = c === 0 ? '🗺️ Seleccionar zonas (0 sel.)' : ('🗺️ ' + c + ' zona(s) seleccionada(s)');
+    }
+    function marcarTodasZonasRutaApp(marcar) {
+      document.querySelectorAll('.app-zona-ruta-item').forEach(function(lbl) {
+        if (lbl.style.display === 'none') return;
+        var chk = lbl.querySelector('input[type="checkbox"]');
+        if (chk) chk.checked = Boolean(marcar);
+      });
+      actualizarConteoZonasRutaApp();
+    }
+    function filtrarCheckboxesZonasRutaApp() {
+      var q = (document.getElementById('busqZonaRutaMapaApp').value || '').trim().toUpperCase();
+      document.querySelectorAll('.app-zona-ruta-item').forEach(function(lbl) {
+        var txt = (lbl.getAttribute('data-zona') || '').toUpperCase();
+        lbl.style.display = (!q || txt.indexOf(q) !== -1) ? 'flex' : 'none';
+      });
+    }
     function poblarZonasRutaMapaApp() {
-      var sel = document.getElementById('selZonaRutaMapa');
-      if (!sel) return;
+      var box = document.getElementById('listaZonasRutaAppCheckboxes');
+      if (!box) return;
+      var prevSel = [];
+      document.querySelectorAll('.app-chk-zona-ruta:checked').forEach(function(c) { prevSel.push(c.value); });
+
       var verTodas = Boolean(document.getElementById('chkTodasZonasRutaMapa') && document.getElementById('chkTodasZonasRutaMapa').checked);
       var zonasUsr = (sesionApp && Array.isArray(sesionApp.zonasAsignadas))
         ? sesionApp.zonasAsignadas.map(limpiarNombreZonaPwa).filter(Boolean)
@@ -3225,14 +3281,19 @@
       todas.sort();
 
       var lista = (verTodas || (esPrincipal && zonasUsr.length === 0)) ? todas : zonasUsr.slice().sort();
-      var prev = sel.value;
-      sel.innerHTML = '';
       if (lista.length === 0) {
-        sel.add(new Option('-- Sin zonas asignadas --', ''));
+        box.innerHTML = '<span style="font-size:11px;color:#64748b;">-- Sin zonas asignadas --</span>';
       } else {
-        lista.forEach(function(z) { sel.add(new Option('🗺️ ' + z, z)); });
+        box.innerHTML = lista.map(function(z) {
+          var chk = (prevSel.indexOf(z) !== -1 || (prevSel.length === 0 && lista.length === 1)) ? 'checked' : '';
+          var safeZ = z.replace(/"/g, '&quot;');
+          return '<label class="app-zona-ruta-item" data-zona="' + safeZ + '" style="display:flex;align-items:center;gap:8px;padding:4px 6px;font-size:12px;font-weight:700;color:#0f172a;cursor:pointer;">' +
+            '<input type="checkbox" class="app-chk-zona-ruta" value="' + safeZ + '" ' + chk + ' onchange="actualizarConteoZonasRutaApp()" style="width:16px;height:16px;margin:0;"> 🗺️ ' + z +
+          '</label>';
+        }).join('');
       }
-      if (prev && lista.indexOf(prev) !== -1) sel.value = prev;
+      filtrarCheckboxesZonasRutaApp();
+      actualizarConteoZonasRutaApp();
     }
 
     function inicializarVistaRutaMapaApp() {
@@ -3316,11 +3377,16 @@
     }
 
     function generarRutaInteligenteEnMapaApp() {
-      var zonaSel = (document.getElementById('selZonaRutaMapa').value || '').trim();
-      if (!zonaSel) {
-        mostrarToast('⚠️ Selecciona una zona para generar la ruta.');
+      var zonasSel = [];
+      document.querySelectorAll('.app-chk-zona-ruta:checked').forEach(function(c) {
+        var zc = limpiarNombreZonaPwa(c.value);
+        if (zc && zonasSel.indexOf(zc) === -1) zonasSel.push(zc);
+      });
+      if (!zonasSel.length) {
+        mostrarToast('⚠️ Selecciona al menos una zona para generar la ruta.');
         return;
       }
+      var zonaSel = zonasSel.length === 1 ? zonasSel[0] : (zonasSel.length + ' zonas seleccionadas');
       var modoMora = document.getElementById('selModoMoraRutaMapa').value;
       var dMin = parseInt(document.getElementById('inpDiasMinRutaMapa').value, 10) || 0;
       var dMax = parseInt(document.getElementById('inpDiasMaxRutaMapa').value, 10) || 99999;
@@ -3332,12 +3398,11 @@
       }
       var base = JSON.parse(rawB);
       var gpsMap = base.gpsPorClave || {};
-      var zTarget = limpiarNombreZonaPwa(zonaSel);
       var candidatos = [];
 
       (base.registros || []).forEach(function(fila) {
         var zFila = limpiarNombreZonaPwa(fila[22] || '');
-        if (zFila !== zTarget) return;
+        if (zonasSel.indexOf(zFila) === -1) return;
         var diasV = parseInt((fila[19] || '0').toString().replace(/[^0-9-]/g, ''), 10) || 0;
         if (modoMora === 'TODOS_VENCIDOS' && diasV <= 0) return;
         if (modoMora === 'RANGO' && (diasV < dMin || diasV > dMax)) return;
@@ -5274,6 +5339,51 @@
       }
     }
 
+  </script>
+  <script>
+    // =========================================================================
+    // MOTOR DE VELOCIDAD PWA v35: DEBOUNCE, ÍNDICES O(1) E INDEXEDDB
+    // =========================================================================
+    var _jrAppDebounce = {};
+    function jrDebounceApp(key, fn, ms) {
+      if (_jrAppDebounce[key]) clearTimeout(_jrAppDebounce[key]);
+      _jrAppDebounce[key] = setTimeout(function() {
+        try { if (typeof fn === 'function') fn(); } catch (e) {}
+      }, ms || 220);
+    }
+
+    function jrIdbAbrirApp(cb) {
+      if (!window.indexedDB) return cb(null);
+      try {
+        var req = indexedDB.open('CarteraJR_PWA_DB', 1);
+        req.onupgradeneeded = function(e) {
+          var db = e.target.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = function(e) { cb(e.target.result); };
+        req.onerror = function() { cb(null); };
+      } catch (e) { cb(null); }
+    }
+    function jrIdbGuardarApp(clave, valor) {
+      jrIdbAbrirApp(function(db) {
+        if (!db) return;
+        try {
+          var tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(valor, clave);
+        } catch (e) {}
+      });
+    }
+    function jrIdbLeerApp(clave, cb) {
+      jrIdbAbrirApp(function(db) {
+        if (!db) return cb(null);
+        try {
+          var tx = db.transaction('kv', 'readonly');
+          var r = tx.objectStore('kv').get(clave);
+          r.onsuccess = function() { cb(r.result || null); };
+          r.onerror = function() { cb(null); };
+        } catch (e) { cb(null); }
+      });
+    }
   </script>
 </body>
 </html>
