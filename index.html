@@ -452,6 +452,125 @@
       white-space: nowrap;
     }
   
+
+    /* =========================================================================
+       REDISEÑO TECH v40 · ELEGANTE, ANIMADO Y OPTIMIZADO PARA TRABAJO EN CALLE
+       ========================================================================= */
+    @keyframes jrCardRevealV40 {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes jrPulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.72; }
+    }
+
+    body.theme-tech-v39 .modules-grid-tech .selector-card {
+      animation: jrCardRevealV40 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    body.theme-tech-v39 .modules-grid-tech .selector-card:nth-child(1) { animation-delay: 0.02s; }
+    body.theme-tech-v39 .modules-grid-tech .selector-card:nth-child(2) { animation-delay: 0.04s; }
+    body.theme-tech-v39 .modules-grid-tech .selector-card:nth-child(3) { animation-delay: 0.06s; }
+    body.theme-tech-v39 .modules-grid-tech .selector-card:nth-child(4) { animation-delay: 0.08s; }
+    body.theme-tech-v39 .modules-grid-tech .selector-card:nth-child(5) { animation-delay: 0.10s; }
+    body.theme-tech-v39 .modules-grid-tech .selector-card:nth-child(6) { animation-delay: 0.12s; }
+    body.theme-tech-v39 .modules-grid-tech .selector-card:nth-child(n+7) { animation-delay: 0.14s; }
+
+    body.theme-tech-v39 .selector-card::after {
+      content: "";
+      position: absolute;
+      top: 0; left: -120%; width: 60%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(56, 189, 248, 0.12), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+    body.theme-tech-v39 .selector-card:hover::after { left: 140%; }
+    body.theme-tech-v39 .selector-card:active {
+      transform: scale(0.965) !important;
+      border-color: #38bdf8 !important;
+    }
+
+    /* Botones más grandes y táctiles para operar en calle con una mano */
+    body.theme-tech-v39 .btn-main,
+    body.theme-tech-v39 .btn-sm {
+      min-height: 44px;
+      letter-spacing: 0.3px;
+      transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.2s ease;
+    }
+    body.theme-tech-v39 .btn-main:active,
+    body.theme-tech-v39 .btn-sm:active {
+      transform: scale(0.96);
+      filter: brightness(1.08);
+    }
+
+    /* Corrección de cabecera y barra de aprobación en pantallas pequeñas/medianas */
+    .admin-theme-gate-bar {
+      position: relative !important;
+      top: auto !important;
+      left: auto !important;
+      transform: none !important;
+      margin: 8px auto 0 auto !important;
+      width: calc(100% - 16px) !important;
+      max-width: 1120px !important;
+    }
+
+    /* Modo Alto Contraste para Calle / Sol (opcional y activable con 1 clic) */
+    body.theme-tech-v39.street-light-mode {
+      --primary: #064e3b;
+      --primary-light: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #334155;
+      --border: #94a3b8;
+      background: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 100%) !important;
+      color: #0f172a !important;
+    }
+    body.theme-tech-v39.street-light-mode .app-header {
+      background: #064e3b !important;
+      border-bottom: 2px solid #10b981 !important;
+    }
+    body.theme-tech-v39.street-light-mode .card,
+    body.theme-tech-v39.street-light-mode .selector-card,
+    body.theme-tech-v39.street-light-mode .comp-card,
+    body.theme-tech-v39.street-light-mode .modal-sheet {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1.5px solid #cbd5e1 !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.theme-tech-v39.street-light-mode .selector-title,
+    body.theme-tech-v39.street-light-mode .client-name,
+    body.theme-tech-v39.street-light-mode h3,
+    body.theme-tech-v39.street-light-mode h4 {
+      color: #064e3b !important;
+    }
+    body.theme-tech-v39.street-light-mode .field-item,
+    body.theme-tech-v39.street-light-mode .ev-item,
+    body.theme-tech-v39.street-light-mode .inp {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #94a3b8 !important;
+    }
+    body.theme-tech-v39.street-light-mode .bottom-bar {
+      background: #064e3b !important;
+      border-top: 2px solid #10b981 !important;
+    }
+
+    /* En PC / Tablet / Plegable dar aire inferior para la barra flotante */
+    @media (min-width: 768px) {
+      body.theme-tech-v39 .app-body {
+        padding-bottom: 110px !important;
+      }
+      body.theme-tech-v39 .admin-theme-gate-bar {
+        margin-top: 10px !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -591,7 +710,7 @@
       <button type="button" id="btnInstalarPwaHdr" class="icon-pill" style="display:none;background:#10b981;border-color:#a7f3d0;color:#052e2b;font-weight:900;" onclick="instalarPwaNativa()">📲 Instalar</button>
       <button type="button" id="netStatusPill" class="icon-pill" onclick="alternarModoOfflineManualApp()" title="Toca para alternar entre modo En Línea y modo Offline" style="cursor:pointer;background:rgba(16,185,129,0.28);border-color:#34d399;">🟢 Online</button>
       <button type="button" id="btnColaSyncHdr" class="icon-pill" style="display:none;background:#f59e0b;border-color:#fde68a;color:#0f172a;font-weight:900;" onclick="procesarColaOfflineApp(true)">⏳ 0 pend.</button>
-      <button type="button" class="icon-pill" onclick="cerrarSesionApp()">🚪 Salir</button>
+      <button type="button" id="btnStreetModeHdr" class="icon-pill" onclick="alternarModoCalleSolApp()" title="Modo Alto Contraste para sol/calle">☀️</button><button type="button" id="btnSoundUiHdr" class="icon-pill" onclick="alternarSonidosUiApp()" title="Activar/Silenciar sonidos táctiles">🔊</button><button type="button" class="icon-pill" onclick="cerrarSesionApp()">🚪 Salir</button>
     </div>
   </header>
 
@@ -1315,7 +1434,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v39</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v40</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1612,7 +1731,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v39) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v40) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1625,7 +1744,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=39').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=40').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2460,6 +2579,92 @@
     var estadoTemaServidor = 'BETA_ADMIN';
     var previsualizandoTechV39 = (localStorage.getItem('jr_pwa_preview_v39') === '1');
 
+
+    // =========================================================================
+    // MOTOR DE SONIDOS TÁCTILES (WEB AUDIO API) + VIBRACIÓN + MODO CALLE (SOL)
+    // =========================================================================
+    var sonidosUiActivos = (localStorage.getItem('jr_pwa_sonidos_ui') !== '0');
+    var modoCalleSolActivo = (localStorage.getItem('jr_pwa_modo_calle') === '1');
+    var _audioCtxUi = null;
+
+    function reproducirSonidoUiApp(tipo) {
+      try {
+        if (navigator.vibrate) {
+          if (tipo === 'success') navigator.vibrate([18, 30, 18]);
+          else if (tipo === 'error') navigator.vibrate([40, 20, 40]);
+          else navigator.vibrate(12);
+        }
+        if (!sonidosUiActivos) return;
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!_audioCtxUi) _audioCtxUi = new Ctx();
+        if (_audioCtxUi.state === 'suspended') _audioCtxUi.resume();
+        var osc = _audioCtxUi.createOscillator();
+        var gain = _audioCtxUi.createGain();
+        osc.connect(gain);
+        gain.connect(_audioCtxUi.destination);
+        var now = _audioCtxUi.currentTime;
+        if (tipo === 'success') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.12);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.19);
+        } else if (tipo === 'error') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now); osc.stop(now + 0.21);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.05);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now); osc.stop(now + 0.07);
+        }
+      } catch (e) {}
+    }
+
+    function actualizarBotonesCalleYSonidoUI() {
+      document.body.classList.toggle('street-light-mode', modoCalleSolActivo);
+      var bS = document.getElementById('btnStreetModeHdr');
+      if (bS) {
+        bS.textContent = modoCalleSolActivo ? '🌙' : '☀️';
+        bS.title = modoCalleSolActivo ? 'Volver a modo oscuro elegante' : 'Activar modo calle / alto contraste para sol';
+      }
+      var bA = document.getElementById('btnSoundUiHdr');
+      if (bA) {
+        bA.textContent = sonidosUiActivos ? '🔊' : '🔇';
+        bA.title = sonidosUiActivos ? 'Silenciar sonidos táctiles' : 'Activar sonidos táctiles';
+      }
+    }
+
+    function alternarModoCalleSolApp() {
+      modoCalleSolActivo = !modoCalleSolActivo;
+      try { localStorage.setItem('jr_pwa_modo_calle', modoCalleSolActivo ? '1' : '0'); } catch (e) {}
+      actualizarBotonesCalleYSonidoUI();
+      reproducirSonidoUiApp('tap');
+      mostrarToast(modoCalleSolActivo ? '☀️ Modo Calle (Alto Contraste) activado para ver bajo el sol.' : '🌙 Modo Oscuro Elegante activado.');
+    }
+
+    function alternarSonidosUiApp() {
+      sonidosUiActivos = !sonidosUiActivos;
+      try { localStorage.setItem('jr_pwa_sonidos_ui', sonidosUiActivos ? '1' : '0'); } catch (e) {}
+      actualizarBotonesCalleYSonidoUI();
+      if (sonidosUiActivos) reproducirSonidoUiApp('success');
+      mostrarToast(sonidosUiActivos ? '🔊 Sonidos y vibración táctil activados.' : '🔇 Sonidos táctiles silenciados.');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (e.target && e.target.closest('button, .selector-card, .b-btn, .icon-pill')) {
+        reproducirSonidoUiApp('tap');
+      }
+    }, true);
+
     function aplicarClaseTemaTechV39() {
       var esPrin = Boolean(sesionApp && sesionApp.esPrincipal);
       var bar = document.getElementById('adminThemeGateBar');
@@ -2556,6 +2761,7 @@
       clearInterval(window._pushReminderInterval);
       window._pushReminderInterval = setInterval(ejecutarChequeoRecordatoriosAutomaticosCelular, 15 * 60 * 1000);
       aplicarTemaAppGuardado();
+      actualizarBotonesCalleYSonidoUI();
       cargarEstadoTemaAppServidor();
       // Verificar comunicados emergentes del Administrador Principal
       verificarComunicadosAdminApp(false);
