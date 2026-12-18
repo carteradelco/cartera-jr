@@ -727,7 +727,27 @@
         </div>
       </div>
 
+      
+      <div id="bannerResumenZonasEmpresas" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #38bdf8;border-radius:14px;padding:10px 12px;color:#fff;">
+          <div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">🏢 DELCO (Tus zonas)</div>
+          <div id="banDelcoTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#064e3b,#065f46);border:1.5px solid #34d399;border-radius:14px;padding:10px 12px;color:#fff;">
+          <div style="font-size:10px;font-weight:800;color:#a7f3d0;text-transform:uppercase;">🏢 CREDIJR (Tus zonas)</div>
+          <div id="banCrediTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
+        </div>
+      </div>
+
       <div class="modules-grid-tech">
+        <button type="button" id="cardModChatInterno" class="selector-card" style="border-left-color:#8b5cf6;" onclick="abrirChatInternoApp()">
+          <div class="selector-icon-wrap">💬</div>
+          <div>
+            <div class="selector-title">Chat Interno del Equipo</div>
+            <div class="selector-desc">Habla con todos los usuarios o en privado y adjunta fotos.</div>
+          </div>
+        </button>
+
         <button type="button" id="cardModCartera" class="selector-card" style="border-left-color:#10b981;" onclick="cambiarVistaApp('cartera')">
           <div class="selector-icon-wrap">🔎</div>
           <div>
@@ -1428,7 +1448,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v42</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v43</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1613,7 +1633,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWnacnzaUpx5qWHjZR14sVKs9RpYac72qROcWtURwCNS_PBYpSmk9LtdFxV2y6vZtO/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5MNw_ZZcqlLlmB5-swYRewv6ovs1he-Ssr-lbgg8W6HG9T7uzrIgwLFiRB4mdVNA3/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1725,7 +1745,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v42) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v43) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1738,7 +1758,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=42').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=43').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2741,6 +2761,149 @@
       }
     }
 
+
+    // =========================================================================
+    // BANNER DELCO / CREDIJR (POR ZONAS ASIGNADAS) + CHAT INTERNO CON FOTOS
+    // =========================================================================
+    function actualizarBannerZonasEmpresasApp() {
+      var dEl = document.getElementById('banDelcoTxt');
+      var cEl = document.getElementById('banCrediTxt');
+      if (!dEl || !cEl || !sesionApp) return;
+
+      function calcularDesdeBaseLocal() {
+        try {
+          var rawB = localStorage.getItem('jr_pwa_base_offline');
+          if (!rawB) return false;
+          var base = JSON.parse(rawB);
+          var zonasUsr = (!sesionApp.esPrincipal && Array.isArray(sesionApp.zonasAsignadas)) ? sesionApp.zonasAsignadas : [];
+          var dT = 0, dV = 0, cT = 0, cV = 0;
+          (base.registros || []).forEach(function(f) {
+            if (zonasUsr.length > 0) {
+              var zF = (f[22] || '').toString().trim().toLowerCase();
+              var okZ = zonasUsr.some(function(zp) {
+                var zl = zp.toString().trim().toLowerCase();
+                return zl && zF && (zF === zl || zF.indexOf(zl) !== -1 || zl.indexOf(zF) !== -1);
+              });
+              if (!okZ) return;
+            }
+            var emp = (f[0] || '').toString().trim().toUpperCase();
+            var dias = parseInt((f[19] || '0').toString().replace(/[^0-9-]/g, ''), 10) || 0;
+            if (emp.indexOf('DELCO') !== -1) { dT++; if (dias > 0) dV++; }
+            else if (emp.indexOf('CREDIJR') !== -1) { cT++; if (dias > 0) cV++; }
+          });
+          dEl.innerHTML = 'Clientes: ' + dT + '<br><span style="color:#fda4af;">Vencidos: ' + dV + '</span>';
+          cEl.innerHTML = 'Clientes: ' + cT + '<br><span style="color:#fde68a;">Vencidos: ' + cV + '</span>';
+          return true;
+        } catch (e) { return false; }
+      }
+
+      if (estaEnLineaApp()) {
+        llamarServidorAPI('resumen_banner_zonas', { usuario: sesionApp.usuario }).then(function(r) {
+          if (r && r.status === 'OK') {
+            dEl.innerHTML = 'Clientes: ' + r.delco.total + '<br><span style="color:#fda4af;">Vencidos: ' + r.delco.vencidos + '</span>';
+            cEl.innerHTML = 'Clientes: ' + r.credijr.total + '<br><span style="color:#fde68a;">Vencidos: ' + r.credijr.vencidos + '</span>';
+          } else {
+            calcularDesdeBaseLocal();
+          }
+        }).catch(function() { calcularDesdeBaseLocal(); });
+      } else {
+        calcularDesdeBaseLocal();
+      }
+    }
+
+    var chatAppFotoBase64 = '';
+    function prepararFotoChatApp(inp) {
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var img = new Image();
+        img.onload = function() {
+          var maxW = 800, w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          chatAppFotoBase64 = cv.toDataURL('image/jpeg', 0.72);
+          var lbl = document.getElementById('chatAppFotoPreviewLbl');
+          if (lbl) { lbl.style.display = 'block'; lbl.textContent = '📎 Foto lista para enviar: ' + file.name; }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function abrirChatInternoApp() {
+      document.getElementById('modalChatInternoApp').classList.add('open');
+      cargarChatInternoApp();
+    }
+
+    async function cargarChatInternoApp() {
+      if (!sesionApp) return;
+      var box = document.getElementById('chatAppMensajesBox');
+      var sel = document.getElementById('chatAppDestSel');
+      var dest = sel ? sel.value : 'TODOS';
+      box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;">⏳ Cargando mensajes...</div>';
+      try {
+        var r = await llamarServidorAPI('chat_obtener', { usuario: sesionApp.usuario, destinatario: dest });
+        if (r && r.status === 'OK') {
+          if (sel && Array.isArray(r.usuarios) && sel.options.length <= 1) {
+            r.usuarios.forEach(function(u) {
+              if (u.usuario.toLowerCase() !== sesionApp.usuario.toLowerCase()) {
+                sel.add(new Option('👤 Privado: ' + (u.nombreCompleto || u.usuario), u.usuario));
+              }
+            });
+          }
+          var msgs = r.mensajes || [];
+          if (!msgs.length) {
+            box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;">Sin mensajes aún. ¡Escribe el primero!</div>';
+            return;
+          }
+          box.innerHTML = msgs.map(function(m) {
+            var esMio = (m.usuarioOrigen || '').toLowerCase() === sesionApp.usuario.toLowerCase();
+            var bg = esMio ? '#dcfce7' : '#ffffff';
+            var align = esMio ? 'flex-end' : 'flex-start';
+            var imgHtml = m.fotoUrl ? '<br><a href="' + m.fotoUrl + '" target="_blank"><img src="' + m.fotoUrl + '" style="max-width:190px;border-radius:8px;margin-top:4px;border:1px solid #cbd5e1;"></a>' : '';
+            return '<div style="align-self:' + align + ';max-width:85%;background:' + bg + ';border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;color:#0f172a;">' +
+              '<div style="font-size:10px;font-weight:800;color:#0f766e;">' + (m.nombreOrigen || m.usuarioOrigen) + ' · ' + (m.fecha || '') + '</div>' +
+              '<div>' + (m.mensaje || '') + '</div>' + imgHtml +
+            '</div>';
+          }).join('');
+          box.scrollTop = box.scrollHeight;
+        }
+      } catch (e) {
+        box.innerHTML = '<div style="color:#dc2626;font-size:12px;">❌ Error de conexión.</div>';
+      }
+    }
+
+    async function enviarMensajeChatInternoApp() {
+      var inp = document.getElementById('chatAppTxtInp');
+      var txt = (inp.value || '').trim();
+      var dest = document.getElementById('chatAppDestSel').value || 'TODOS';
+      if (!txt && !chatAppFotoBase64) return;
+      var btn = document.getElementById('btnChatAppEnviar');
+      btn.disabled = true;
+      try {
+        var r = await llamarServidorAPI('chat_enviar', {
+          usuario: sesionApp.usuario,
+          destinatario: dest,
+          mensaje: txt,
+          fotoBase64: chatAppFotoBase64
+        });
+        if (r && r.status === 'OK') {
+          inp.value = '';
+          chatAppFotoBase64 = '';
+          document.getElementById('chatAppFotoInp').value = '';
+          var lbl = document.getElementById('chatAppFotoPreviewLbl');
+          if (lbl) lbl.style.display = 'none';
+          cargarChatInternoApp();
+        } else {
+          mostrarToast((r && r.mensaje) || 'Error al enviar.');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function activarSesionEnUI() {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('hdrUser').textContent = '👤 ' + (sesionApp.nombreCompleto || sesionApp.usuario);
@@ -2757,6 +2920,7 @@
       aplicarTemaAppGuardado();
       actualizarBotonesCalleYSonidoUI();
       cargarEstadoTemaAppServidor();
+      actualizarBannerZonasEmpresasApp();
       // Verificar comunicados emergentes del Administrador Principal
       verificarComunicadosAdminApp(false);
       // Verificar y mostrar alerta de compromisos para el día de hoy
@@ -5944,5 +6108,31 @@
       });
     }
   </script>
+
+  <!-- MODAL CHAT INTERNO (GRUPAL / PRIVADO + FOTOS) -->
+  <div id="modalChatInternoApp" class="modal-bg" style="z-index:10012;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet" style="max-height:92vh;display:flex;flex-direction:column;">
+      <div class="modal-hdr">
+        <h3>💬 Chat Interno del Equipo</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <select id="chatAppDestSel" class="inp" style="padding:8px;font-size:12.5px;font-weight:700;" onchange="cargarChatInternoApp()">
+          <option value="TODOS">🌐 Chat Grupal (Todos los usuarios)</option>
+        </select>
+        <button type="button" class="btn-sm" style="padding:8px 12px;" onclick="cargarChatInternoApp()">↻</button>
+      </div>
+      <div id="chatAppMensajesBox" style="flex:1;min-height:220px;max-height:48vh;overflow-y:auto;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <label style="margin:0;background:#e2e8f0;color:#0f172a;padding:10px;border-radius:10px;cursor:pointer;font-size:14px;" title="Adjuntar foto">
+          📷<input type="file" id="chatAppFotoInp" accept="image/*" style="display:none;" onchange="prepararFotoChatApp(this)">
+        </label>
+        <input type="text" id="chatAppTxtInp" class="inp" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter') enviarMensajeChatInternoApp()" style="padding:10px;font-size:13px;">
+        <button type="button" id="btnChatAppEnviar" class="btn-sm btn-green" onclick="enviarMensajeChatInternoApp()">Enviar</button>
+      </div>
+      <div id="chatAppFotoPreviewLbl" style="font-size:11px;color:#047857;font-weight:700;margin-top:4px;display:none;"></div>
+    </div>
+  </div>
+
 </body>
 </html>
