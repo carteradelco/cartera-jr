@@ -1499,7 +1499,7 @@
   <script>
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
-    // ==============================================================e===========
+    // =========================================================================
     var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvB_n4oGxhiH2SzbrhUm_g7IpYERVm8U20BtXQ0b6zqeJIaLznB2vzG7kzEKhkm9rC/exec";
 
     var sesionApp = null;
@@ -2382,7 +2382,6 @@
       var isDark = !document.body.classList.contains('dark-mode');
       localStorage.setItem('jr_pwa_dark_mode', isDark ? '1' : '0');
       aplicarTemaAppGuardado();
-      cargarEstadoTemaAppServidor();
       mostrarToast(isDark ? '🌙 Modo oscuro activado.' : '☀️ Modo claro activado.');
     }
 
@@ -2557,6 +2556,7 @@
       clearInterval(window._pushReminderInterval);
       window._pushReminderInterval = setInterval(ejecutarChequeoRecordatoriosAutomaticosCelular, 15 * 60 * 1000);
       aplicarTemaAppGuardado();
+      cargarEstadoTemaAppServidor();
       // Verificar comunicados emergentes del Administrador Principal
       verificarComunicadosAdminApp(false);
       // Verificar y mostrar alerta de compromisos para el día de hoy
