@@ -1235,6 +1235,7 @@
         <div class="search-row" style="margin-bottom:10px;">
           <input type="text" id="appInpNuevaZona" class="inp" placeholder="Ej: ZONA NORTE, SANTA MARTA..." style="text-transform:uppercase;">
           <button type="button" class="btn-sm btn-green" onclick="agregarZonaCatalogoApp()">➕ Añadir</button>
+          <button type="button" id="btnLimpiarZonasApp" class="btn-sm btn-red" onclick="limpiarZonasHuerfanasApp()" title="Eliminar zonas que no estén en la hoja Cartera_Cliente">🧹 Limpiar</button>
         </div>
         <div id="appZonasChipsBox" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
       </div>
@@ -1448,7 +1449,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v43</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v44</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1633,7 +1634,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz5MNw_ZZcqlLlmB5-swYRewv6ovs1he-Ssr-lbgg8W6HG9T7uzrIgwLFiRB4mdVNA3/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_aTTxlJow1UuRzG7lJQIbWcI_9cSU9wXPoLdvwwZM1gguxaT0cuFw4hABESw9Mq4/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1745,7 +1746,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v43) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v44) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1758,7 +1759,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=43').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=44').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -4400,11 +4401,27 @@
       }
 
       var camposObligatorios = ['Estado Saldo Pendiente', 'Valor Pendiente', 'Codeudores'];
+      function _normCampoApp(t) {
+        return (t || '').toString().trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+      var _ordenMapApp = {};
+      (camposVisiblesApp || []).forEach(function(nom, idxO) {
+        _ordenMapApp[_normCampoApp(nom)] = idxO;
+      });
       var camposMostrar = camposBase.filter(function(c) {
         if (!camposVisiblesApp || camposVisiblesApp.length === 0) return true;
         if (camposObligatorios.indexOf(c.campo) !== -1) return true;
-        return camposVisiblesApp.indexOf(c.campo) !== -1;
+        return _ordenMapApp.hasOwnProperty(_normCampoApp(c.campo));
       });
+      if (camposVisiblesApp && camposVisiblesApp.length > 0) {
+        camposMostrar.sort(function(a, b) {
+          var ka = _normCampoApp(a.campo);
+          var kb = _normCampoApp(b.campo);
+          var ia = _ordenMapApp.hasOwnProperty(ka) ? _ordenMapApp[ka] : 9999;
+          var ib = _ordenMapApp.hasOwnProperty(kb) ? _ordenMapApp[kb] : 9999;
+          return ia - ib;
+        });
+      }
 
       var gridHtml = camposMostrar.map(function(c) {
         var campoLow = (c.campo || '').toLowerCase().trim();
@@ -5657,6 +5674,25 @@
       var r = await llamarServidorAPI('guardar_zonas_catalogo', { usuario: sesionApp.usuario, zonas: appZonasCatalogoCache });
       mostrarToast((r && r.mensaje) || 'Zona guardada.');
       cargarModuloZonasApp(false);
+    }
+
+    async function limpiarZonasHuerfanasApp() {
+      if (!confirm('Se comparará el catálogo contra la hoja Cartera_Cliente y se eliminarán todas las zonas que ya no existan allí.\n\n¿Deseas continuar?')) return;
+      var btn = document.getElementById('btnLimpiarZonasApp');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+      try {
+        var r = await llamarServidorAPI('limpiar_zonas_huerfanas', { usuario: sesionApp.usuario });
+        mostrarToast((r && r.mensaje) || 'Limpieza completada.');
+        if (r && r.status === 'OK') {
+          appZonasCatalogoCache = r.zonas || [];
+          renderizarChipsZonasApp();
+          if (typeof cargarModuloZonasApp === 'function') cargarModuloZonasApp(false);
+        }
+      } catch (e) {
+        mostrarToast('❌ Error al limpiar zonas: ' + e.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🧹 Limpiar'; }
+      }
     }
 
     function seleccionarUsuarioZonasApp(usrLogin) {
