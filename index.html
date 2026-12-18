@@ -1428,7 +1428,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v41</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v42</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1613,7 +1613,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvB_n4oGxhiH2SzbrhUm_g7IpYERVm8U20BtXQ0b6zqeJIaLznB2vzG7kzEKhkm9rC/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWnacnzaUpx5qWHjZR14sVKs9RpYac72qROcWtURwCNS_PBYpSmk9LtdFxV2y6vZtO/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1725,7 +1725,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v41) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v42) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1738,7 +1738,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=41').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=42').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -4664,8 +4664,53 @@
           if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
           var cv = document.createElement('canvas');
           cv.width = w; cv.height = h;
-          cv.getContext('2d').drawImage(img, 0, 0, w, h);
-          fotoBase64App = cv.toDataURL('image/jpeg', 0.72);
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+
+          // =================================================================
+          // MARCA DE AGUA / ESTAMPADO AUTOMÁTICO EN LA PARTE INFERIOR IZQUIERDA
+          // =================================================================
+          var ahora = new Date();
+          var fechaHora = ahora.toLocaleDateString('es-CO', {
+            day: '2-digit', month: '2-digit', year: 'numeric'
+          }) + ' ' + ahora.toLocaleTimeString('es-CO', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+          });
+          var usuarioTxt = (sesionApp && (sesionApp.nombreCompleto || sesionApp.usuario))
+            ? (sesionApp.nombreCompleto || sesionApp.usuario)
+            : 'Usuario';
+          var gpsTxt = (typeof gpsActualApp !== 'undefined' && gpsActualApp) ? (' · GPS: ' + gpsActualApp) : '';
+
+          var fontSize = Math.max(13, Math.round(w * 0.024));
+          var padX = Math.round(fontSize * 0.75);
+          var padY = Math.round(fontSize * 0.55);
+          var lineH = Math.round(fontSize * 1.32);
+
+          var linea1 = '📅 ' + fechaHora;
+          var linea2 = '👤 Tomada por: ' + usuarioTxt + gpsTxt;
+
+          ctx.font = 'bold ' + fontSize + 'px "Segoe UI", Arial, sans-serif';
+          var maxTextW = Math.max(ctx.measureText(linea1).width, ctx.measureText(linea2).width);
+          var boxW = Math.min(w - 16, maxTextW + (padX * 2));
+          var boxH = (lineH * 2) + (padY * 1.6);
+          var boxX = 10;
+          var boxY = h - boxH - 10;
+
+          // Fondo semitransparente oscuro con borde lateral verde
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+          ctx.fillRect(boxX, boxY, boxW, boxH);
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(boxX, boxY, 5, boxH);
+
+          // Texto blanco nítido
+          ctx.fillStyle = '#ffffff';
+          ctx.textBaseline = 'top';
+          ctx.fillText(linea1, boxX + padX + 4, boxY + padY);
+          ctx.font = 'bold ' + Math.max(12, Math.round(fontSize * 0.9)) + 'px "Segoe UI", Arial, sans-serif';
+          ctx.fillStyle = '#a7f3d0';
+          ctx.fillText(linea2, boxX + padX + 4, boxY + padY + lineH);
+
+          fotoBase64App = cv.toDataURL('image/jpeg', 0.76);
           var prev = document.getElementById('mVisPreview');
           prev.src = fotoBase64App;
           prev.style.display = 'block';
