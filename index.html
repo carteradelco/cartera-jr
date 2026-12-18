@@ -294,6 +294,164 @@
     .modal-hdr h3 { margin: 0; font-size: 16px; color: #042f2e; font-weight: 900; }
     .close-x { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 900; font-size: 15px; cursor: pointer; }
     .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #02181b 0%, #0f172a 100%); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 12.5px; font-weight: 700; z-index: 2000; display: none; box-shadow: 0 10px 26px rgba(0,0,0,0.35); border: 1px solid rgba(103, 232, 249, 0.4); max-width: 92vw; text-align: center; }
+
+    /* =========================================================================
+       REDISEÑO ADAPTATIVO TECH v39 (PREVISUALIZACIÓN ADMIN -> PUBLICACIÓN GLOBAL)
+       ========================================================================= */
+    body.theme-tech-v39 {
+      --primary: #060b19;
+      --primary-light: #0ea5e9;
+      --accent: #10b981;
+      --cyan: #38bdf8;
+      --bg: #040814;
+      --card: rgba(15, 23, 42, 0.72);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(56, 189, 248, 0.24);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.18) 0%, transparent 48%),
+        radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+        #040814 !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.theme-tech-v39 .app-header {
+      background: rgba(6, 11, 25, 0.78) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    body.theme-tech-v39 .app-body {
+      max-width: 1180px !important;
+      padding-left: clamp(12px, 2.5vw, 24px) !important;
+      padding-right: clamp(12px, 2.5vw, 24px) !important;
+    }
+
+    body.theme-tech-v39 .tech-hero-card {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(14, 116, 144, 0.65) 55%, rgba(16, 185, 129, 0.42) 100%) !important;
+      border: 1px solid rgba(56, 189, 248, 0.45) !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+      backdrop-filter: blur(16px) !important;
+    }
+
+    body.theme-tech-v39 .card,
+    body.theme-tech-v39 .selector-card,
+    body.theme-tech-v39 .comp-card,
+    body.theme-tech-v39 .modal-sheet,
+    body.theme-tech-v39 .ver-mas-menu {
+      background: rgba(15, 23, 42, 0.76) !important;
+      backdrop-filter: blur(14px) !important;
+      -webkit-backdrop-filter: blur(14px) !important;
+      border: 1px solid rgba(56, 189, 248, 0.25) !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.theme-tech-v39 .selector-card:hover {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 14px 36px rgba(14, 165, 233, 0.24) !important;
+      transform: translateY(-2px);
+    }
+
+    body.theme-tech-v39 .selector-icon-wrap {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(16, 185, 129, 0.22) 100%) !important;
+      border: 1px solid rgba(56, 189, 248, 0.42) !important;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.18) !important;
+    }
+
+    body.theme-tech-v39 .selector-title,
+    body.theme-tech-v39 .client-name,
+    body.theme-tech-v39 .modal-hdr h3,
+    body.theme-tech-v39 h3,
+    body.theme-tech-v39 h4 {
+      color: #38bdf8 !important;
+    }
+
+    body.theme-tech-v39 .field-item,
+    body.theme-tech-v39 .ev-item,
+    body.theme-tech-v39 details.hist-box {
+      background: rgba(9, 14, 28, 0.78) !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+      color: #e2e8f0 !important;
+    }
+
+    body.theme-tech-v39 .inp {
+      background: rgba(6, 11, 25, 0.85) !important;
+      color: #f8fafc !important;
+      border-color: rgba(56, 189, 248, 0.28) !important;
+    }
+    body.theme-tech-v39 .inp:focus {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+    }
+
+    body.theme-tech-v39 .client-banner {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.48) 0%, rgba(15, 23, 42, 0.88) 100%) !important;
+      border-color: rgba(16, 185, 129, 0.5) !important;
+    }
+
+    body.theme-tech-v39 .bottom-bar {
+      background: rgba(6, 11, 25, 0.88) !important;
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+      border-top: 1px solid rgba(56, 189, 248, 0.42) !important;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    /* Adaptabilidad Tablet / Plegable / Escritorio (>= 768px) */
+    @media (min-width: 768px) {
+      body.theme-tech-v39 .modules-grid-tech {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 14px !important;
+      }
+      body.theme-tech-v39 .fields-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+      }
+      body.theme-tech-v39 .bottom-bar {
+        max-width: 680px !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        bottom: 14px !important;
+        border-radius: 22px !important;
+        border: 1px solid rgba(56, 189, 248, 0.42) !important;
+        padding: 6px 14px !important;
+      }
+    }
+
+    /* Barra flotante exclusiva del Admin Principal (Previsualizar / Aprobar / Revertir) */
+    .admin-theme-gate-bar {
+      display: none;
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      background: rgba(6, 11, 25, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 96vw;
+    }
+    .admin-theme-gate-bar button {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+  
   </style>
 </head>
 <body>
@@ -302,6 +460,15 @@
   <div id="otaUpdateBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,#065f46,#0284c7);color:#ffffff;padding:10px 14px;z-index:10000;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,0.3);font-size:12.5px;font-weight:800;">
     <span>🚀 Nueva versión de la App disponible</span>
     <button type="button" onclick="aplicarActualizacionOTA()" style="background:#ffffff;color:#064e3b;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">Actualizar ahora</button>
+  </div>
+
+
+  <!-- PANEL EXCLUSIVO ADMIN PRINCIPAL: PREVISUALIZAR / APROBAR REDISEÑO TECH v39 -->
+  <div id="adminThemeGateBar" class="admin-theme-gate-bar">
+    <span id="adminThemeGateStatus" style="font-size:11px;font-weight:800;color:#e0f2fe;">✨ Diseño Tech v39</span>
+    <button type="button" id="btnPreviewTechV39" onclick="alternarPrevisualizacionTechV39()" style="background:#0284c7;color:#fff;">👁️ Previsualizar Nuevo Diseño v39</button>
+    <button type="button" id="btnAprobarTechV39" onclick="cambiarPublicacionTechV39('PUBLICADO')" style="background:#10b981;color:#052e2b;">✅ Aprobar y Publicar para Todos</button>
+    <button type="button" id="btnRevertirTechV39" onclick="cambiarPublicacionTechV39('BETA_ADMIN')" style="display:none;background:#f59e0b;color:#0f172a;">↩️ Revertir a Clásico</button>
   </div>
 
   <div id="toastMsg" class="toast"></div>
@@ -1148,7 +1315,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v38</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v39</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1332,8 +1499,8 @@
   <script>
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
-    // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzybn_ayIo50O5JcuA9d93RUfd1r3VxkqiX5-wpb3viV9sWSC4faRQ9m4q7lY5CIVGp/exec";
+    // ==============================================================e===========
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvB_n4oGxhiH2SzbrhUm_g7IpYERVm8U20BtXQ0b6zqeJIaLznB2vzG7kzEKhkm9rC/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1445,7 +1612,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v38) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v39) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1458,7 +1625,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=38').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=39').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2215,6 +2382,7 @@
       var isDark = !document.body.classList.contains('dark-mode');
       localStorage.setItem('jr_pwa_dark_mode', isDark ? '1' : '0');
       aplicarTemaAppGuardado();
+      cargarEstadoTemaAppServidor();
       mostrarToast(isDark ? '🌙 Modo oscuro activado.' : '☀️ Modo claro activado.');
     }
 
@@ -2284,6 +2452,95 @@
           }
         }
       } catch (e) {}
+    }
+
+
+    // =========================================================================
+    // CONTROL DE PREVISUALIZACIÓN Y PUBLICACIÓN DEL REDISEÑO TECH v39
+    // =========================================================================
+    var estadoTemaServidor = 'BETA_ADMIN';
+    var previsualizandoTechV39 = (localStorage.getItem('jr_pwa_preview_v39') === '1');
+
+    function aplicarClaseTemaTechV39() {
+      var esPrin = Boolean(sesionApp && sesionApp.esPrincipal);
+      var bar = document.getElementById('adminThemeGateBar');
+      var st = document.getElementById('adminThemeGateStatus');
+      var btnPrev = document.getElementById('btnPreviewTechV39');
+      var btnAprob = document.getElementById('btnAprobarTechV39');
+      var btnRev = document.getElementById('btnRevertirTechV39');
+
+      var debeActivarTech = (estadoTemaServidor === 'PUBLICADO') || (esPrin && previsualizandoTechV39);
+      document.body.classList.toggle('theme-tech-v39', debeActivarTech);
+
+      if (bar) {
+        if (esPrin) {
+          bar.style.display = 'flex';
+          if (estadoTemaServidor === 'PUBLICADO') {
+            if (st) st.textContent = '🟢 Tech v39 PUBLICADO para todos';
+            if (btnPrev) btnPrev.style.display = 'none';
+            if (btnAprob) btnAprob.style.display = 'none';
+            if (btnRev) btnRev.style.display = 'inline-block';
+          } else {
+            if (st) st.textContent = previsualizandoTechV39 ? '👁️ Viendo Preview Tech v39 (Solo Admin)' : '🧪 Nuevo Diseño Tech v39 en espera';
+            if (btnPrev) {
+              btnPrev.style.display = 'inline-block';
+              btnPrev.textContent = previsualizandoTechV39 ? '⬅️ Ver Diseño Clásico' : '👁️ Previsualizar v39';
+            }
+            if (btnAprob) btnAprob.style.display = 'inline-block';
+            if (btnRev) btnRev.style.display = 'none';
+          }
+        } else {
+          bar.style.display = 'none';
+        }
+      }
+    }
+
+    function alternarPrevisualizacionTechV39() {
+      previsualizandoTechV39 = !previsualizandoTechV39;
+      try { localStorage.setItem('jr_pwa_preview_v39', previsualizandoTechV39 ? '1' : '0'); } catch (e) {}
+      aplicarClaseTemaTechV39();
+      mostrarToast(previsualizandoTechV39 ? '👁️ Previsualizando Diseño Tech v39 (solo visible para ti).' : '⬅️ Volviste al diseño clásico.');
+    }
+
+    async function cargarEstadoTemaAppServidor() {
+      try {
+        var cached = localStorage.getItem('jr_pwa_estado_tema_srv');
+        if (cached) estadoTemaServidor = cached;
+      } catch (e) {}
+      aplicarClaseTemaTechV39();
+      if (!estaEnLineaApp()) return;
+      try {
+        var r = await llamarServidorAPI('estado_tema_app', {});
+        if (r && r.status === 'OK') {
+          estadoTemaServidor = r.estado || 'BETA_ADMIN';
+          try { localStorage.setItem('jr_pwa_estado_tema_srv', estadoTemaServidor); } catch (e) {}
+          aplicarClaseTemaTechV39();
+        }
+      } catch (e) {}
+    }
+
+    async function cambiarPublicacionTechV39(nuevoEstado) {
+      if (!sesionApp || !sesionApp.esPrincipal) return;
+      var msgConf = (nuevoEstado === 'PUBLICADO')
+        ? '¿Aprobar y PUBLICAR el nuevo diseño Tech v39 para todos los usuarios?'
+        : '¿Revertir la app al diseño clásico para todos los usuarios?';
+      if (!confirm(msgConf)) return;
+      try {
+        var r = await llamarServidorAPI('aprobar_tema_app', {
+          usuario: sesionApp.usuario,
+          estado: nuevoEstado
+        });
+        if (r && r.status === 'OK') {
+          estadoTemaServidor = r.estado || nuevoEstado;
+          try { localStorage.setItem('jr_pwa_estado_tema_srv', estadoTemaServidor); } catch (e) {}
+          aplicarClaseTemaTechV39();
+          mostrarToast(r.mensaje);
+        } else {
+          mostrarToast((r && r.mensaje) || 'Error al actualizar diseño.');
+        }
+      } catch (e) {
+        mostrarToast('❌ Error: ' + e.message);
+      }
     }
 
     function activarSesionEnUI() {
