@@ -1449,7 +1449,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v44</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v49</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1749,7 +1749,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v44) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v49) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1762,7 +1762,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=44').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=49').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -6387,42 +6387,58 @@
         body.innerHTML = '<div style="padding:16px;color:#64748b;text-align:center;">No hay zonas asignadas para mostrar.</div>';
         return;
       }
+      // Extraer sucursales y cobradores únicos para mostrarlos en el encabezado compacto
+      var sucUnicas = [];
+      var cobUnicos = [];
+      items.forEach(function(it) {
+        if (it.sucursal && sucUnicas.indexOf(it.sucursal) === -1) sucUnicas.push(it.sucursal);
+        if (it.cobrador && cobUnicos.indexOf(it.cobrador) === -1) cobUnicos.push(it.cobrador);
+      });
+      var infoCabecera =
+        '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;margin-bottom:7px;font-size:11px;color:#334155;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;">' +
+          '<span>🏢 <b>Sucursal:</b> ' + (sucUnicas.join(', ') || '-') + '</span>' +
+          '<span>👤 <b>Cobrador:</b> ' + (cobUnicos.join(', ') || '-') + '</span>' +
+        '</div>';
+
       var rows = items.map(function(it) {
         var st = colorSemaforoMetaApp(it.pct);
         return '<tr>' +
-          '<td style="padding:6px;border:1px solid #cbd5e1;font-weight:700;white-space:nowrap;">' + it.sucursal + '</td>' +
-          '<td style="padding:6px;border:1px solid #cbd5e1;white-space:nowrap;">' + it.cobrador + '</td>' +
-          '<td style="padding:6px;border:1px solid #cbd5e1;white-space:nowrap;">' + it.zona + '</td>' +
-          '<td style="padding:6px;border:1px solid #cbd5e1;text-align:right;">' + it.clientes + '</td>' +
-          '<td style="padding:6px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">' + fmtPesosMetaApp(it.debido) + '</td>' +
-          '<td style="padding:6px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">' + (it.realizado > 0 ? fmtPesosMetaApp(it.realizado) : '-') + '</td>' +
-          '<td style="padding:6px;border:1px solid #cbd5e1;text-align:center;font-weight:900;background:' + st.bg + ';color:' + st.color + ';">' + it.pct + '%</td>' +
+          '<td style="padding:5px 4px;border:1px solid #cbd5e1;font-weight:700;word-break:break-word;line-height:1.15;">' + it.zona + '</td>' +
+          '<td style="padding:5px 3px;border:1px solid #cbd5e1;text-align:center;">' + it.clientes + '</td>' +
+          '<td style="padding:5px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + fmtPesosMetaApp(it.debido) + '</td>' +
+          '<td style="padding:5px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + (it.realizado > 0 ? fmtPesosMetaApp(it.realizado) : '-') + '</td>' +
+          '<td style="padding:5px 3px;border:1px solid #cbd5e1;text-align:center;font-weight:900;background:' + st.bg + ';color:' + st.color + ';">' + it.pct + '%</td>' +
         '</tr>';
       }).join('');
       var t = res.totales || {};
       var stTot = colorSemaforoMetaApp(t.pct || 0);
-      body.innerHTML =
-        '<div style="overflow-x:auto;">' +
-          '<table style="width:100%;border-collapse:collapse;font-size:11.5px;">' +
+      body.innerHTML = infoCabecera +
+        '<div style="width:100%;overflow-x:hidden;">' +
+          '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px;">' +
+            '<colgroup>' +
+              '<col style="width:31%;">' +
+              '<col style="width:10%;">' +
+              '<col style="width:23%;">' +
+              '<col style="width:23%;">' +
+              '<col style="width:13%;">' +
+            '</colgroup>' +
             '<thead>' +
               '<tr style="background:#facc15;color:#0f172a;font-weight:900;text-align:center;">' +
-                '<th style="padding:7px;border:1px solid #cbd5e1;">SUCURSAL</th>' +
-                '<th style="padding:7px;border:1px solid #cbd5e1;">COBRADOR</th>' +
-                '<th style="padding:7px;border:1px solid #cbd5e1;">ZONA</th>' +
-                '<th style="padding:7px;border:1px solid #cbd5e1;">No. Clientes</th>' +
-                '<th style="padding:7px;border:1px solid #cbd5e1;">DEBIDO</th>' +
-                '<th style="padding:7px;border:1px solid #cbd5e1;">REALIZADO</th>' +
-                '<th style="padding:7px;border:1px solid #cbd5e1;">%</th>' +
+                '<th style="padding:6px 3px;border:1px solid #cbd5e1;">ZONA</th>' +
+                '<th style="padding:6px 2px;border:1px solid #cbd5e1;">Cli.</th>' +
+                '<th style="padding:6px 3px;border:1px solid #cbd5e1;">DEBIDO</th>' +
+                '<th style="padding:6px 3px;border:1px solid #cbd5e1;">REALIZADO</th>' +
+                '<th style="padding:6px 2px;border:1px solid #cbd5e1;">%</th>' +
               '</tr>' +
             '</thead>' +
             '<tbody>' + rows + '</tbody>' +
             '<tfoot>' +
-              '<tr style="background:#f1f5f9;font-weight:900;">' +
-                '<td colspan="3" style="padding:7px;border:1px solid #cbd5e1;">TOTAL</td>' +
-                '<td style="padding:7px;border:1px solid #cbd5e1;text-align:right;">' + (t.clientes || 0) + '</td>' +
-                '<td style="padding:7px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">' + fmtPesosMetaApp(t.debido) + '</td>' +
-                '<td style="padding:7px;border:1px solid #cbd5e1;text-align:right;white-space:nowrap;">' + fmtPesosMetaApp(t.realizado) + '</td>' +
-                '<td style="padding:7px;border:1px solid #cbd5e1;text-align:center;background:' + stTot.bg + ';color:' + stTot.color + ';">' + (t.pct || 0) + '%</td>' +
+              '<tr style="background:#f1f5f9;font-weight:900;font-size:10.5px;">' +
+                '<td style="padding:6px 4px;border:1px solid #cbd5e1;">TOTAL</td>' +
+                '<td style="padding:6px 2px;border:1px solid #cbd5e1;text-align:center;">' + (t.clientes || 0) + '</td>' +
+                '<td style="padding:6px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + fmtPesosMetaApp(t.debido) + '</td>' +
+                '<td style="padding:6px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + fmtPesosMetaApp(t.realizado) + '</td>' +
+                '<td style="padding:6px 2px;border:1px solid #cbd5e1;text-align:center;background:' + stTot.bg + ';color:' + stTot.color + ';">' + (t.pct || 0) + '%</td>' +
               '</tr>' +
             '</tfoot>' +
           '</table>' +
