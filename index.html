@@ -5461,28 +5461,55 @@
       }
     }
 
-    async function reprogramarCompApp(idComp) {
-      var nuevaFecha = prompt('Ingresa la nueva fecha prometida (AAAA-MM-DD):', new Date().toISOString().split('T')[0]);
-      if (!nuevaFecha) return;
+    var _idCompReprogramarActual = null;
+    function reprogramarCompApp(idComp) {
+      _idCompReprogramarActual = idComp;
+      var hoyIso = new Date().toISOString().split('T')[0];
+      var comp = (listaCompromisosApp || []).find(function(c) { return c.id === idComp; });
+      var inp = document.getElementById('mReprogFecha');
+      var sub = document.getElementById('mReprogSub');
+      if (inp) inp.value = (comp && comp.fechaPrometida ? comp.fechaPrometida.substring(0, 10) : hoyIso) || hoyIso;
+      if (sub) sub.textContent = comp ? ('Cliente: ' + (comp.deudor || '') + ' · Fact. ' + (comp.factura || '')) : '';
+      var notaEl = document.getElementById('mReprogNota');
+      if (notaEl) notaEl.value = '';
+      var m = document.getElementById('modalReprogramarComp');
+      if (m) m.classList.add('open');
+    }
+
+    async function confirmarReprogramarCompApp() {
+      var idComp = _idCompReprogramarActual;
+      var nuevaFecha = (document.getElementById('mReprogFecha') || {}).value || '';
+      var notaExtra = ((document.getElementById('mReprogNota') || {}).value || '').trim();
+      if (!idComp || !nuevaFecha) {
+        mostrarToast('⚠️ Selecciona una nueva fecha en el calendario.');
+        return;
+      }
+      var btn = document.getElementById('btnConfirmarReprog');
+      if (btn) btn.disabled = true;
       var payload = {
         usuario: sesionApp.usuario,
         idCompromiso: idComp,
         nuevoEstado: 'REPROGRAMADO',
         nuevaFecha: nuevaFecha,
-        nota: 'Reprogramado desde App Móvil'
+        nota: notaExtra ? ('Reprogramado desde App Móvil: ' + notaExtra) : 'Reprogramado desde App Móvil'
       };
-      var r = await ejecutarConRespaldoOffline(
-        'actualizar_compromiso',
-        payload,
-        'Reprogramar Compromiso: ' + nuevaFecha,
-        '🟠 Sin internet: Reprogramación guardada localmente y se sincronizará al volver la señal.'
-      );
-      mostrarToast(r.mensaje || 'Reprogramado.');
-      if (r.status === 'OFFLINE_QUEUED') {
-        listaCompromisosApp.forEach(function(c) { if (c.id === idComp) c.fechaPrometida = nuevaFecha; });
-        renderizarCompromisosApp();
-      } else {
-        cargarCompromisosApp();
+      try {
+        var r = await ejecutarConRespaldoOffline(
+          'actualizar_compromiso',
+          payload,
+          'Reprogramar Compromiso: ' + nuevaFecha,
+          '🟠 Sin internet: Reprogramación guardada localmente y se sincronizará al volver la señal.'
+        );
+        mostrarToast(r.mensaje || 'Reprogramado.');
+        cerrarModales();
+        if (r.status === 'OFFLINE_QUEUED') {
+          listaCompromisosApp.forEach(function(c) { if (c.id === idComp) c.fechaPrometida = nuevaFecha; });
+          renderizarCompromisosApp();
+        } else {
+          cargarCompromisosApp();
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -6302,6 +6329,27 @@
         <button type="button" id="btnChatAppEnviar" class="btn-sm btn-green" onclick="enviarMensajeChatInternoApp()">Enviar</button>
       </div>
       <div id="chatAppFotoPreviewLbl" style="font-size:11px;color:#047857;font-weight:700;margin-top:4px;display:none;"></div>
+    </div>
+  </div>
+
+
+  <!-- MODAL REPROGRAMAR COMPROMISO CON CALENDARIO -->
+  <div id="modalReprogramarComp" class="modal-bg" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3>🔄 Reprogramar Compromiso</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div id="mReprogSub" style="font-size:12px;font-weight:700;color:#0f766e;margin-bottom:10px;"></div>
+      <div class="field-grp">
+        <label>📅 Selecciona la Nueva Fecha Prometida:</label>
+        <input type="date" id="mReprogFecha" class="inp" style="font-size:15px;font-weight:800;padding:12px;">
+      </div>
+      <div class="field-grp">
+        <label>📝 Nota / Motivo (Opcional):</label>
+        <textarea id="mReprogNota" class="inp" rows="2" placeholder="Ej: Cliente solicita unos días más..."></textarea>
+      </div>
+      <button type="button" id="btnConfirmarReprog" class="btn-main" style="background:linear-gradient(135deg,#d97706,#b45309);" onclick="confirmarReprogramarCompApp()">💾 Guardar Nueva Fecha</button>
     </div>
   </div>
 
