@@ -1634,7 +1634,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_aTTxlJow1UuRzG7lJQIbWcI_9cSU9wXPoLdvwwZM1gguxaT0cuFw4hABESw9Mq4/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxXn8Qo2HN2-Dmf7qYKvrPIpQ_w6lbFPJM_Z0cs3SED1syXc1F8uVoToBxSK4hNQuZ/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -4438,7 +4438,9 @@
               ? '<button type="button" onclick="abrirWhatsAppCodeudorApp(\'' + cd.telefono.replace(/'/g, '') + '\', \'' + (cd.nombre || '').replace(/'/g, '') + '\')" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">📲 WhatsApp</button>'
               : '';
             var btnMailCod = '<button type="button" onclick="abrirModalCorreoCodeudorApp(' + idxCd + ')" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">✉️ Correo</button>';
-            var colBtnsCod = '<div style="display:flex;flex-direction:column;gap:4px;align-items:stretch;">' + btnWaCod + btnMailCod + '</div>';
+            var btnVisitaCod = '<button type="button" onclick="abrirModalVisitaCampoCodeudorApp(' + idxCd + ')" style="background:#0f766e;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">📷 Foto/GPS</button>';
+            var btnGpsCod = '<button type="button" onclick="localizarDireccionCodeudorApp(' + idxCd + ')" style="background:#d97706;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">📍 Ver GPS</button>';
+            var colBtnsCod = '<div style="display:flex;flex-direction:column;gap:4px;align-items:stretch;">' + btnWaCod + btnMailCod + btnVisitaCod + btnGpsCod + '</div>';
             return '<div style="background:#ffffff;border:1.5px solid #93c5fd;border-radius:9px;padding:9px 10px;margin-top:6px;font-size:12px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">' +
                 '<div style="font-weight:900;color:#1e3a8a;">' + (idxCd + 1) + '. ' + (cd.nombre || 'Codeudor') + '</div>' +
@@ -4446,6 +4448,21 @@
               '</div>' +
               '<div style="color:#334155;font-size:11.5px;margin-top:4px;">🪪 <b>Cédula:</b> ' + (cd.cedula || 'N/A') + (cd.telefono ? ' · 📱 <b>Teléfono:</b> ' + cd.telefono : '') + '</div>' +
               ((cd.direccion || cd.ubicacion) ? '<div style="color:#475569;font-size:11px;margin-top:3px;">🏠 <b>Dirección:</b> ' + [cd.direccion, cd.ubicacion].filter(Boolean).join(' - ') + '</div>' : '') +
+              (function() {
+                var cdCedClean = (cd.cedula || '').toString().replace(/[.,\s-]/g, '');
+                var facCleanCd = (item.factura || '').toString().replace(/[.,\s-]/g, '');
+                var gpsMapCd = (typeof baseOfflineCache !== 'undefined' && baseOfflineCache && baseOfflineCache.gpsPorClave) ? baseOfflineCache.gpsPorClave : {};
+                var cdGps = cd.ultimoGps || gpsMapCd[cdCedClean + '|' + facCleanCd] || gpsMapCd[cdCedClean] || '';
+                var cdFoto = cd.ultimaFotoUrl || '';
+                var extra = '';
+                if (cdGps && cdGps !== 'Sin GPS' && cdGps !== 'Sin señal GPS') {
+                  extra += '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cdGps) + '" target="_blank" style="display:inline-block;margin:4px 4px 0 0;background:#dcfce7;color:#166534;border:1px solid #86efac;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:800;text-decoration:none;">📍 GPS: ' + cdGps + '</a>';
+                }
+                if (cdFoto) {
+                  extra += '<a href="' + cdFoto + '" target="_blank" style="display:inline-block;margin:4px 0 0 0;background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;padding:3px 7px;border-radius:5px;font-size:10px;font-weight:800;text-decoration:none;">🖼️ Ver Foto Evidencia</a>';
+                }
+                return extra ? '<div style="margin-top:4px;">' + extra + '</div>' : '';
+              })() +
             '</div>';
           }).join('');
           return '<div class="field-item" style="grid-column:1 / -1;background:#eff6ff;border:1.5px solid #93c5fd;">' +
@@ -5024,6 +5041,52 @@
       document.getElementById('btnEnviarMsg').textContent = estaEnLineaApp() ? '📧 Enviar Correo' : '📤 Encolar Correo Offline';
       poblarPlantillasMensajeApp();
       document.getElementById('modalMensaje').classList.add('open');
+    }
+
+    function abrirModalVisitaCampoCodeudorApp(idxCod) {
+      if (!clienteActual || !Array.isArray(clienteActual.codeudoresLista) || !clienteActual.codeudoresLista[idxCod]) {
+        alert('No se encontró la información del codeudor.');
+        return;
+      }
+      var cd = clienteActual.codeudoresLista[idxCod];
+      var origCliente = clienteActual;
+      clienteActual = {
+        empresa: origCliente.empresa,
+        cedula: cd.cedula || origCliente.cedula,
+        deudor: (cd.nombre || 'Codeudor') + ' (Codeudor de ' + (origCliente.deudor || '') + ')',
+        factura: origCliente.factura,
+        direccion: cd.direccion || '',
+        ubicacion: cd.ubicacion || '',
+        codeudoresLista: origCliente.codeudoresLista || [],
+        _titularOriginal: origCliente
+      };
+      if (typeof abrirModalVisita === 'function') {
+        abrirModalVisita();
+      } else if (typeof abrirModal === 'function') {
+        abrirModal('modalVisita');
+      }
+    }
+
+    function localizarDireccionCodeudorApp(idxCod) {
+      if (!clienteActual || !Array.isArray(clienteActual.codeudoresLista) || !clienteActual.codeudoresLista[idxCod]) {
+        alert('No se encontró la información del codeudor.');
+        return;
+      }
+      var cd = clienteActual.codeudoresLista[idxCod];
+      var cdCedClean = (cd.cedula || '').toString().replace(/[.,\s-]/g, '');
+      var facCleanCd = (clienteActual.factura || '').toString().replace(/[.,\s-]/g, '');
+      var gpsMapCd = (typeof baseOfflineCache !== 'undefined' && baseOfflineCache && baseOfflineCache.gpsPorClave) ? baseOfflineCache.gpsPorClave : {};
+      var gpsCd = cd.ultimoGps || gpsMapCd[cdCedClean + '|' + facCleanCd] || gpsMapCd[cdCedClean] || '';
+      if (gpsCd && gpsCd !== 'Sin GPS' && gpsCd !== 'Sin señal GPS') {
+        window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(gpsCd), '_blank');
+        return;
+      }
+      var dirTxt = ((cd.direccion || '') + ' ' + (cd.ubicacion || '')).trim();
+      if (!dirTxt) {
+        alert('Este codeudor aún no tiene GPS ni dirección registrada.');
+        return;
+      }
+      window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(dirTxt + ', Colombia'), '_blank');
     }
 
     function abrirModalCorreoCodeudorApp(idxCod) {
