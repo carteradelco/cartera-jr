@@ -1637,7 +1637,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJBw05jPDozJTUKaL4zg7pEJH4cn2D2GmYlAkRjNRFHFYHYd1q10h2bDalWVYUBH77/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbza2xWVwI5wg_852DDg6XX47uYZVHj7dG7oeNicwdFSwvjcwtDo_3JNQezL1FW1ljzS/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -5131,10 +5131,11 @@
         codeudoresLista: origCliente.codeudoresLista || [],
         _titularOriginal: origCliente
       };
-      if (typeof abrirModalVisita === 'function') {
-        abrirModalVisita();
-      } else if (typeof abrirModal === 'function') {
-        abrirModal('modalVisita');
+      if (typeof abrirModalVisitaApp === 'function') {
+        abrirModalVisitaApp();
+      } else {
+        var mv = document.getElementById('modalVisita');
+        if (mv) mv.classList.add('open');
       }
     }
 
