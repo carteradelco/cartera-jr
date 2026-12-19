@@ -718,7 +718,7 @@
           <div>
             <span style="display:inline-block;background:rgba(103,232,249,0.18);border:1px solid rgba(103,232,249,0.45);color:#a5f3fc;font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:0.5px;margin-bottom:6px;">⚡ CENTRO DE COMANDO MÓVIL</span>
             <h3 style="margin:0 0 3px 0;color:#ffffff;font-size:17px;font-weight:900;">👋 ¿Qué deseas gestionar hoy?</h3>
-            <p style="margin:0;font-size:11.5px;color:#cbd5e1;">Toca el estado superior <b>Online / Offline</b> para alternar conexión.</p>
+            <p id="heroRotadorModuloTxt" style="margin:0;font-size:11.5px;color:#e0f2fe;min-height:32px;transition:opacity 0.35s ease;line-height:1.35;">⚡ Toca el estado superior <b>Online / Offline</b> para alternar conexión.</p>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
             <span id="badgeMetaDiariaInicio" style="background:rgba(255,255,255,0.15);border:1px solid rgba(167,243,208,0.45);color:#ffffff;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;">🎯 Hoy: --</span>
@@ -730,11 +730,11 @@
       
       <div id="bannerResumenZonasEmpresas" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
         <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #38bdf8;border-radius:14px;padding:10px 12px;color:#fff;">
-          <div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">🏢 DELCO (Tus zonas)</div>
+          <div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">🏢 DELCO</div>
           <div id="banDelcoTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
         </div>
         <div style="background:linear-gradient(135deg,#064e3b,#065f46);border:1.5px solid #34d399;border-radius:14px;padding:10px 12px;color:#fff;">
-          <div style="font-size:10px;font-weight:800;color:#a7f3d0;text-transform:uppercase;">🏢 CREDIJR (Tus zonas)</div>
+          <div style="font-size:10px;font-weight:800;color:#a7f3d0;text-transform:uppercase;">🏢 CREDIJR</div>
           <div id="banCrediTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
         </div>
       </div>
@@ -1487,6 +1487,9 @@
       <button type="button" id="bNavMetas" class="b-btn" onclick="cambiarVistaApp('metas')">
         <span class="ico">🎯</span><span>Metas</span>
       </button>
+      <button type="button" id="bNavRegresar" class="b-btn" onclick="regresarVistaAnteriorApp()" style="border-left:1px solid rgba(255,255,255,0.16);color:#7dd3fc;">
+        <span class="ico">↩️</span><span>Regresar</span>
+      </button>
     </div>
     <!-- MODO ACCIONES CLIENTE CONSULTADO -->
     <div id="navClientBar" style="display:none;width:100%;justify-content:space-around;">
@@ -1634,7 +1637,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxXn8Qo2HN2-Dmf7qYKvrPIpQ_w6lbFPJM_Z0cs3SED1syXc1F8uVoToBxSK4hNQuZ/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxJBw05jPDozJTUKaL4zg7pEJH4cn2D2GmYlAkRjNRFHFYHYd1q10h2bDalWVYUBH77/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -2909,6 +2912,7 @@
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('hdrUser').textContent = '👤 ' + (sesionApp.nombreCompleto || sesionApp.usuario);
       aplicarPermisosModulosApp();
+      iniciarRotadorCentroMovilApp();
       poblarSelectZonasCarteraApp();
       cambiarVistaApp('inicio');
       // Activar y verificar Notificaciones Push Nativas y recordatorios 8AM/2PM + Hot Leads
@@ -2947,7 +2951,62 @@
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
+    
+    var _historialVistasApp = ['inicio'];
+    function regresarVistaAnteriorApp() {
+      if (_historialVistasApp.length > 1) {
+        _historialVistasApp.pop();
+        var prev = _historialVistasApp[_historialVistasApp.length - 1] || 'inicio';
+        window._navegandoAtrasApp = true;
+        cambiarVistaApp(prev);
+        window._navegandoAtrasApp = false;
+      } else {
+        cambiarVistaApp('inicio');
+      }
+    }
+
+    var _rotadorIdxHero = 0;
+    function iniciarRotadorCentroMovilApp() {
+      var el = document.getElementById('heroRotadorModuloTxt');
+      if (!el) return;
+      var mensajes = [];
+      var cards = [
+        { id: 'cardModChatInterno', txt: '💬 Chat Interno: habla con el equipo en grupo o privado y adjunta fotos.' },
+        { id: 'cardModCartera', txt: '🔎 Cartera Cliente: consulta por cédula, factura, nombre o zona y registra foto/GPS.' },
+        { id: 'cardModCompromisos', txt: '🤝 Compromisos Activos: controla vencimientos de hoy, cumplidos e incumplidos.' },
+        { id: 'cardModMetas', txt: '🎯 Meta Recaudo CREDIJR: revisa cuánto falta del mes y el corte de 15 días.' },
+        { id: 'cardModColaWa', txt: '📲 Cola Rápida WhatsApp: gestiona clientes en mora en 1 clic.' },
+        { id: 'cardModHistoria', txt: '🔔 Historia Notificaciones: detecta aperturas de correo en tiempo real.' },
+        { id: 'cardModRespuestas', txt: '⚡ Respuestas Clientes: gestiona respuestas enviadas desde los botones del correo.' },
+        { id: 'cardModRutaMapa', txt: '🗺️ Ruta GPS y Mapa: traza la ruta óptima con km y tiempo estimado (10m/cliente).' },
+        { id: 'cardModDashboard', txt: '📊 Dashboard: consulta métricas globales, aperturas y certificados PDF.' },
+        { id: 'cardModZonas', txt: '🧭 Módulo de Zonas: administra el catálogo y asigna zonas a cada cobrador.' },
+        { id: 'cardModEnvioUnico', txt: '✉️ Envío Único: envía un correo individual con rastreo de apertura.' }
+      ];
+      cards.forEach(function(c) {
+        var dom = document.getElementById(c.id);
+        if (dom && dom.style.display !== 'none') mensajes.push(c.txt);
+      });
+      if (!mensajes.length) {
+        mensajes.push('⚡ Toca el estado superior Online / Offline para alternar conexión.');
+      }
+      if (window._timerRotadorHero) clearInterval(window._timerRotadorHero);
+      el.textContent = mensajes[0];
+      _rotadorIdxHero = 1;
+      window._timerRotadorHero = setInterval(function() {
+        var e2 = document.getElementById('heroRotadorModuloTxt');
+        if (!e2) return;
+        e2.style.opacity = '0';
+        setTimeout(function() {
+          e2.textContent = mensajes[_rotadorIdxHero % mensajes.length];
+          e2.style.opacity = '1';
+          _rotadorIdxHero++;
+        }, 250);
+      }, 4200);
+    }
+
     function cambiarVistaApp(vista) {
+      if (!window._navegandoAtrasApp && _historialVistasApp[_historialVistasApp.length - 1] !== vista) { _historialVistasApp.push(vista); if (_historialVistasApp.length > 20) _historialVistasApp.shift(); }
       cerrarVerMasApp();
       ['viewInicio', 'viewCartera', 'viewCompromisos', 'viewMetas', 'viewColaWa', 'viewHistoria', 'viewRespuestas', 'viewEnvioUnico', 'viewRutaMapa', 'viewDashboard', 'viewCargarPdf', 'viewZonas', 'viewReenvioNa', 'viewFeErratas', 'viewPlantillas', 'viewConsulta', 'viewInformes', 'viewUsuarios', 'viewConfig'].forEach(function(id) {
         var el = document.getElementById(id);
@@ -4115,8 +4174,20 @@
 
       paradasRutaActuales = ordenadosGps.concat(sinGps);
 
+      var distTotalMtsApp = 0;
+      ordenadosGps.forEach(function(pg) { distTotalMtsApp += (pg.distanciaMts || 0); });
+      var distKmApp = (distTotalMtsApp / 1000).toFixed(2);
+      var minViajeApp = Math.round((distTotalMtsApp / 1000) * 3); // ~20 km/h promedio urbano
+      var minAtencionApp = ordenadosGps.length * 10; // 10 minutos por cliente
+      var minTotalesApp = minViajeApp + minAtencionApp;
+      var hrsApp = Math.floor(minTotalesApp / 60);
+      var minsRestApp = minTotalesApp % 60;
+      var tiempoTxtApp = hrsApp > 0 ? (hrsApp + 'h ' + minsRestApp + 'min') : (minTotalesApp + ' min');
+
       document.getElementById('resumenRutaMapaLbl').textContent =
-        '✅ ' + paradasRutaActuales.length + ' cliente(s) en ' + zonaSel + ' (' + ordenadosGps.length + ' con GPS en mapa · ' + sinGps.length + ' sin GPS aún)';
+        '✅ ' + paradasRutaActuales.length + ' cliente(s) en ' + zonaSel +
+        ' (' + ordenadosGps.length + ' con GPS · ' + sinGps.length + ' sin GPS)' +
+        (ordenadosGps.length > 0 ? (' · 🛣️ Recorrido aprox: ' + distKmApp + ' km · ⏱️ Tiempo est.: ' + tiempoTxtApp + ' (' + minAtencionApp + 'm atención + ' + minViajeApp + 'm traslado)') : '');
       document.getElementById('btnMapsExternoRuta').style.display = ordenadosGps.length > 0 ? 'inline-block' : 'none';
 
       if (mapaLeafletApp && capaRutaLeafletApp && typeof L !== 'undefined') {
