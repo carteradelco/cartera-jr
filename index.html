@@ -1458,7 +1458,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v59</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v60</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1758,7 +1758,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v59) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v60) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1771,7 +1771,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=59').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=60').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -6955,7 +6955,7 @@
 
       body.innerHTML = zonasArr.map(function(z) {
         var safeZ = z.zona.replace(/'/g, "\'");
-        return '<div onclick="abrirClientesDeZonaDrilldown('' + safeZ + '')" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;border-radius:11px;padding:10px 12px;margin-bottom:7px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        return '<div onclick="abrirClientesDeZonaDrilldown(\'' + safeZ + '\')" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;border-radius:11px;padding:10px 12px;margin-bottom:7px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
           '<div style="font-size:13px;font-weight:900;color:#0f172a;">🗺️ ' + _escDr(z.zona) + '</div>' +
           '<div style="text-align:right;white-space:nowrap;">' +
             '<span style="font-size:12.5px;font-weight:900;color:#0f172a;">' + _fmtNumDr(z.total) + ' cli.</span>' +
@@ -6987,7 +6987,7 @@
           ? '<span style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:900;">' + cl.dias + 'd mora</span>'
           : '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">Al día</span>';
         var crit = (cl.factura || cl.cedula || '').replace(/'/g, '');
-        return '<div onclick="cerrarModales(); abrirFichaDesdeRutaMapa('' + crit + '')" style="background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid ' + (esVenc ? '#dc2626' : '#16a34a') + ';border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer;">' +
+        return '<div onclick="cerrarModales(); abrirFichaDesdeRutaMapa(\'' + crit + '\')" style="background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid ' + (esVenc ? '#dc2626' : '#16a34a') + ';border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer;">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
             '<span style="font-size:12.5px;font-weight:900;color:#0f172a;">👤 ' + _escDr(cl.deudor) + '</span>' +
             badge +
