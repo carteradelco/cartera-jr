@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cartera-jr-pwa-v51';
+const CACHE_NAME = 'cartera-jr-pwa-v52';
 const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -9,7 +9,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();a
+    self.skipWaiting();
   }
 });
 
