@@ -1452,7 +1452,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v54</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v55</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1752,7 +1752,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v54) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v55) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1765,7 +1765,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=54').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=55').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2861,6 +2861,7 @@
 
     var _chatModalAbierto = false;
     var _ultimoIdChatNotificado = localStorage.getItem('jr_ultimo_chat_id') || '';
+    var _chatRoomSinLeer = '';
 
     function _inicialesChat(nombre) {
       var partes = (nombre || 'U').toString().trim().split(/\s+/);
@@ -2879,8 +2880,21 @@
       if (badge) badge.style.display = 'none';
       var txtBadge = document.getElementById('badgeChatTxtInicio');
       if (txtBadge) txtBadge.style.display = 'none';
+      var targetRoom = _chatRoomSinLeer || '';
+      _chatRoomSinLeer = '';
       document.getElementById('modalChatInternoApp').classList.add('open');
-      cargarChatInternoApp(false);
+      cargarChatInternoApp(false).then(function() {
+        if (targetRoom && targetRoom !== 'TODOS') {
+          var sel = document.getElementById('chatAppDestSel');
+          if (sel) {
+            var existe = Array.from(sel.options).some(function(o) { return o.value.toLowerCase() === targetRoom.toLowerCase(); });
+            if (existe) {
+              sel.value = Array.from(sel.options).find(function(o) { return o.value.toLowerCase() === targetRoom.toLowerCase(); }).value;
+              cargarChatInternoApp(false);
+            }
+          }
+        }
+      });
     }
 
     function cerrarChatInternoApp() {
@@ -2897,6 +2911,7 @@
           var ult = r.ultimoParaUsuario;
           if (ult.id !== _ultimoIdChatNotificado) {
             if (!_chatModalAbierto) {
+              _chatRoomSinLeer = (ult.destinatario && ult.destinatario.toUpperCase() !== 'TODOS') ? ult.usuarioOrigen : 'TODOS';
               var badge = document.getElementById('badgeChatNoLeido');
               if (badge) { badge.style.display = 'inline-block'; badge.textContent = '1'; }
               var txtBadge = document.getElementById('badgeChatTxtInicio');
@@ -5485,6 +5500,14 @@
       }).join('');
     }
 
+    function verFichaClienteDesdeCompromisoApp(criterio) {
+      if (!criterio) return;
+      var inp = document.getElementById('inpBuscarCliente');
+      if (inp) inp.value = criterio;
+      cambiarVistaApp('cartera');
+      buscarClienteApp();
+    }
+
     function renderizarCompromisosApp() {
       var box = document.getElementById('listaCompromisosBox');
       var q = (document.getElementById('filtroCompBusq').value || '').toLowerCase().trim();
@@ -5509,7 +5532,7 @@
       ));
 
       box.innerHTML = filtrados.map(function(c) {
-        var clsEst = c.estado === 'CUMPLIDO' ? 'ok' : (c.estado === 'INCUMPLIDO' ? 'bad' : '');
+        var clsEst = (c.estado || '').indexOf('CUMPLIDO') !== -1 ? 'ok' : (c.estado === 'INCUMPLIDO' ? 'bad' : '');
         var esHoy = ((c.fechaPrometida || '').substring(0, 10) === hoyIso) && (c.estado === 'PENDIENTE' || c.estado === 'VENCIDO / POR GESTIONAR');
         var nRep = parseInt(c.reprogramacionesCount || 0, 10) || 0;
         var tagHoy = esHoy ? '<span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;margin-left:4px;">⏰ HOY</span>' : '';
@@ -5524,7 +5547,7 @@
           : '';
         return '<div class="comp-card" style="' + cardBorder + '">' +
           '<div class="comp-top"><span style="font-size:11.5px;font-weight:800;color:#0f766e;">📅 ' + c.fechaPrometida + tagHoy + tagReprog + ' · ' + c.unidad + '</span><span class="badge-est ' + clsEst + '">' + c.estado + '</span></div>' +
-          '<div style="font-size:14px;font-weight:900;color:#0f172a;">👤 ' + c.deudor + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:14px;font-weight:900;color:#0f172a;">👤 ' + c.deudor + '</span><button type="button" onclick="verFichaClienteDesdeCompromisoApp(\'' + (c.factura || c.cedula || '').toString().replace(/'/g, '') + '\')" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;">🔎 Ver ficha</button></div>' +
           '<div style="font-size:12px;color:#475569;margin-top:2px;">🪪 ' + c.cedula + ' · 🧾 Fact: <b>' + c.factura + '</b> · 💰 <b>$' + c.monto + '</b></div>' +
           '<div style="font-size:11px;color:#334155;margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;">' +
             '<span>✍️ Creado por: <b>' + (c.creadoPor || c.nombreAsesor || 'N/A') + '</b></span>' +
@@ -5544,8 +5567,32 @@
       }).join('');
     }
 
+    var _cbConfirmElegante = null;
+    function confirmarAccionEleganteApp(opts) {
+      opts = opts || {};
+      document.getElementById('mConfElegIcon').textContent = opts.icono || '❓';
+      document.getElementById('mConfElegTitle').textContent = opts.titulo || 'Confirmar acción';
+      document.getElementById('mConfElegMsg').textContent = opts.mensaje || '¿Deseas continuar?';
+      var btnOk = document.getElementById('mConfElegBtnOk');
+      btnOk.textContent = opts.textoOk || 'Sí, confirmar';
+      btnOk.style.background = opts.colorOk || 'linear-gradient(135deg,#0f766e,#10b981)';
+      document.getElementById('modalConfirmEleganteApp').classList.add('open');
+      return new Promise(function(resolve) {
+        _cbConfirmElegante = resolve;
+      });
+    }
+    function _resolverConfirmElegante(val) {
+      var m = document.getElementById('modalConfirmEleganteApp');
+      if (m) m.classList.remove('open');
+      if (_cbConfirmElegante) {
+        var fn = _cbConfirmElegante;
+        _cbConfirmElegante = null;
+        fn(Boolean(val));
+      }
+    }
+
     async function cambiarEstadoCompApp(idComp, nuevoEstado) {
-      if (!confirm('¿Confirmas marcar este compromiso como ' + nuevoEstado + '?')) return;
+      var okEst = await confirmarAccionEleganteApp({ icono: nuevoEstado === 'CUMPLIDO' ? '✅' : '❌', titulo: 'Actualizar compromiso', mensaje: '¿Confirmas marcar este compromiso como ' + nuevoEstado + '?', textoOk: 'Sí, marcar', colorOk: nuevoEstado === 'CUMPLIDO' ? 'linear-gradient(135deg,#16a34a,#15803d)' : 'linear-gradient(135deg,#dc2626,#b91c1c)' }); if (!okEst) return;
       var payload = {
         usuario: sesionApp.usuario,
         idCompromiso: idComp,
@@ -5628,7 +5675,7 @@
     }
 
     async function eliminarCompromisoApp(idComp) {
-      if (!confirm('⚠️ ¿Estás seguro de ELIMINAR permanentemente este compromiso de pago?')) return;
+      var okDel = await confirmarAccionEleganteApp({ icono: '🗑️', titulo: 'Eliminar compromiso', mensaje: '¿Estás seguro de eliminar permanentemente este compromiso de pago?', textoOk: 'Sí, eliminar', colorOk: 'linear-gradient(135deg,#dc2626,#7f1d1d)' }); if (!okDel) return;
       if (!estaEnLineaApp()) {
         mostrarToast('⚠️ Se requiere conexión a internet para eliminar un compromiso.');
         return;
@@ -6584,6 +6631,19 @@
       }
     }
   </script>
+
+  <!-- MODAL CONFIRMACIÓN ELEGANTE (REEMPLAZA CONFIRM NATIVO DEL NAVEGADOR) -->
+  <div id="modalConfirmEleganteApp" class="modal-bg" style="z-index:10120;align-items:center;padding:16px;" onclick="if(event.target===this) _resolverConfirmElegante(false)">
+    <div class="modal-sheet" style="border-radius:20px;max-width:390px;text-align:center;border-top:5px solid #0f766e;">
+      <div id="mConfElegIcon" style="font-size:38px;margin-bottom:6px;">🤝</div>
+      <h3 id="mConfElegTitle" style="margin:0 0 8px 0;font-size:17px;color:#064e3b;">Confirmar acción</h3>
+      <p id="mConfElegMsg" style="margin:0 0 18px 0;font-size:13.5px;color:#334155;line-height:1.45;"></p>
+      <div style="display:flex;gap:10px;">
+        <button type="button" id="mConfElegBtnCancel" onclick="_resolverConfirmElegante(false)" style="flex:1;padding:11px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;font-size:13px;cursor:pointer;">Cancelar</button>
+        <button type="button" id="mConfElegBtnOk" onclick="_resolverConfirmElegante(true)" style="flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#0f766e,#10b981);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">Sí, confirmar</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
