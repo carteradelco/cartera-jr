@@ -729,12 +729,18 @@
 
       
       <div id="bannerResumenZonasEmpresas" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-        <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #38bdf8;border-radius:14px;padding:10px 12px;color:#fff;">
-          <div style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">🏢 DELCO</div>
+        <div onclick="abrirDetalleEmpresaUsuariosApp('DELCO')" style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #38bdf8;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(14,165,233,0.18);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">🏢 DELCO</span>
+            <span style="font-size:9.5px;color:#bae6fd;font-weight:700;">Ver usuarios ▾</span>
+          </div>
           <div id="banDelcoTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
         </div>
-        <div style="background:linear-gradient(135deg,#064e3b,#065f46);border:1.5px solid #34d399;border-radius:14px;padding:10px 12px;color:#fff;">
-          <div style="font-size:10px;font-weight:800;color:#a7f3d0;text-transform:uppercase;">🏢 CREDIJR</div>
+        <div onclick="abrirDetalleEmpresaUsuariosApp('CREDIJR')" style="background:linear-gradient(135deg,#064e3b,#065f46);border:1.5px solid #34d399;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,0.18);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;font-weight:800;color:#a7f3d0;text-transform:uppercase;">🏢 CREDIJR</span>
+            <span style="font-size:9.5px;color:#d1fae5;font-weight:700;">Ver usuarios ▾</span>
+          </div>
           <div id="banCrediTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
         </div>
       </div>
@@ -1452,7 +1458,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v58</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v59</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1752,7 +1758,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v58) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v59) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1765,7 +1771,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=58').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=59').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -6760,6 +6766,238 @@
       <button type="button" id="btnEnviarTrfApp" class="btn-main" style="background:linear-gradient(135deg,#0891b2,#0f766e);" onclick="guardarPagoTransferenciaApp()">🚀 Enviar Soporte y Notificar</button>
     </div>
   </div>
+
+
+  <!-- MODAL DESGLOSE POR USUARIO -> ZONAS -> CLIENTES (DELCO / CREDIJR) -->
+  <div id="modalDetalleEmpresaUsuariosApp" class="modal-bg" style="z-index:10150;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet" style="max-width:740px;max-height:92vh;display:flex;flex-direction:column;">
+      <div class="modal-hdr">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" id="btnVolverDetalleEmpUsr" onclick="volverDetalleEmpresaUsuariosApp()" style="display:none;background:#e2e8f0;border:none;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:900;color:#0f172a;cursor:pointer;">← Volver</button>
+          <h3 id="tituloDetalleEmpresaUsuariosApp" style="margin:0;">🏢 Desglose por Usuario</h3>
+        </div>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div id="subDetalleEmpresaUsuariosApp" style="font-size:11.5px;color:#475569;font-weight:700;margin-bottom:8px;"></div>
+      <div id="bodyDetalleEmpresaUsuariosApp" style="overflow-y:auto;flex:1;padding-bottom:8px;"></div>
+    </div>
+  </div>
+
+  <script>
+    var _drillEmpActual = 'DELCO';
+    var _drillNivel = 'USUARIOS';
+    var _drillUsuariosCache = [];
+    var _drillRegistrosEmpCache = [];
+    var _drillUsrSel = null;
+    var _drillZonaSel = null;
+
+    function _fmtNumDr(n) { return (Number(n) || 0).toLocaleString('es-CO'); }
+    function _escDr(s) { return (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function _volverVistaDrilldown() {
+      if (_drillNivel === 'CLIENTES') {
+        renderizarZonasDeUsuarioDrilldown(_drillUsrSel);
+      } else {
+        renderizarListaUsuariosEmpresaDrilldown();
+      }
+    }
+    function volverDetalleEmpresaUsuariosApp() {
+      _volverVistaDrilldown();
+    }
+
+    async function abrirDetalleEmpresaUsuariosApp(empresa) {
+      _drillEmpActual = (empresa || 'DELCO').toString().trim().toUpperCase();
+      _drillNivel = 'USUARIOS';
+      var modal = document.getElementById('modalDetalleEmpresaUsuariosApp');
+      var body = document.getElementById('bodyDetalleEmpresaUsuariosApp');
+      var tit = document.getElementById('tituloDetalleEmpresaUsuariosApp');
+      var sub = document.getElementById('subDetalleEmpresaUsuariosApp');
+      var btnVol = document.getElementById('btnVolverDetalleEmpUsr');
+      if (btnVol) btnVol.style.display = 'none';
+      if (tit) tit.textContent = '🏢 ' + _drillEmpActual + ' · Asignación por Usuario';
+      if (sub) sub.textContent = 'Toca un usuario para ver sus zonas asignadas y clientes.';
+      if (body) body.innerHTML = '<div style="padding:20px;text-align:center;font-weight:700;">⏳ Cargando usuarios y clientes de ' + _drillEmpActual + '...</div>';
+      if (modal) modal.classList.add('open');
+
+      // 1. Obtener registros de la empresa desde caché local (rápido y funciona offline)
+      _drillRegistrosEmpCache = [];
+      try {
+        var rawB = localStorage.getItem('jr_pwa_base_offline');
+        if (rawB) {
+          var base = JSON.parse(rawB);
+          (base.registros || []).forEach(function(f) {
+            var empF = (f[0] || '').toString().trim().toUpperCase();
+            if (empF.indexOf(_drillEmpActual) === -1) return;
+            var dias = parseInt((f[19] || '0').toString().replace(/[^0-9-]/g, ''), 10) || 0;
+            _drillRegistrosEmpCache.push({
+              empresa: empF,
+              cedula: (f[1] || '').toString().trim(),
+              deudor: (f[2] || 'Sin nombre').toString().trim(),
+              direccion: (f[3] || '').toString().trim(),
+              ubicacion: (f[4] || '').toString().trim(),
+              telefono: (f[5] || '').toString().trim(),
+              factura: (f[6] || '').toString().trim(),
+              saldo: (f[12] || '0').toString().trim(),
+              dias: dias,
+              zona: limpiarNombreZonaPwa(f[22] || '') || 'SIN ZONA'
+            });
+          });
+        }
+      } catch (e) {}
+
+      // 2. Obtener usuarios con zonas asignadas desde servidor (o fallback caché)
+      _drillUsuariosCache = [];
+      if (estaEnLineaApp()) {
+        try {
+          var rz = await llamarServidorAPI('datos_modulo_zonas', { usuario: sesionApp ? sesionApp.usuario : '' });
+          if (rz && rz.status === 'OK' && Array.isArray(rz.usuarios)) {
+            _drillUsuariosCache = rz.usuarios;
+          }
+        } catch (e) {}
+      }
+      if (!_drillUsuariosCache.length && sesionApp) {
+        _drillUsuariosCache = [{
+          usuario: sesionApp.usuario,
+          nombreCompleto: sesionApp.nombreCompleto || sesionApp.usuario,
+          rol: sesionApp.rol || 'Usuario',
+          zonasAsignadas: Array.isArray(sesionApp.zonasAsignadas) ? sesionApp.zonasAsignadas : []
+        }];
+      }
+
+      renderizarListaUsuariosEmpresaDrilldown();
+    }
+
+    function renderizarListaUsuariosEmpresaDrilldown() {
+      _drillNivel = 'USUARIOS';
+      var btnVol = document.getElementById('btnVolverDetalleEmpUsr');
+      var tit = document.getElementById('tituloDetalleEmpresaUsuariosApp');
+      var sub = document.getElementById('subDetalleEmpresaUsuariosApp');
+      var body = document.getElementById('bodyDetalleEmpresaUsuariosApp');
+      if (btnVol) btnVol.style.display = 'none';
+      if (tit) tit.textContent = '🏢 ' + _drillEmpActual + ' · Asignación por Usuario';
+      if (sub) sub.textContent = 'Total registros ' + _drillEmpActual + ': ' + _fmtNumDr(_drillRegistrosEmpCache.length) + ' · Toca cualquier usuario para ver sus zonas.';
+
+      if (!_drillRegistrosEmpCache.length) {
+        body.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;">No hay registros sincronizados para ' + _drillEmpActual + '. Sincroniza la base primero.</div>';
+        return;
+      }
+
+      var tarjetas = _drillUsuariosCache.map(function(u, idx) {
+        var zonasU = Array.isArray(u.zonasAsignadas) ? u.zonasAsignadas.map(limpiarNombreZonaPwa).filter(Boolean) : [];
+        if (!zonasU.length) return '';
+        var totCli = 0, totVen = 0;
+        var zonasConDatos = {};
+        _drillRegistrosEmpCache.forEach(function(cl) {
+          var ok = zonasU.some(function(zu) {
+            return cl.zona === zu || cl.zona.indexOf(zu) !== -1 || zu.indexOf(cl.zona) !== -1;
+          });
+          if (!ok) return;
+          totCli++;
+          if (cl.dias > 0) totVen++;
+          zonasConDatos[cl.zona] = true;
+        });
+        if (totCli === 0) return '';
+        var pctV = totCli > 0 ? Math.round((totVen / totCli) * 100) : 0;
+        var borderCol = _drillEmpActual === 'DELCO' ? '#0284c7' : '#10b981';
+        return '<div onclick="abrirZonasUsuarioDrilldown(' + idx + ')" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid ' + borderCol + ';border-radius:12px;padding:11px 12px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-size:13.5px;font-weight:900;color:#0f172a;">👤 ' + _escDr(u.nombreCompleto || u.usuario) + '</div>' +
+            '<div style="font-size:11px;color:#475569;margin-top:2px;">🗺️ ' + Object.keys(zonasConDatos).length + ' zona(s) con clientes en ' + _drillEmpActual + ' · <b>' + _escDr(u.rol || '') + '</b></div>' +
+          '</div>' +
+          '<div style="text-align:right;white-space:nowrap;">' +
+            '<div style="font-size:13px;font-weight:900;color:#0f172a;">' + _fmtNumDr(totCli) + ' cli.</div>' +
+            '<div style="font-size:11px;font-weight:800;color:#b91c1c;">' + _fmtNumDr(totVen) + ' venc. (' + pctV + '%)</div>' +
+          '</div>' +
+        '</div>';
+      }).filter(Boolean).join('');
+
+      if (!tarjetas) {
+        body.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;">No hay usuarios con zonas asignadas en ' + _drillEmpActual + '.</div>';
+        return;
+      }
+      body.innerHTML = tarjetas;
+    }
+
+    function abrirZonasUsuarioDrilldown(idxUsr) {
+      var u = _drillUsuariosCache[idxUsr];
+      if (!u) return;
+      _drillUsrSel = u;
+      renderizarZonasDeUsuarioDrilldown(u);
+    }
+
+    function renderizarZonasDeUsuarioDrilldown(u) {
+      _drillNivel = 'ZONAS';
+      var btnVol = document.getElementById('btnVolverDetalleEmpUsr');
+      var tit = document.getElementById('tituloDetalleEmpresaUsuariosApp');
+      var sub = document.getElementById('subDetalleEmpresaUsuariosApp');
+      var body = document.getElementById('bodyDetalleEmpresaUsuariosApp');
+      if (btnVol) btnVol.style.display = 'inline-block';
+      if (tit) tit.textContent = '👤 ' + (u.nombreCompleto || u.usuario);
+      if (sub) sub.textContent = 'Zonas asignadas en ' + _drillEmpActual + ' · Toca una zona para ver sus clientes.';
+
+      var zonasU = Array.isArray(u.zonasAsignadas) ? u.zonasAsignadas.map(limpiarNombreZonaPwa).filter(Boolean) : [];
+      var mapaZ = {};
+      _drillRegistrosEmpCache.forEach(function(cl) {
+        var ok = zonasU.some(function(zu) {
+          return cl.zona === zu || cl.zona.indexOf(zu) !== -1 || zu.indexOf(cl.zona) !== -1;
+        });
+        if (!ok) return;
+        if (!mapaZ[cl.zona]) mapaZ[cl.zona] = { zona: cl.zona, total: 0, vencidos: 0 };
+        mapaZ[cl.zona].total++;
+        if (cl.dias > 0) mapaZ[cl.zona].vencidos++;
+      });
+
+      var zonasArr = Object.keys(mapaZ).map(function(k) { return mapaZ[k]; }).sort(function(a, b) { return b.total - a.total; });
+      if (!zonasArr.length) {
+        body.innerHTML = '<div style="padding:18px;text-align:center;color:#64748b;">Sin clientes en las zonas de este usuario para ' + _drillEmpActual + '.</div>';
+        return;
+      }
+
+      body.innerHTML = zonasArr.map(function(z) {
+        var safeZ = z.zona.replace(/'/g, "\'");
+        return '<div onclick="abrirClientesDeZonaDrilldown('' + safeZ + '')" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;border-radius:11px;padding:10px 12px;margin-bottom:7px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+          '<div style="font-size:13px;font-weight:900;color:#0f172a;">🗺️ ' + _escDr(z.zona) + '</div>' +
+          '<div style="text-align:right;white-space:nowrap;">' +
+            '<span style="font-size:12.5px;font-weight:900;color:#0f172a;">' + _fmtNumDr(z.total) + ' cli.</span>' +
+            ' · <span style="font-size:11.5px;font-weight:800;color:#b91c1c;">' + _fmtNumDr(z.vencidos) + ' venc.</span>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function abrirClientesDeZonaDrilldown(zonaNombre) {
+      _drillNivel = 'CLIENTES';
+      _drillZonaSel = zonaNombre;
+      var btnVol = document.getElementById('btnVolverDetalleEmpUsr');
+      var tit = document.getElementById('tituloDetalleEmpresaUsuariosApp');
+      var sub = document.getElementById('subDetalleEmpresaUsuariosApp');
+      var body = document.getElementById('bodyDetalleEmpresaUsuariosApp');
+      if (btnVol) btnVol.style.display = 'inline-block';
+      if (tit) tit.textContent = '🗺️ ' + zonaNombre;
+
+      var clientes = _drillRegistrosEmpCache.filter(function(cl) {
+        return cl.zona === zonaNombre;
+      }).sort(function(a, b) { return b.dias - a.dias; });
+
+      if (sub) sub.textContent = _drillEmpActual + ' · ' + clientes.length + ' cliente(s) · Toca uno para abrir su ficha en Cartera.';
+
+      body.innerHTML = clientes.map(function(cl) {
+        var esVenc = cl.dias > 0;
+        var badge = esVenc
+          ? '<span style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:900;">' + cl.dias + 'd mora</span>'
+          : '<span style="background:#dcfce7;color:#166534;border:1px solid #86efac;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:800;">Al día</span>';
+        var crit = (cl.factura || cl.cedula || '').replace(/'/g, '');
+        return '<div onclick="cerrarModales(); abrirFichaDesdeRutaMapa('' + crit + '')" style="background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid ' + (esVenc ? '#dc2626' : '#16a34a') + ';border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span style="font-size:12.5px;font-weight:900;color:#0f172a;">👤 ' + _escDr(cl.deudor) + '</span>' +
+            badge +
+          '</div>' +
+          '<div style="font-size:11.5px;color:#475569;margin-top:2px;">🪪 ' + _escDr(cl.cedula) + ' · 🧾 Fact: <b>' + _escDr(cl.factura) + '</b> · 💰 <b>$' + _escDr(cl.saldo) + '</b></div>' +
+          (cl.direccion ? '<div style="font-size:11px;color:#64748b;margin-top:1px;">🏠 ' + _escDr(cl.direccion) + '</div>' : '') +
+        '</div>';
+      }).join('');
+    }
+  </script>
 
 </body>
 </html>
