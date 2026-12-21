@@ -1449,7 +1449,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v50</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v51</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1749,7 +1749,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v50) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v51) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1762,7 +1762,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=50').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=51').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -6413,7 +6413,14 @@
       }).join('');
       var t = res.totales || {};
       var stTot = colorSemaforoMetaApp(t.pct || 0);
-      body.innerHTML = infoCabecera +
+      var resumenTotalTop =
+        '<div style="background:#f1f5f9;border:1.5px solid #94a3b8;border-radius:8px;padding:6px 8px;margin-bottom:7px;display:grid;grid-template-columns:1fr 1fr 1fr 0.7fr;gap:4px;text-align:center;font-size:10.5px;">' +
+          '<div><div style="color:#475569;font-weight:700;">TOTAL Cli.</div><div style="font-weight:900;color:#0f172a;">' + (t.clientes || 0) + '</div></div>' +
+          '<div><div style="color:#475569;font-weight:700;">DEBIDO</div><div style="font-weight:900;color:#0f172a;">' + fmtPesosMetaApp(t.debido) + '</div></div>' +
+          '<div><div style="color:#475569;font-weight:700;">REALIZADO</div><div style="font-weight:900;color:#0f172a;">' + fmtPesosMetaApp(t.realizado) + '</div></div>' +
+          '<div style="background:' + stTot.bg + ';color:' + stTot.color + ';border-radius:6px;display:flex;flex-direction:column;justify-content:center;"><div style="font-size:9px;font-weight:800;">%</div><div style="font-weight:900;">' + (t.pct || 0) + '%</div></div>' +
+        '</div>';
+      body.innerHTML = infoCabecera + resumenTotalTop +
         '<div style="width:100%;overflow-x:hidden;">' +
           '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px;">' +
             '<colgroup>' +
