@@ -1458,7 +1458,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v60</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v61</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1758,7 +1758,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v60) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v61) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1771,7 +1771,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=60').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=61').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -6655,7 +6655,13 @@
               optsSuc +
             '</select>' +
           '</div>' +
-          '<div>👤 <b>Cobrador:</b> ' + (cobUnicos.join(', ') || '-') + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">' +
+            '<span>👤 <b>Cobrador:</b> ' + (cobUnicos.join(', ') || '-') + '</span>' +
+            '<div style="display:flex;gap:5px;">' +
+              '<button type="button" onclick="exportarDetalleMetasExcelApp()" style="background:#16a34a;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer;">📊 Excel</button>' +
+              '<button type="button" onclick="enviarDetalleMetasCorreoApp()" style="background:#0284c7;color:#fff;border:none;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:800;cursor:pointer;">📧 Correo</button>' +
+            '</div>' +
+          '</div>' +
         '</div>';
 
       var rows = items.map(function(it) {
@@ -6999,5 +7005,54 @@
     }
   </script>
 
+<script>
+    function _obtenerItemsFiltradosMetasApp() {
+      if (!_detalleMetasAppCache || !Array.isArray(_detalleMetasAppCache.items)) return { suc: 'TODAS', items: [], totales: { clientes: 0, debido: 0, realizado: 0, pct: 0 } };
+      var sel = document.getElementById('selFiltroSucMetaApp');
+      var suc = sel ? sel.value : 'TODAS';
+      var items = suc === 'TODAS' ? _detalleMetasAppCache.items : _detalleMetasAppCache.items.filter(function(it) { return (it.sucursal || '').toString().trim() === suc; });
+      var c = 0, d = 0, r = 0;
+      items.forEach(function(it) { c += (Number(it.clientes) || 0); d += (Number(it.debido) || 0); r += (Number(it.realizado) || 0); });
+      return { suc: suc, items: items, totales: { clientes: c, debido: d, realizado: r, pct: d > 0 ? Math.round((r / d) * 100) : 0 } };
+    }
+    function exportarDetalleMetasExcelApp() {
+      var data = _obtenerItemsFiltradosMetasApp();
+      if (!data.items.length) { mostrarToast('⚠️ No hay datos para exportar.'); return; }
+      var csv = 'SUCURSAL;COBRADOR;ZONA;CLIENTES;DEBIDO;REALIZADO;%\n';
+      data.items.forEach(function(it) {
+        csv += [it.sucursal, it.cobrador, it.zona, it.clientes, it.debido, it.realizado, it.pct + '%'].join(';') + '\n';
+      });
+      csv += ['TOTAL', '', '', data.totales.clientes, data.totales.debido, data.totales.realizado, data.totales.pct + '%'].join(';') + '\n';
+      var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Metas_CREDIJR_' + (data.suc || 'TODAS').replace(/\s+/g, '_') + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      mostrarToast('✅ Informe exportado a Excel (CSV).');
+    }
+    async function enviarDetalleMetasCorreoApp() {
+      var data = _obtenerItemsFiltradosMetasApp();
+      if (!data.items.length) { mostrarToast('⚠️ No hay datos para enviar.'); return; }
+      var correo = prompt('Ingresa el correo electrónico destino para enviar el informe:');
+      if (!correo) return;
+      correo = correo.trim();
+      if (correo.indexOf('@') === -1) { mostrarToast('⚠️ Correo inválido.'); return; }
+      mostrarToast('⏳ Enviando informe a ' + correo + '...');
+      try {
+        var res = await llamarServidorAPI('enviar_detalle_metas_correo', {
+          usuario: sesionApp ? sesionApp.usuario : '',
+          correo: correo,
+          sucursal: data.suc,
+          items: data.items,
+          totales: data.totales
+        });
+        mostrarToast((res && res.mensaje) || 'Proceso finalizado.');
+      } catch (e) {
+        mostrarToast('❌ Error al enviar correo: ' + e.message);
+      }
+    }
+</script>
 </body>
 </html>
