@@ -740,8 +740,8 @@
       </div>
 
       <div class="modules-grid-tech">
-        <button type="button" id="cardModChatInterno" class="selector-card" style="border-left-color:#8b5cf6;" onclick="abrirChatInternoApp()">
-          <div class="selector-icon-wrap">💬</div>
+        <button type="button" id="cardModChatInterno" class="selector-card" style="border-left-color:#8b5cf6;position:relative;" onclick="abrirChatInternoApp()">
+          <div class="selector-icon-wrap" style="position:relative;">💬<span id="badgeChatNoLeido" style="display:none;position:absolute;top:-5px;right:-6px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;min-width:18px;height:18px;line-height:18px;border-radius:999px;text-align:center;padding:0 4px;box-shadow:0 2px 6px rgba(239,68,68,0.5);">1</span></div>
           <div>
             <div class="selector-title">Chat Interno del Equipo</div>
             <div class="selector-desc">Habla con todos los usuarios o en privado y adjunta fotos.</div>
@@ -1449,7 +1449,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v51</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v52</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1749,7 +1749,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v51) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v52) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1762,7 +1762,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=51').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=52').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2837,17 +2837,69 @@
       reader.readAsDataURL(file);
     }
 
-    function abrirChatInternoApp() {
-      document.getElementById('modalChatInternoApp').classList.add('open');
-      cargarChatInternoApp();
+    var _chatModalAbierto = false;
+    var _ultimoIdChatNotificado = localStorage.getItem('jr_ultimo_chat_id') || '';
+
+    function _inicialesChat(nombre) {
+      var partes = (nombre || 'U').toString().trim().split(/\s+/);
+      if (partes.length >= 2) return (partes[0][0] + partes[1][0]).toUpperCase();
+      return (partes[0] || 'U').substring(0, 2).toUpperCase();
     }
 
-    async function cargarChatInternoApp() {
+    function _horaCortaChat(fechaStr) {
+      var m = (fechaStr || '').toString().match(/(\d{1,2}:\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function abrirChatInternoApp() {
+      _chatModalAbierto = true;
+      var badge = document.getElementById('badgeChatNoLeido');
+      if (badge) badge.style.display = 'none';
+      document.getElementById('modalChatInternoApp').classList.add('open');
+      cargarChatInternoApp(false);
+    }
+
+    function cerrarChatInternoApp() {
+      _chatModalAbierto = false;
+      var m = document.getElementById('modalChatInternoApp');
+      if (m) m.classList.remove('open');
+    }
+
+    async function verificarMensajesNuevosChatBackground() {
+      if (!sesionApp || !estaEnLineaApp()) return;
+      try {
+        var r = await llamarServidorAPI('chat_obtener', { usuario: sesionApp.usuario, destinatario: 'TODOS' });
+        if (r && r.status === 'OK' && r.ultimoParaUsuario && r.ultimoParaUsuario.id) {
+          var ult = r.ultimoParaUsuario;
+          if (_ultimoIdChatNotificado && ult.id !== _ultimoIdChatNotificado) {
+            if (!_chatModalAbierto) {
+              var badge = document.getElementById('badgeChatNoLeido');
+              if (badge) { badge.style.display = 'inline-block'; badge.textContent = '1'; }
+              var txtPreview = (ult.mensaje || '').trim() || '📷 Envió una foto';
+              var tituloPush = (ult.destinatario && ult.destinatario.toUpperCase() !== 'TODOS')
+                ? ('💬 Privado de ' + (ult.nombreOrigen || ult.usuarioOrigen))
+                : ('💬 ' + (ult.nombreOrigen || ult.usuarioOrigen) + ' (Grupo JR)');
+              reproducirSonidoUiApp('success');
+              mostrarToast(tituloPush + ': ' + txtPreview.substring(0, 60));
+              if (typeof dispararNotificacionNativaLocal === 'function') {
+                dispararNotificacionNativaLocal(tituloPush, txtPreview, 'chat-' + ult.id);
+              }
+            }
+          }
+          _ultimoIdChatNotificado = ult.id;
+          try { localStorage.setItem('jr_ultimo_chat_id', ult.id); } catch (e) {}
+        }
+      } catch (e) {}
+    }
+
+    async function cargarChatInternoApp(silencioso) {
       if (!sesionApp) return;
       var box = document.getElementById('chatAppMensajesBox');
       var sel = document.getElementById('chatAppDestSel');
       var dest = sel ? sel.value : 'TODOS';
-      box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;">⏳ Cargando mensajes...</div>';
+      if (!silencioso && !box.innerHTML.trim()) {
+        box.innerHTML = '<div style="text-align:center;color:#475569;font-size:12px;padding:16px;">⏳ Cargando mensajes...</div>';
+      }
       try {
         var r = await llamarServidorAPI('chat_obtener', { usuario: sesionApp.usuario, destinatario: dest });
         if (r && r.status === 'OK') {
@@ -2858,25 +2910,41 @@
               }
             });
           }
+          if (r.ultimoParaUsuario && r.ultimoParaUsuario.id) {
+            _ultimoIdChatNotificado = r.ultimoParaUsuario.id;
+            try { localStorage.setItem('jr_ultimo_chat_id', r.ultimoParaUsuario.id); } catch (e) {}
+          }
           var msgs = r.mensajes || [];
           if (!msgs.length) {
-            box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;">Sin mensajes aún. ¡Escribe el primero!</div>';
+            box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:12px;background:rgba(255,255,255,0.75);padding:10px 14px;border-radius:12px;margin:auto;">Sin mensajes aún en este chat.<br>¡Escribe el primero!</div>';
             return;
           }
+          var estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
           box.innerHTML = msgs.map(function(m) {
             var esMio = (m.usuarioOrigen || '').toLowerCase() === sesionApp.usuario.toLowerCase();
-            var bg = esMio ? '#dcfce7' : '#ffffff';
-            var align = esMio ? 'flex-end' : 'flex-start';
-            var imgHtml = m.fotoUrl ? '<br><a href="' + m.fotoUrl + '" target="_blank"><img src="' + m.fotoUrl + '" style="max-width:190px;border-radius:8px;margin-top:4px;border:1px solid #cbd5e1;"></a>' : '';
-            return '<div style="align-self:' + align + ';max-width:85%;background:' + bg + ';border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;font-size:12px;color:#0f172a;">' +
-              '<div style="font-size:10px;font-weight:800;color:#0f766e;">' + (m.nombreOrigen || m.usuarioOrigen) + ' · ' + (m.fecha || '') + '</div>' +
-              '<div>' + (m.mensaje || '') + '</div>' + imgHtml +
-            '</div>';
+            var horaTxt = _horaCortaChat(m.fecha);
+            var imgHtml = m.fotoUrl ? '<a href="' + m.fotoUrl + '" target="_blank" style="display:block;margin-top:5px;"><img src="' + m.fotoUrl + '" style="max-width:210px;width:100%;border-radius:10px;border:1px solid rgba(0,0,0,0.08);display:block;"></a>' : '';
+            if (esMio) {
+              return '<div style="align-self:flex-end;max-width:82%;background:#d9fdd3;border-radius:14px 4px 14px 14px;padding:7px 11px;font-size:13px;color:#111b21;box-shadow:0 1px 2px rgba(0,0,0,0.12);line-height:1.35;">' +
+                '<div style="word-break:break-word;">' + (m.mensaje || '') + '</div>' + imgHtml +
+                '<div style="font-size:9.5px;color:#4f6b53;text-align:right;margin-top:3px;">' + horaTxt + ' ✓✓</div>' +
+              '</div>';
+            } else {
+              var ini = _inicialesChat(m.nombreOrigen || m.usuarioOrigen);
+              return '<div style="align-self:flex-start;display:flex;align-items:flex-end;gap:6px;max-width:86%;">' +
+                '<div style="width:26px;height:26px;border-radius:50%;background:#0f766e;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + ini + '</div>' +
+                '<div style="background:#ffffff;border-radius:4px 14px 14px 14px;padding:7px 11px;font-size:13px;color:#111b21;box-shadow:0 1px 2px rgba(0,0,0,0.10);line-height:1.35;">' +
+                  '<div style="font-size:10.5px;font-weight:900;color:#0f766e;margin-bottom:2px;">' + (m.nombreOrigen || m.usuarioOrigen) + '</div>' +
+                  '<div style="word-break:break-word;">' + (m.mensaje || '') + '</div>' + imgHtml +
+                  '<div style="font-size:9.5px;color:#667781;text-align:right;margin-top:3px;">' + horaTxt + '</div>' +
+                '</div>' +
+              '</div>';
+            }
           }).join('');
-          box.scrollTop = box.scrollHeight;
+          if (!silencioso || estabaAbajo) box.scrollTop = box.scrollHeight;
         }
       } catch (e) {
-        box.innerHTML = '<div style="color:#dc2626;font-size:12px;">❌ Error de conexión.</div>';
+        if (!silencioso) box.innerHTML = '<div style="color:#dc2626;font-size:12px;text-align:center;">❌ Error de conexión.</div>';
       }
     }
 
@@ -2900,7 +2968,8 @@
           document.getElementById('chatAppFotoInp').value = '';
           var lbl = document.getElementById('chatAppFotoPreviewLbl');
           if (lbl) lbl.style.display = 'none';
-          cargarChatInternoApp();
+          reproducirSonidoUiApp('tap');
+          cargarChatInternoApp(false);
         } else {
           mostrarToast((r && r.mensaje) || 'Error al enviar.');
         }
@@ -2923,6 +2992,11 @@
       });
       clearInterval(window._pushReminderInterval);
       window._pushReminderInterval = setInterval(ejecutarChequeoRecordatoriosAutomaticosCelular, 15 * 60 * 1000);
+      clearInterval(window._chatPollInterval);
+      window._chatPollInterval = setInterval(function() {
+        if (_chatModalAbierto) cargarChatInternoApp(true);
+        else verificarMensajesNuevosChatBackground();
+      }, 25000);
       aplicarTemaAppGuardado();
       actualizarBotonesCalleYSonidoUI();
       cargarEstadoTemaAppServidor();
@@ -6308,28 +6382,34 @@
     }
   </script>
 
-  <!-- MODAL CHAT INTERNO (GRUPAL / PRIVADO + FOTOS) -->
-  <div id="modalChatInternoApp" class="modal-bg" style="z-index:10012;" onclick="if(event.target===this) cerrarModales()">
-    <div class="modal-sheet" style="max-height:92vh;display:flex;flex-direction:column;">
-      <div class="modal-hdr">
-        <h3>💬 Chat Interno del Equipo</h3>
-        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+  <!-- MODAL CHAT INTERNO MODERNO (GRUPAL / PRIVADO + FOTOS + PUSH) -->
+  <div id="modalChatInternoApp" class="modal-bg" style="z-index:10012;" onclick="if(event.target===this) cerrarChatInternoApp()">
+    <div class="modal-sheet" style="max-height:92vh;height:86vh;display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:20px 20px 0 0;background:#ece5dd;">
+      <div style="background:linear-gradient(135deg,#075e54 0%,#0f766e 100%);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:14.5px;font-weight:900;line-height:1.15;">Chat Interno JR</div>
+            <div id="chatAppSubtituloEstado" style="font-size:10.5px;color:#a7f3d0;font-weight:600;">🔒 Sin hoja de cálculo · En vivo</div>
+          </div>
+        </div>
+        <button type="button" onclick="cargarChatInternoApp(false)" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;" title="Actualizar">↻</button>
+        <button type="button" onclick="cerrarChatInternoApp()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;font-weight:900;cursor:pointer;">✕</button>
       </div>
-      <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <select id="chatAppDestSel" class="inp" style="padding:8px;font-size:12.5px;font-weight:700;" onchange="cargarChatInternoApp()">
+      <div style="background:#f8fafc;padding:7px 12px;border-bottom:1px solid #cbd5e1;display:flex;align-items:center;gap:6px;">
+        <select id="chatAppDestSel" class="inp" style="padding:7px 10px;font-size:12px;font-weight:800;border-radius:999px;background:#ffffff;border-color:#94a3b8;" onchange="cargarChatInternoApp(false)">
           <option value="TODOS">🌐 Chat Grupal (Todos los usuarios)</option>
         </select>
-        <button type="button" class="btn-sm" style="padding:8px 12px;" onclick="cargarChatInternoApp()">↻</button>
       </div>
-      <div id="chatAppMensajesBox" style="flex:1;min-height:220px;max-height:48vh;overflow-y:auto;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px;"></div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <label style="margin:0;background:#e2e8f0;color:#0f172a;padding:10px;border-radius:10px;cursor:pointer;font-size:14px;" title="Adjuntar foto">
+      <div id="chatAppMensajesBox" style="flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(circle at 20% 20%, rgba(16,185,129,0.06), transparent 50%), #e5ddd5;"></div>
+      <div id="chatAppFotoPreviewLbl" style="font-size:11px;color:#065f46;background:#dcfce7;font-weight:800;padding:5px 12px;display:none;border-top:1px solid #86efac;"></div>
+      <div style="background:#f0f2f5;padding:8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;display:flex;gap:7px;align-items:center;border-top:1px solid #cbd5e1;">
+        <label style="margin:0;background:#ffffff;color:#0f766e;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,0.12);flex-shrink:0;" title="Adjuntar foto">
           📷<input type="file" id="chatAppFotoInp" accept="image/*" style="display:none;" onchange="prepararFotoChatApp(this)">
         </label>
-        <input type="text" id="chatAppTxtInp" class="inp" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter') enviarMensajeChatInternoApp()" style="padding:10px;font-size:13px;">
-        <button type="button" id="btnChatAppEnviar" class="btn-sm btn-green" onclick="enviarMensajeChatInternoApp()">Enviar</button>
+        <input type="text" id="chatAppTxtInp" class="inp" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter') enviarMensajeChatInternoApp()" style="padding:10px 14px;font-size:13.5px;border-radius:999px;background:#ffffff;border:1px solid #cbd5e1;">
+        <button type="button" id="btnChatAppEnviar" onclick="enviarMensajeChatInternoApp()" style="background:#075e54;color:#fff;border:none;width:40px;height:40px;border-radius:50%;font-size:17px;cursor:pointer;box-shadow:0 2px 6px rgba(7,94,84,0.35);flex-shrink:0;display:flex;align-items:center;justify-content:center;" title="Enviar">➤</button>
       </div>
-      <div id="chatAppFotoPreviewLbl" style="font-size:11px;color:#047857;font-weight:700;margin-top:4px;display:none;"></div>
     </div>
   </div>
 
