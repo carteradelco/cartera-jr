@@ -1452,7 +1452,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v57</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v58</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1752,7 +1752,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v57) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v58) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1765,7 +1765,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=57').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=58').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -6599,28 +6599,57 @@
     function fmtPesosMetaApp(v) {
       return (Number(v) || 0).toLocaleString('es-CO');
     }
-    function renderizarTablaDetalleMetasApp(res) {
+    var _detalleMetasAppCache = null;
+    function filtrarDetalleMetasSucursalApp(sucSel) {
+      if (!_detalleMetasAppCache) return;
+      renderizarTablaDetalleMetasApp(_detalleMetasAppCache, sucSel || 'TODAS');
+    }
+    function renderizarTablaDetalleMetasApp(res, sucFiltro) {
       var body = document.getElementById('detalleMetasZonaAppBody');
       if (!res || res.status !== 'OK') {
         body.innerHTML = '<div style="padding:16px;color:#b91c1c;text-align:center;font-weight:700;">' + ((res && res.mensaje) || 'No se pudo cargar el detalle.') + '</div>';
         return;
       }
-      var items = res.items || [];
-      if (!items.length) {
+      _detalleMetasAppCache = res;
+      var allItems = res.items || [];
+      if (!allItems.length) {
         body.innerHTML = '<div style="padding:16px;color:#64748b;text-align:center;">No hay zonas asignadas para mostrar.</div>';
         return;
       }
-      // Extraer sucursales y cobradores únicos para mostrarlos en el encabezado compacto
+      var sucActual = sucFiltro || 'TODAS';
       var sucUnicas = [];
-      var cobUnicos = [];
-      items.forEach(function(it) {
-        if (it.sucursal && sucUnicas.indexOf(it.sucursal) === -1) sucUnicas.push(it.sucursal);
-        if (it.cobrador && cobUnicos.indexOf(it.cobrador) === -1) cobUnicos.push(it.cobrador);
+      allItems.forEach(function(it) {
+        var s = (it.sucursal || '').toString().trim();
+        if (s && sucUnicas.indexOf(s) === -1) sucUnicas.push(s);
       });
-      var infoCabecera =
-        '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 9px;margin-bottom:7px;font-size:11px;color:#334155;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;">' +
-          '<span>🏢 <b>Sucursal:</b> ' + (sucUnicas.join(', ') || '-') + '</span>' +
-          '<span>👤 <b>Cobrador:</b> ' + (cobUnicos.join(', ') || '-') + '</span>' +
+      var items = (sucActual === 'TODAS')
+        ? allItems
+        : allItems.filter(function(it) { return (it.sucursal || '').toString().trim() === sucActual; });
+
+      var cobUnicos = [];
+      var sumCli = 0, sumDeb = 0, sumReal = 0;
+      items.forEach(function(it) {
+        if (it.cobrador && cobUnicos.indexOf(it.cobrador) === -1) cobUnicos.push(it.cobrador);
+        sumCli += (Number(it.clientes) || 0);
+        sumDeb += (Number(it.debido) || 0);
+        sumReal += (Number(it.realizado) || 0);
+      });
+      var sumPct = sumDeb > 0 ? Math.round((sumReal / sumDeb) * 100) : 0;
+
+      var optsSuc = '<option value="TODAS"' + (sucActual === 'TODAS' ? ' selected' : '') + '>🏢 Todas las sucursales (' + sucUnicas.length + ')</option>' +
+        sucUnicas.map(function(s) {
+          return '<option value="' + s.replace(/"/g, '&quot;') + '"' + (sucActual === s ? ' selected' : '') + '>🏢 ' + s + '</option>';
+        }).join('');
+
+      var filtroBar =
+        '<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 9px;margin-bottom:7px;font-size:11px;color:#334155;display:flex;flex-direction:column;gap:5px;">' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            '<label for="selFiltroSucMetaApp" style="font-weight:800;white-space:nowrap;">🏢 Sucursal:</label>' +
+            '<select id="selFiltroSucMetaApp" onchange="filtrarDetalleMetasSucursalApp(this.value)" style="flex:1;padding:6px 8px;border:1.5px solid #0284c7;border-radius:7px;font-size:12px;font-weight:800;background:#fff;color:#0f172a;">' +
+              optsSuc +
+            '</select>' +
+          '</div>' +
+          '<div>👤 <b>Cobrador:</b> ' + (cobUnicos.join(', ') || '-') + '</div>' +
         '</div>';
 
       var rows = items.map(function(it) {
@@ -6633,16 +6662,17 @@
           '<td style="padding:5px 3px;border:1px solid #cbd5e1;text-align:center;font-weight:900;background:' + st.bg + ';color:' + st.color + ';">' + it.pct + '%</td>' +
         '</tr>';
       }).join('');
-      var t = res.totales || {};
-      var stTot = colorSemaforoMetaApp(t.pct || 0);
+
+      var stTot = colorSemaforoMetaApp(sumPct);
       var resumenTotalTop =
         '<div style="background:#f1f5f9;border:1.5px solid #94a3b8;border-radius:8px;padding:6px 8px;margin-bottom:7px;display:grid;grid-template-columns:1fr 1fr 1fr 0.7fr;gap:4px;text-align:center;font-size:10.5px;">' +
-          '<div><div style="color:#475569;font-weight:700;">TOTAL Cli.</div><div style="font-weight:900;color:#0f172a;">' + (t.clientes || 0) + '</div></div>' +
-          '<div><div style="color:#475569;font-weight:700;">DEBIDO</div><div style="font-weight:900;color:#0f172a;">' + fmtPesosMetaApp(t.debido) + '</div></div>' +
-          '<div><div style="color:#475569;font-weight:700;">REALIZADO</div><div style="font-weight:900;color:#0f172a;">' + fmtPesosMetaApp(t.realizado) + '</div></div>' +
-          '<div style="background:' + stTot.bg + ';color:' + stTot.color + ';border-radius:6px;display:flex;flex-direction:column;justify-content:center;"><div style="font-size:9px;font-weight:800;">%</div><div style="font-weight:900;">' + (t.pct || 0) + '%</div></div>' +
+          '<div><div style="color:#475569;font-weight:700;">TOTAL Cli.</div><div style="font-weight:900;color:#0f172a;">' + sumCli + '</div></div>' +
+          '<div><div style="color:#475569;font-weight:700;">DEBIDO</div><div style="font-weight:900;color:#0f172a;">' + fmtPesosMetaApp(sumDeb) + '</div></div>' +
+          '<div><div style="color:#475569;font-weight:700;">REALIZADO</div><div style="font-weight:900;color:#0f172a;">' + fmtPesosMetaApp(sumReal) + '</div></div>' +
+          '<div style="background:' + stTot.bg + ';color:' + stTot.color + ';border-radius:6px;display:flex;flex-direction:column;justify-content:center;"><div style="font-size:9px;font-weight:800;">%</div><div style="font-weight:900;">' + sumPct + '%</div></div>' +
         '</div>';
-      body.innerHTML = infoCabecera + resumenTotalTop +
+
+      body.innerHTML = filtroBar + resumenTotalTop +
         '<div style="width:100%;overflow-x:hidden;">' +
           '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px;">' +
             '<colgroup>' +
@@ -6665,10 +6695,10 @@
             '<tfoot>' +
               '<tr style="background:#f1f5f9;font-weight:900;font-size:10.5px;">' +
                 '<td style="padding:6px 4px;border:1px solid #cbd5e1;">TOTAL</td>' +
-                '<td style="padding:6px 2px;border:1px solid #cbd5e1;text-align:center;">' + (t.clientes || 0) + '</td>' +
-                '<td style="padding:6px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + fmtPesosMetaApp(t.debido) + '</td>' +
-                '<td style="padding:6px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + fmtPesosMetaApp(t.realizado) + '</td>' +
-                '<td style="padding:6px 2px;border:1px solid #cbd5e1;text-align:center;background:' + stTot.bg + ';color:' + stTot.color + ';">' + (t.pct || 0) + '%</td>' +
+                '<td style="padding:6px 2px;border:1px solid #cbd5e1;text-align:center;">' + sumCli + '</td>' +
+                '<td style="padding:6px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + fmtPesosMetaApp(sumDeb) + '</td>' +
+                '<td style="padding:6px 3px;border:1px solid #cbd5e1;text-align:right;font-variant-numeric:tabular-nums;">' + fmtPesosMetaApp(sumReal) + '</td>' +
+                '<td style="padding:6px 2px;border:1px solid #cbd5e1;text-align:center;background:' + stTot.bg + ';color:' + stTot.color + ';">' + sumPct + '%</td>' +
               '</tr>' +
             '</tfoot>' +
           '</table>' +
