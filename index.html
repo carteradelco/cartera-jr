@@ -742,8 +742,11 @@
       <div class="modules-grid-tech">
         <button type="button" id="cardModChatInterno" class="selector-card" style="border-left-color:#8b5cf6;position:relative;" onclick="abrirChatInternoApp()">
           <div class="selector-icon-wrap" style="position:relative;">💬<span id="badgeChatNoLeido" style="display:none;position:absolute;top:-5px;right:-6px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;min-width:18px;height:18px;line-height:18px;border-radius:999px;text-align:center;padding:0 4px;box-shadow:0 2px 6px rgba(239,68,68,0.5);">1</span></div>
-          <div>
-            <div class="selector-title">Chat Interno del Equipo</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div class="selector-title">Chat Interno del Equipo</div>
+              <span id="badgeChatTxtInicio" style="display:none;background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;white-space:nowrap;">🔴 1 por leer</span>
+            </div>
             <div class="selector-desc">Habla con todos los usuarios o en privado y adjunta fotos.</div>
           </div>
         </button>
@@ -1449,7 +1452,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v52</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v54</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1523,7 +1526,7 @@
       </div>
       <div class="field-grp">
         <label>📅 Fecha Prometida de Pago</label>
-        <input type="date" id="mCompFecha" class="inp">
+        <input type="date" id="mCompFecha" class="inp" onchange="var v=validarDiaLaboralCompromisoApp(this.value); if(!v.valido){ reproducirSonidoUiApp('error'); alert(v.motivo); this.value=''; }">
       </div>
       <div class="field-grp">
         <label>💰 Monto Acordado ($)</label>
@@ -1749,7 +1752,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v52) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v54) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1762,7 +1765,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=52').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=54').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -1905,6 +1908,25 @@
       var setF = {};
       fijos.concat(emiliani, movilesPascua).forEach(function(iso) { setF[iso] = true; });
       return setF;
+    }
+
+    function validarDiaLaboralCompromisoApp(fechaIsoStr) {
+      if (!fechaIsoStr || !/^\d{4}-\d{2}-\d{2}$/.test(fechaIsoStr)) {
+        return { valido: true, motivo: '' };
+      }
+      var partes = fechaIsoStr.split('-');
+      var y = parseInt(partes[0], 10);
+      var m = parseInt(partes[1], 10) - 1;
+      var d = parseInt(partes[2], 10);
+      var dt = new Date(y, m, d, 12, 0, 0);
+      if (dt.getDay() === 0) {
+        return { valido: false, motivo: '⛔ No se pueden fijar ni reprogramar compromisos para DOMINGO porque no es día laboral.' };
+      }
+      var festivos = obtenerFestivosColombiaAnioApp(y);
+      if (festivos[fechaIsoStr]) {
+        return { valido: false, motivo: '⛔ No se pueden fijar ni reprogramar compromisos para el ' + fechaIsoStr + ' porque es día FESTIVO en Colombia (no laboral).' };
+      }
+      return { valido: true, motivo: '' };
     }
 
     function estaPermitidoAlertasColombiaApp() {
@@ -2855,6 +2877,8 @@
       _chatModalAbierto = true;
       var badge = document.getElementById('badgeChatNoLeido');
       if (badge) badge.style.display = 'none';
+      var txtBadge = document.getElementById('badgeChatTxtInicio');
+      if (txtBadge) txtBadge.style.display = 'none';
       document.getElementById('modalChatInternoApp').classList.add('open');
       cargarChatInternoApp(false);
     }
@@ -2871,10 +2895,12 @@
         var r = await llamarServidorAPI('chat_obtener', { usuario: sesionApp.usuario, destinatario: 'TODOS' });
         if (r && r.status === 'OK' && r.ultimoParaUsuario && r.ultimoParaUsuario.id) {
           var ult = r.ultimoParaUsuario;
-          if (_ultimoIdChatNotificado && ult.id !== _ultimoIdChatNotificado) {
+          if (ult.id !== _ultimoIdChatNotificado) {
             if (!_chatModalAbierto) {
               var badge = document.getElementById('badgeChatNoLeido');
               if (badge) { badge.style.display = 'inline-block'; badge.textContent = '1'; }
+              var txtBadge = document.getElementById('badgeChatTxtInicio');
+              if (txtBadge) { txtBadge.style.display = 'inline-block'; txtBadge.textContent = '🔴 1 por leer'; }
               var txtPreview = (ult.mensaje || '').trim() || '📷 Envió una foto';
               var tituloPush = (ult.destinatario && ult.destinatario.toUpperCase() !== 'TODOS')
                 ? ('💬 Privado de ' + (ult.nombreOrigen || ult.usuarioOrigen))
@@ -2886,8 +2912,6 @@
               }
             }
           }
-          _ultimoIdChatNotificado = ult.id;
-          try { localStorage.setItem('jr_ultimo_chat_id', ult.id); } catch (e) {}
         }
       } catch (e) {}
     }
@@ -2992,6 +3016,7 @@
       });
       clearInterval(window._pushReminderInterval);
       window._pushReminderInterval = setInterval(ejecutarChequeoRecordatoriosAutomaticosCelular, 15 * 60 * 1000);
+      verificarMensajesNuevosChatBackground();
       clearInterval(window._chatPollInterval);
       window._chatPollInterval = setInterval(function() {
         if (_chatModalAbierto) cargarChatInternoApp(true);
@@ -4855,6 +4880,13 @@
       var selUsr = document.getElementById('mCompUsuarioAsignado');
       var usuarioAsignadoVal = (selUsr && selUsr.value) ? selUsr.value : sesionApp.usuario;
       if (!fecha || !monto) { mostrarToast('⚠️ Completa fecha y monto.'); return; }
+      var valLabComp = validarDiaLaboralCompromisoApp(fecha);
+      if (!valLabComp.valido) {
+        reproducirSonidoUiApp('error');
+        mostrarToast(valLabComp.motivo);
+        alert(valLabComp.motivo);
+        return;
+      }
       var btn = document.getElementById('btnGuardarComp');
       btn.disabled = true;
       var payload = {
@@ -5557,6 +5589,13 @@
       var notaExtra = ((document.getElementById('mReprogNota') || {}).value || '').trim();
       if (!idComp || !nuevaFecha) {
         mostrarToast('⚠️ Selecciona una nueva fecha en el calendario.');
+        return;
+      }
+      var valLabReprog = validarDiaLaboralCompromisoApp(nuevaFecha);
+      if (!valLabReprog.valido) {
+        reproducirSonidoUiApp('error');
+        mostrarToast(valLabReprog.motivo);
+        alert(valLabReprog.motivo);
         return;
       }
       var btn = document.getElementById('btnConfirmarReprog');
@@ -6424,7 +6463,7 @@
       <div id="mReprogSub" style="font-size:12px;font-weight:700;color:#0f766e;margin-bottom:10px;"></div>
       <div class="field-grp">
         <label>📅 Selecciona la Nueva Fecha Prometida:</label>
-        <input type="date" id="mReprogFecha" class="inp" style="font-size:15px;font-weight:800;padding:12px;">
+        <input type="date" id="mReprogFecha" class="inp" style="font-size:15px;font-weight:800;padding:12px;" onchange="var v=validarDiaLaboralCompromisoApp(this.value); if(!v.valido){ reproducirSonidoUiApp('error'); alert(v.motivo); this.value=''; }">
       </div>
       <div class="field-grp">
         <label>📝 Nota / Motivo (Opcional):</label>
