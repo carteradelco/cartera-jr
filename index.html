@@ -1452,7 +1452,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v55</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v56</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1640,7 +1640,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynTM78yg7va8mkO-UCP-KQSBO1FHwLnackG6f4ZVWerw8bI1aj-xUFH5t2QpVcVxE5/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwkuMD6qvTsuDrARksU0_NwHiJTKIfk1-JGWTttacbdU-8zWdIMYvb9vKGD18_G1wyG/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -1752,7 +1752,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v55) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v56) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1765,7 +1765,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=55').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=56').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -4764,8 +4764,9 @@
           '<div class="client-name">👤 ' + item.deudor + '</div>' +
           semLeyHtml +
           banner24Html +
-          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px;">' +
-            '<button type="button" onclick="abrirModalCompApp()" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">🤝<br>Compromiso</button>' +
+          '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px;">' +
+            '<button type="button" onclick="abrirModalCompApp()" style="background:#047857;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:9.5px;font-weight:800;cursor:pointer;">🤝<br>Compromiso</button>' +
+            '<button type="button" onclick="abrirModalPagoTransferenciaApp()" style="background:#0891b2;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:9.5px;font-weight:800;cursor:pointer;">💳<br>Transf.</button>' +
             '<button type="button" onclick="abrirModalAnotApp()" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">📝<br>Anotación</button>' +
             '<button type="button" onclick="abrirModalCorreoApp()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">📧<br>Correo</button>' +
             '<button type="button" onclick="toggleVerMasApp(event)" style="background:#475569;color:#fff;border:none;border-radius:8px;padding:8px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">⚙️<br>Ver más</button>' +
@@ -4846,6 +4847,61 @@
         }
         sel.add(opt);
       });
+    }
+
+    var _soporteTrfBase64 = '';
+    var _soporteTrfNombre = '';
+    function abrirModalPagoTransferenciaApp() {
+      if (!clienteActual) return;
+      _soporteTrfBase64 = '';
+      _soporteTrfNombre = '';
+      document.getElementById('mTrfSub').textContent = clienteActual.deudor + ' · C.C. ' + clienteActual.cedula + ' · Fact. ' + clienteActual.factura;
+      document.getElementById('mTrfSoporteInp').value = '';
+      document.getElementById('mTrfSoporteLbl').style.display = 'none';
+      document.getElementById('mTrfObs').value = '';
+      document.getElementById('modalPagoTransferenciaApp').classList.add('open');
+    }
+    function prepararSoporteTransferenciaApp(inp) {
+      var file = inp.files && inp.files[0];
+      if (!file) return;
+      _soporteTrfNombre = file.name;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        _soporteTrfBase64 = ev.target.result;
+        var lbl = document.getElementById('mTrfSoporteLbl');
+        if (lbl) { lbl.style.display = 'block'; lbl.textContent = '📎 Listo: ' + file.name; }
+      };
+      reader.readAsDataURL(file);
+    }
+    async function guardarPagoTransferenciaApp() {
+      if (!_soporteTrfBase64) {
+        mostrarToast('⚠️ Debes adjuntar el soporte de transferencia.');
+        return;
+      }
+      var btn = document.getElementById('btnEnviarTrfApp');
+      btn.disabled = true;
+      btn.textContent = '⏳ Enviando soporte...';
+      try {
+        var r = await llamarServidorAPI('registrar_pago_transferencia', {
+          usuario: sesionApp.usuario,
+          empresa: clienteActual.empresa,
+          cedula: clienteActual.cedula,
+          deudor: clienteActual.deudor,
+          factura: clienteActual.factura,
+          correoCliente: (clienteActual.valoresFila && clienteActual.valoresFila[20]) || '',
+          concepto: document.getElementById('mTrfConcepto').value,
+          observacion: document.getElementById('mTrfObs').value.trim(),
+          soporteBase64: _soporteTrfBase64,
+          soporteNombre: _soporteTrfNombre
+        });
+        mostrarToast((r && r.mensaje) || 'Soporte enviado.');
+        if (r && r.status === 'OK') cerrarModales();
+      } catch (e) {
+        mostrarToast('❌ Error: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Enviar Soporte y Notificar';
+      }
     }
 
     async function abrirModalCompApp() {
@@ -6642,6 +6698,36 @@
         <button type="button" id="mConfElegBtnCancel" onclick="_resolverConfirmElegante(false)" style="flex:1;padding:11px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;font-size:13px;cursor:pointer;">Cancelar</button>
         <button type="button" id="mConfElegBtnOk" onclick="_resolverConfirmElegante(true)" style="flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#0f766e,#10b981);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">Sí, confirmar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL PAGO POR TRANSFERENCIA -->
+  <div id="modalPagoTransferenciaApp" class="modal-bg" style="z-index:10025;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet">
+      <div class="modal-hdr">
+        <h3>💳 Reportar Pago por Transferencia</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div id="mTrfSub" style="font-size:12px;font-weight:700;color:#0f766e;margin-bottom:10px;"></div>
+      <div class="field-grp">
+        <label>🏷️ Concepto / Tipo de Pago</label>
+        <select id="mTrfConcepto" class="inp" style="font-weight:800;">
+          <option value="Cuota">Cuota</option>
+          <option value="Abono">Abono</option>
+          <option value="Cuota + Intereses">Cuota + Intereses</option>
+          <option value="Pago Total">Pago Total</option>
+        </select>
+      </div>
+      <div class="field-grp">
+        <label>📎 Adjuntar Soporte (Imagen o PDF)</label>
+        <input type="file" id="mTrfSoporteInp" accept="image/*,application/pdf" class="inp" onchange="prepararSoporteTransferenciaApp(this)">
+        <div id="mTrfSoporteLbl" style="display:none;font-size:11px;color:#065f46;font-weight:800;margin-top:5px;"></div>
+      </div>
+      <div class="field-grp">
+        <label>📝 Observación del Cobrador (Opcional)</label>
+        <textarea id="mTrfObs" class="inp" rows="2" placeholder="Ej: Transferencia Bancolombia..."></textarea>
+      </div>
+      <button type="button" id="btnEnviarTrfApp" class="btn-main" style="background:linear-gradient(135deg,#0891b2,#0f766e);" onclick="guardarPagoTransferenciaApp()">🚀 Enviar Soporte y Notificar</button>
     </div>
   </div>
 
