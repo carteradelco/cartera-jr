@@ -1461,7 +1461,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v64</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v65</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1769,7 +1769,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v64) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v65) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1782,7 +1782,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=64').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=65').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -3156,12 +3156,12 @@
         actualizarBarraInferior(false);
       } else if (vista === 'cartera') {
         document.getElementById('viewCartera').classList.add('active');
-        document.getElementById('bNavCartera').classList.add('active');
+        var _bc = document.getElementById('bNavCartera'); if (_bc) _bc.classList.add('active');
         document.getElementById('hdrTitle').textContent = '🔎 Cartera Cliente';
         actualizarBarraInferior(Boolean(clienteActual));
       } else if (vista === 'compromisos') {
         document.getElementById('viewCompromisos').classList.add('active');
-        document.getElementById('bNavCompromisos').classList.add('active');
+        var _bco = document.getElementById('bNavCompromisos'); if (_bco) _bco.classList.add('active');
         document.getElementById('hdrTitle').textContent = '🤝 Compromisos Activos';
         actualizarBarraInferior(false);
         cargarCompromisosApp();
@@ -3679,9 +3679,12 @@
     }
 
     function actualizarBarraInferior(mostrarAccionesCliente) {
-      document.getElementById('navModulesBar').style.display = 'flex';
-      document.getElementById('navClientBar').style.display = 'none';
-      var enInicio = document.getElementById('viewInicio') && document.getElementById('viewInicio').classList.contains('active');
+      var navMod = document.getElementById('navModulesBar');
+      var navCli = document.getElementById('navClientBar');
+      if (navMod) navMod.style.display = 'flex';
+      if (navCli) navCli.style.display = 'none';
+      var vIni = document.getElementById('viewInicio');
+      var enInicio = Boolean(vIni && vIni.classList.contains('active'));
       ['bNavHomeCartera', 'bNavHomeComp', 'bNavHomeMeta', 'bNavHomeCerrar'].forEach(function(id) {
         var el = document.getElementById(id);
         if (el) el.style.display = enInicio ? 'flex' : 'none';
