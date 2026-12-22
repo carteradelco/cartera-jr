@@ -721,11 +721,11 @@
             <p id="heroRotadorModuloTxt" style="margin:0;font-size:11.5px;color:#e0f2fe;min-height:32px;transition:opacity 0.35s ease;line-height:1.35;">⚡ Toca el estado superior <b>Online / Offline</b> para alternar conexión.</p>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
-            <div id="heroRotadorResultadosBox" onclick="rotarResultadosHeroApp(true)" title="Toca para ver el siguiente indicador" style="background:rgba(255,255,255,0.16);border:1px solid rgba(167,243,208,0.55);color:#ffffff;font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:12px;max-width:260px;text-align:right;line-height:1.3;cursor:pointer;transition:opacity 0.35s ease;box-shadow:0 2px 10px rgba(0,0,0,0.15);">
+            <div id="heroRotadorResultadosBox" onclick="rotarResultadosHeroApp(true)" title="Toca para ver el siguiente indicador" style="background:rgba(255,255,255,0.18);border:1.5px solid rgba(167,243,208,0.65);color:#ffffff;font-size:13px;font-weight:800;padding:10px 14px;border-radius:14px;max-width:340px;width:100%;text-align:left;line-height:1.4;cursor:pointer;transition:opacity 0.35s ease;box-shadow:0 4px 14px rgba(0,0,0,0.18);">
               <span id="heroRotadorResultadosTxt">📋 Cargando resultados...</span>
             </div>
             <span id="badgeMetaDiariaInicio" style="display:none;">🎯 Hoy: --</span>
-            <button type="button" id="btnNotifPushInicio" onclick="solicitarPermisoNotificacionesNativasApp(true)" style="background:#f59e0b;border:none;color:#0f172a;font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;">🔔 Push</button>
+            <button type="button" id="btnNotifPushInicio" style="display:none;"></button>
           </div>
         </div>
       </div>
@@ -1461,7 +1461,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v62</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v63</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1758,7 +1758,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v62) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v63) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1771,7 +1771,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=62').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=63').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -2152,7 +2152,7 @@
       }
       url = url.replace(/^https:\/\/script\.google\.com\/a\/[^\/]+\/macros\/s\//i, 'https://script.google.com/macros/s/');
 
-      var usarPost = (accion === 'registrar_visita_campo' && payload && payload.fotoBase64) || (accion === 'registrar_pago_transferencia');
+      var usarPost = (accion === 'registrar_visita_campo' && payload && payload.fotoBase64) || (accion === 'registrar_pago_transferencia') || (accion === 'enviar_detalle_metas_correo');
       var res;
       if (usarPost) {
         res = await fetch(url, {
@@ -3668,8 +3668,8 @@
     }
 
     function actualizarBarraInferior(mostrarAccionesCliente) {
-      document.getElementById('navModulesBar').style.display = mostrarAccionesCliente ? 'none' : 'flex';
-      document.getElementById('navClientBar').style.display = mostrarAccionesCliente ? 'flex' : 'none';
+      document.getElementById('navModulesBar').style.display = 'flex';
+      document.getElementById('navClientBar').style.display = 'none';
     }
 
     function evaluarEstadoSaldoOfflineLocal(saldoRaw, cuotaRaw) {
@@ -7035,7 +7035,14 @@
     async function enviarDetalleMetasCorreoApp() {
       var data = _obtenerItemsFiltradosMetasApp();
       if (!data.items.length) { mostrarToast('⚠️ No hay datos para enviar.'); return; }
-      var correo = prompt('Ingresa el correo electrónico destino para enviar el informe:');
+      var correo = await pedirDatoEleganteApp({
+        icono: '📧',
+        titulo: 'Enviar Informe de Metas por Correo',
+        mensaje: 'Ingresa el correo electrónico destino para enviar el detalle de ' + (data.suc || 'TODAS') + ' (' + data.items.length + ' zona(s)):',
+        placeholder: 'correo@ejemplo.com',
+        tipoInput: 'email',
+        textoOk: 'Enviar Correo'
+      });
       if (!correo) return;
       correo = correo.trim();
       if (correo.indexOf('@') === -1) { mostrarToast('⚠️ Correo inválido.'); return; }
@@ -7181,8 +7188,55 @@
       _construirMensajesResultadosHero();
       rotarResultadosHeroApp(false);
       if (_heroResTimer) clearInterval(_heroResTimer);
-      _heroResTimer = setInterval(function() { rotarResultadosHeroApp(false); }, 4500);
+      _heroResTimer = setInterval(function() { rotarResultadosHeroApp(false); }, 30000);
     });
+  </script>
+
+
+  <!-- MODAL ELEGANTE DE ENTRADA DE DATOS (REEMPLAZA PROMPT NATIVO) -->
+  <div id="modalInputEleganteApp" class="modal-bg" style="z-index:10130;align-items:center;padding:16px;" onclick="if(event.target===this) _resolverInputElegante(null)">
+    <div class="modal-sheet" style="border-radius:20px;max-width:410px;border-top:5px solid #0284c7;">
+      <div style="text-align:center;margin-bottom:8px;">
+        <div id="mInpElegIcon" style="font-size:36px;margin-bottom:4px;">📧</div>
+        <h3 id="mInpElegTitle" style="margin:0 0 6px 0;font-size:16.5px;color:#0f172a;">Ingresar dato</h3>
+        <p id="mInpElegMsg" style="margin:0 0 12px 0;font-size:12.5px;color:#475569;line-height:1.45;"></p>
+      </div>
+      <div class="field-grp" style="margin-bottom:14px;">
+        <input type="text" id="mInpElegField" class="inp" placeholder="" onkeydown="if(event.key==='Enter') _resolverInputElegante(this.value)">
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="_resolverInputElegante(null)" style="flex:1;padding:11px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;font-size:13px;cursor:pointer;">Cancelar</button>
+        <button type="button" id="mInpElegBtnOk" onclick="_resolverInputElegante(document.getElementById('mInpElegField').value)" style="flex:1;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#0f766e);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">Aceptar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    var _cbInputElegante = null;
+    function pedirDatoEleganteApp(opts) {
+      opts = opts || {};
+      document.getElementById('mInpElegIcon').textContent = opts.icono || '✏️';
+      document.getElementById('mInpElegTitle').textContent = opts.titulo || 'Ingresar dato';
+      document.getElementById('mInpElegMsg').textContent = opts.mensaje || '';
+      var inp = document.getElementById('mInpElegField');
+      inp.type = opts.tipoInput || 'text';
+      inp.placeholder = opts.placeholder || '';
+      inp.value = opts.valorInicial || '';
+      document.getElementById('mInpElegBtnOk').textContent = opts.textoOk || 'Aceptar';
+      document.getElementById('modalInputEleganteApp').classList.add('open');
+      setTimeout(function() { inp.focus(); }, 100);
+      return new Promise(function(resolve) {
+        _cbInputElegante = resolve;
+      });
+    }
+    function _resolverInputElegante(val) {
+      var m = document.getElementById('modalInputEleganteApp');
+      if (m) m.classList.remove('open');
+      if (_cbInputElegante) {
+        var fn = _cbInputElegante;
+        _cbInputElegante = null;
+        fn(val);
+      }
+    }
   </script>
 
 </body>
