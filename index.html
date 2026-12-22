@@ -721,7 +721,10 @@
             <p id="heroRotadorModuloTxt" style="margin:0;font-size:11.5px;color:#e0f2fe;min-height:32px;transition:opacity 0.35s ease;line-height:1.35;">⚡ Toca el estado superior <b>Online / Offline</b> para alternar conexión.</p>
           </div>
           <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
-            <span id="badgeMetaDiariaInicio" style="background:rgba(255,255,255,0.15);border:1px solid rgba(167,243,208,0.45);color:#ffffff;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:999px;white-space:nowrap;">🎯 Hoy: --</span>
+            <div id="heroRotadorResultadosBox" onclick="rotarResultadosHeroApp(true)" title="Toca para ver el siguiente indicador" style="background:rgba(255,255,255,0.16);border:1px solid rgba(167,243,208,0.55);color:#ffffff;font-size:10.5px;font-weight:800;padding:6px 11px;border-radius:12px;max-width:260px;text-align:right;line-height:1.3;cursor:pointer;transition:opacity 0.35s ease;box-shadow:0 2px 10px rgba(0,0,0,0.15);">
+              <span id="heroRotadorResultadosTxt">📋 Cargando resultados...</span>
+            </div>
+            <span id="badgeMetaDiariaInicio" style="display:none;">🎯 Hoy: --</span>
             <button type="button" id="btnNotifPushInicio" onclick="solicitarPermisoNotificacionesNativasApp(true)" style="background:#f59e0b;border:none;color:#0f172a;font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;">🔔 Push</button>
           </div>
         </div>
@@ -732,14 +735,14 @@
         <div onclick="abrirDetalleEmpresaUsuariosApp('DELCO')" style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #38bdf8;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(14,165,233,0.18);">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:10px;font-weight:800;color:#7dd3fc;text-transform:uppercase;">🏢 DELCO</span>
-            <span style="font-size:9.5px;color:#bae6fd;font-weight:700;">Ver usuarios ▾</span>
+            <span style="font-size:9.5px;color:#bae6fd;font-weight:700;">Zonas asignadas ▾</span>
           </div>
           <div id="banDelcoTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
         </div>
         <div onclick="abrirDetalleEmpresaUsuariosApp('CREDIJR')" style="background:linear-gradient(135deg,#064e3b,#065f46);border:1.5px solid #34d399;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,0.18);">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-size:10px;font-weight:800;color:#a7f3d0;text-transform:uppercase;">🏢 CREDIJR</span>
-            <span style="font-size:9.5px;color:#d1fae5;font-weight:700;">Ver usuarios ▾</span>
+            <span style="font-size:9.5px;color:#d1fae5;font-weight:700;">Zonas asignadas ▾</span>
           </div>
           <div id="banCrediTxt" style="font-size:12.5px;font-weight:900;margin-top:3px;">⏳ Calculando...</div>
         </div>
@@ -1458,7 +1461,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v61</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v62</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1483,21 +1486,18 @@
   <!-- BARRA INFERIOR FIJA -->
   <nav class="bottom-bar">
     <!-- MODO NAVEGACIÓN -->
-    <div id="navModulesBar" style="display:flex;width:100%;justify-content:space-around;">
-      <button type="button" id="bNavInicio" class="b-btn active" onclick="cambiarVistaApp('inicio')">
-        <span class="ico">🏠</span><span>Inicio</span>
-      </button>
-      <button type="button" id="bNavCartera" class="b-btn" onclick="cambiarVistaApp('cartera')">
-        <span class="ico">🔎</span><span>Cartera</span>
-      </button>
-      <button type="button" id="bNavCompromisos" class="b-btn" onclick="cambiarVistaApp('compromisos')">
-        <span class="ico">🤝</span><span>Compromisos</span>
-      </button>
-      <button type="button" id="bNavMetas" class="b-btn" onclick="cambiarVistaApp('metas')">
-        <span class="ico">🎯</span><span>Metas</span>
-      </button>
-      <button type="button" id="bNavRegresar" class="b-btn" onclick="regresarVistaAnteriorApp()" style="border-left:1px solid rgba(255,255,255,0.16);color:#7dd3fc;">
+    <div id="navModulesBar" style="display:flex;width:100%;justify-content:space-around;gap:4px;">
+      <button type="button" id="bNavRegresar" class="b-btn" onclick="regresarVistaAnteriorApp()">
         <span class="ico">↩️</span><span>Regresar</span>
+      </button>
+      <button type="button" id="bNavInicio" class="b-btn active" onclick="cambiarVistaApp('inicio')">
+        <span class="ico">🏠</span><span>Menú Inicio</span>
+      </button>
+      <button type="button" id="bNavLimpiar" class="b-btn" onclick="limpiarConsultaContextualApp()">
+        <span class="ico">🧹</span><span>Limpiar Consulta</span>
+      </button>
+      <button type="button" id="bNavCerrar" class="b-btn" onclick="cerrarVistaOAppActual()">
+        <span class="ico">✖️</span><span>Cerrar</span>
       </button>
     </div>
     <!-- MODO ACCIONES CLIENTE CONSULTADO -->
@@ -1758,7 +1758,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v61) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v62) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1771,7 +1771,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=61').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=62').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -7054,5 +7054,136 @@
       }
     }
 </script>
+
+  <script>
+    // === v62: Botones fijos contextuales (Regresar, Menú Inicio, Limpiar Consulta, Cerrar) ===
+    function limpiarConsultaContextualApp() {
+      var activa = document.querySelector('.view-section.active');
+      var id = activa ? activa.id : '';
+      if (id === 'viewCartera') {
+        if (typeof limpiarClienteApp === 'function') limpiarClienteApp();
+        mostrarToast('🧹 Consulta de cartera limpiada.');
+      } else if (id === 'viewCompromisos') {
+        var f = document.getElementById('filtroCompBusq');
+        if (f) f.value = '';
+        if (typeof renderizarCompromisosApp === 'function') renderizarCompromisosApp();
+        mostrarToast('🧹 Filtro de compromisos limpiado.');
+      } else if (id === 'viewColaWa') {
+        var fw = document.getElementById('filtroColaWaBusq');
+        if (fw) fw.value = '';
+        if (typeof renderizarColaWaApp === 'function') renderizarColaWaApp();
+        mostrarToast('🧹 Filtro de Cola WA limpiado.');
+      } else if (id === 'viewHistoria') {
+        var fh = document.getElementById('filtroHistBusq');
+        if (fh) fh.value = '';
+        if (typeof renderizarHistoriaNotifApp === 'function') renderizarHistoriaNotifApp();
+        mostrarToast('🧹 Filtro de historial limpiado.');
+      } else if (id === 'viewDashboard') {
+        var fd = document.getElementById('appDashBusq');
+        if (fd) fd.value = '';
+        if (typeof cargarDashboardApp === 'function') cargarDashboardApp();
+        mostrarToast('🧹 Filtros de Dashboard limpiados.');
+      } else {
+        mostrarToast('🧹 Pantalla limpia.');
+      }
+    }
+
+    function cerrarVistaOAppActual() {
+      var modalesAbiertos = document.querySelectorAll('.modal-bg.open');
+      if (modalesAbiertos.length > 0) {
+        if (typeof cerrarModales === 'function') cerrarModales();
+        if (typeof cerrarChatInternoApp === 'function') cerrarChatInternoApp();
+        return;
+      }
+      var activa = document.querySelector('.view-section.active');
+      if (activa && activa.id !== 'viewInicio') {
+        cambiarVistaApp('inicio');
+      } else {
+        cerrarSesionApp();
+      }
+    }
+
+    // === v62: Rotador dinámico de resultados y gestiones en el Hero ===
+    var _heroResIdx = 0;
+    var _heroResMensajes = [];
+    var _heroResTimer = null;
+
+    function _construirMensajesResultadosHero() {
+      var totalAsig = 0;
+      var pagaronMes = 0;
+      try {
+        var rawB = localStorage.getItem('jr_pwa_base_offline');
+        if (rawB) {
+          var base = JSON.parse(rawB);
+          var zonasUsr = (sesionApp && !sesionApp.esPrincipal && Array.isArray(sesionApp.zonasAsignadas)) ? sesionApp.zonasAsignadas : [];
+          var ahora = new Date();
+          var mesAct = ahora.getMonth() + 1;
+          var anioAct = ahora.getFullYear();
+          (base.registros || []).forEach(function(f) {
+            if (zonasUsr.length > 0) {
+              var zF = (f[22] || '').toString().trim().toLowerCase();
+              var okZ = zonasUsr.some(function(zp) {
+                var zl = zp.toString().trim().toLowerCase();
+                return zl && zF && (zF === zl || zF.indexOf(zl) !== -1 || zl.indexOf(zF) !== -1);
+              });
+              if (!okZ) return;
+            }
+            totalAsig++;
+            var ultPago = (f[16] || '').toString().trim();
+            if (ultPago) {
+              var m = ultPago.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+              if (m && parseInt(m[2], 10) === mesAct && parseInt(m[3], 10) === anioAct) {
+                pagaronMes++;
+              }
+            }
+          });
+        }
+      } catch (e) {}
+
+      var efectComp = 0;
+      var totalComp = 0;
+      var cumpComp = 0;
+      try {
+        var rawC = localStorage.getItem('jr_pwa_compromisos_cache');
+        if (rawC) {
+          var pC = JSON.parse(rawC);
+          var arrC = Array.isArray(pC.compromisos) ? pC.compromisos : [];
+          totalComp = arrC.length;
+          cumpComp = arrC.filter(function(c) { return (c.estado || '').toUpperCase().indexOf('CUMPLIDO') !== -1; }).length;
+          if (totalComp > 0) efectComp = Math.round((cumpComp / totalComp) * 100);
+        }
+      } catch (e) {}
+
+      var pctExitoMes = totalAsig > 0 ? Math.round((pagaronMes / totalAsig) * 100) : 0;
+
+      _heroResMensajes = [
+        '📋 Tienes asignados <b>' + totalAsig + '</b> cliente(s), de los cuales <b>' + pagaronMes + '</b> te han pagado este mes.',
+        '🤝 Efectividad de tus compromisos: <b>' + efectComp + '%</b> (' + cumpComp + ' de ' + totalComp + ' cumplidos).',
+        '📈 Éxito de gestiones/anotaciones vs pagos del mes: <b>' + pctExitoMes + '%</b> (' + pagaronMes + ' pagos evidenciados).'
+      ];
+    }
+
+    function rotarResultadosHeroApp(manual) {
+      var el = document.getElementById('heroRotadorResultadosTxt');
+      var box = document.getElementById('heroRotadorResultadosBox');
+      if (!el || !box) return;
+      if (!_heroResMensajes.length || manual) _construirMensajesResultadosHero();
+      if (!_heroResMensajes.length) return;
+      box.style.opacity = '0.2';
+      setTimeout(function() {
+        el.innerHTML = _heroResMensajes[_heroResIdx % _heroResMensajes.length];
+        box.style.opacity = '1';
+        _heroResIdx++;
+      }, 220);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      _construirMensajesResultadosHero();
+      rotarResultadosHeroApp(false);
+      if (_heroResTimer) clearInterval(_heroResTimer);
+      _heroResTimer = setInterval(function() { rotarResultadosHeroApp(false); }, 4500);
+    });
+  </script>
+
 </body>
 </html>
