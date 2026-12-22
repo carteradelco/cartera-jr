@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="color-scheme" content="light only">
   <meta name="supported-color-schemes" content="light">
-  <meta name="theme-color" content="#064e3b">
+  <meta name="theme-color" content="#b91c1c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Cartera JR">
@@ -19,10 +19,10 @@
   <style>
     :root {
       color-scheme: light only;
-      --primary: #041e22;
-      --primary-light: #0f766e;
-      --accent: #10b981;
-      --cyan: #06b6d4;
+      --primary: #7f1d1d;
+      --primary-light: #b91c1c;
+      --accent: #c01515;
+      --cyan: #dc2626;
       --bg: #eef4f7;
       --card: rgba(255, 255, 255, 0.94);
       --text: #0f172a;
@@ -115,7 +115,7 @@
 
     /* TOP BAR FUTURISTA GLASSMORPHISM */
     .app-header {
-      background: linear-gradient(135deg, #02181b 0%, #064e3b 55%, #0e7490 100%);
+      background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 52%, #b91c1c 100%);
       color: #fff;
       padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px 14px;
       display: flex;
@@ -153,7 +153,7 @@
 
     /* TECH HERO BANNER INICIO */
     .tech-hero-card {
-      background: linear-gradient(135deg, #042f2e 0%, #0f766e 55%, #0891b2 100%);
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 58%, #dc2626 100%);
       color: #ffffff;
       border-radius: 20px;
       padding: 16px 18px;
@@ -265,8 +265,8 @@
       right: 0;
       min-height: 70px;
       height: auto;
-      background: linear-gradient(180deg, #031d21 0%, #021215 100%);
-      border-top: 1.5px solid rgba(34, 211, 238, 0.45);
+      background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%);
+      border-top: 1.5px solid rgba(254, 202, 202, 0.55);
       display: flex;
       align-items: center;
       justify-content: space-around;
@@ -276,7 +276,7 @@
       backdrop-filter: blur(12px);
     }
     .b-btn { background: transparent; border: none; color: #94a3b8; flex: 1; height: 52px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 800; cursor: pointer; transition: all 0.18s ease; }
-    .b-btn.active { color: #ffffff; background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(6, 182, 212, 0.28) 100%); border: 1px solid rgba(103, 232, 249, 0.35); box-shadow: 0 4px 12px rgba(6, 182, 212, 0.18); }
+    .b-btn.active { color: #ffffff; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.45); box-shadow: 0 4px 12px rgba(6, 182, 212, 0.18); }
     .b-btn .ico { font-size: 18px; }
     .b-act { background: rgba(255,255,255,0.12); border: 1px solid rgba(103,232,249,0.35); color: #fff; margin: 0 3px; }
 
@@ -1461,7 +1461,7 @@
 
       <div class="card">
         <div style="font-size:13.5px;font-weight:900;margin-bottom:4px;">🚀 Actualizaciones y Sincronización</div>
-        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v63</b> · Conectada a Google Sheets</div>
+        <div id="cfgVersionAppLbl" style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">Versión instalada: <b>v64</b> · Conectada a Google Sheets</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-sm" style="flex:1;background:#0284c7;" onclick="verificarActualizacionesYSincronizarApp()">🔄 Validar Actualizaciones</button>
           <button type="button" class="btn-sm btn-green" style="flex:1;" onclick="sincronizarTodoAutomatico(false)">☁️ Sincronizar Base Offline</button>
@@ -1487,17 +1487,28 @@
   <nav class="bottom-bar">
     <!-- MODO NAVEGACIÓN -->
     <div id="navModulesBar" style="display:flex;width:100%;justify-content:space-around;gap:4px;">
-      <button type="button" id="bNavRegresar" class="b-btn" onclick="regresarVistaAnteriorApp()">
-        <span class="ico">↩️</span><span>Regresar</span>
+      <!-- Modo INICIO -->
+      <button type="button" id="bNavHomeCartera" class="b-btn" onclick="cambiarVistaApp('cartera')">
+        <span class="ico">🔎</span><span>Cartera Cliente</span>
       </button>
-      <button type="button" id="bNavInicio" class="b-btn active" onclick="cambiarVistaApp('inicio')">
-        <span class="ico">🏠</span><span>Menú Inicio</span>
+      <button type="button" id="bNavHomeComp" class="b-btn" onclick="cambiarVistaApp('compromisos')">
+        <span class="ico">🤝</span><span>Compromisos</span>
       </button>
-      <button type="button" id="bNavLimpiar" class="b-btn" onclick="limpiarConsultaContextualApp()">
+      <button type="button" id="bNavHomeMeta" class="b-btn" onclick="cambiarVistaApp('metas')">
+        <span class="ico">🎯</span><span>Meta</span>
+      </button>
+      <button type="button" id="bNavHomeCerrar" class="b-btn" onclick="cerrarSesionApp()">
+        <span class="ico">🚪</span><span>Cerrar Sesión</span>
+      </button>
+      <!-- Modo DENTRO DE OPCIÓN -->
+      <button type="button" id="bNavSubInicio" class="b-btn" style="display:none;" onclick="cambiarVistaApp('inicio')">
+        <span class="ico">🏠</span><span>Menú Principal</span>
+      </button>
+      <button type="button" id="bNavSubLimpiar" class="b-btn" style="display:none;" onclick="limpiarConsultaContextualApp()">
         <span class="ico">🧹</span><span>Limpiar Consulta</span>
       </button>
-      <button type="button" id="bNavCerrar" class="b-btn" onclick="cerrarVistaOAppActual()">
-        <span class="ico">✖️</span><span>Cerrar</span>
+      <button type="button" id="bNavSubRegresar" class="b-btn" style="display:none;" onclick="regresarVistaAnteriorApp()">
+        <span class="ico">↩️</span><span>Regresar</span>
       </button>
     </div>
     <!-- MODO ACCIONES CLIENTE CONSULTADO -->
@@ -1758,7 +1769,7 @@
           mostrarToast('🚀 ¡Nueva versión de la App detectada! Aplicando actualización...');
           setTimeout(function() { aplicarActualizacionOTA(); }, 900);
         } else {
-          mostrarToast('✅ App al día (v63) y datos sincronizados correctamente.');
+          mostrarToast('✅ App al día (v64) y datos sincronizados correctamente.');
         }
       } catch (e) {
         mostrarToast('ℹ️ Verificación completada.');
@@ -1771,7 +1782,7 @@
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=63').then(function(reg) {
+      navigator.serviceWorker.register('./sw.js?v=64').then(function(reg) {
         swRegistrationGlobal = reg;
         reg.update().catch(function() {});
         document.addEventListener('visibilitychange', function() {
@@ -3670,6 +3681,15 @@
     function actualizarBarraInferior(mostrarAccionesCliente) {
       document.getElementById('navModulesBar').style.display = 'flex';
       document.getElementById('navClientBar').style.display = 'none';
+      var enInicio = document.getElementById('viewInicio') && document.getElementById('viewInicio').classList.contains('active');
+      ['bNavHomeCartera', 'bNavHomeComp', 'bNavHomeMeta', 'bNavHomeCerrar'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = enInicio ? 'flex' : 'none';
+      });
+      ['bNavSubInicio', 'bNavSubLimpiar', 'bNavSubRegresar'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = enInicio ? 'none' : 'flex';
+      });
     }
 
     function evaluarEstadoSaldoOfflineLocal(saldoRaw, cuotaRaw) {
@@ -7116,8 +7136,7 @@
     var _heroResTimer = null;
 
     function _construirMensajesResultadosHero() {
-      var totalAsig = 0;
-      var pagaronMes = 0;
+      var dAsig = 0, dPag = 0, cAsig = 0, cPag = 0;
       try {
         var rawB = localStorage.getItem('jr_pwa_base_offline');
         if (rawB) {
@@ -7135,21 +7154,25 @@
               });
               if (!okZ) return;
             }
-            totalAsig++;
+            var emp = (f[0] || '').toString().trim().toUpperCase();
             var ultPago = (f[16] || '').toString().trim();
+            var pagoMes = false;
             if (ultPago) {
               var m = ultPago.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-              if (m && parseInt(m[2], 10) === mesAct && parseInt(m[3], 10) === anioAct) {
-                pagaronMes++;
-              }
+              if (m && parseInt(m[2], 10) === mesAct && parseInt(m[3], 10) === anioAct) pagoMes = true;
+            }
+            if (emp.indexOf('DELCO') !== -1) {
+              dAsig++;
+              if (pagoMes) dPag++;
+            } else if (emp.indexOf('CREDIJR') !== -1) {
+              cAsig++;
+              if (pagoMes) cPag++;
             }
           });
         }
       } catch (e) {}
 
-      var efectComp = 0;
-      var totalComp = 0;
-      var cumpComp = 0;
+      var efectComp = 0, totalComp = 0, cumpComp = 0;
       try {
         var rawC = localStorage.getItem('jr_pwa_compromisos_cache');
         if (rawC) {
@@ -7161,12 +7184,13 @@
         }
       } catch (e) {}
 
-      var pctExitoMes = totalAsig > 0 ? Math.round((pagaronMes / totalAsig) * 100) : 0;
+      var dPct = dAsig > 0 ? Math.round((dPag / dAsig) * 100) : 0;
+      var cPct = cAsig > 0 ? Math.round((cPag / cAsig) * 100) : 0;
 
       _heroResMensajes = [
-        '📋 Tienes asignados <b>' + totalAsig + '</b> cliente(s), de los cuales <b>' + pagaronMes + '</b> te han pagado este mes.',
-        '🤝 Efectividad de tus compromisos: <b>' + efectComp + '%</b> (' + cumpComp + ' de ' + totalComp + ' cumplidos).',
-        '📈 Éxito de gestiones/anotaciones vs pagos del mes: <b>' + pctExitoMes + '%</b> (' + pagaronMes + ' pagos evidenciados).'
+        '🏢 <b>DELCO SAS:</b> Tienes asignados <b>' + dAsig + '</b> cliente(s), de los cuales <b>' + dPag + '</b> han pagado este mes (<b>' + dPct + '%</b>).',
+        '🏢 <b>CREDIJR:</b> Tienes asignados <b>' + cAsig + '</b> cliente(s), de los cuales <b>' + cPag + '</b> han pagado este mes (<b>' + cPct + '%</b>).',
+        '🤝 <b>Compromisos:</b> Efectividad de <b>' + efectComp + '%</b> (' + cumpComp + ' de ' + totalComp + ' cumplidos).'
       ];
     }
 
