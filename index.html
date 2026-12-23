@@ -1669,7 +1669,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPb4UbFOv9wizCcnKNMG3n64MIzIb-XM-5UzUMj0M-MxhvrqZFT0G8pPFGH4e6WnpE/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz-GLCG1T_quNrjSfgvHviLXXDyXvjxqdkpuRNAT0qBXy-p4ZaDkhEkLKw3PbeYyZ6l/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -2890,7 +2890,20 @@
 
     var _chatModalAbierto = false;
     var _ultimoIdChatNotificado = localStorage.getItem('jr_ultimo_chat_id') || '';
+    var _ultimoIdChatPendiente = '';
     var _chatRoomSinLeer = '';
+    function _claveChatLeidoApp() {
+      return 'jr_ultimo_chat_id_' + ((sesionApp && sesionApp.usuario) ? sesionApp.usuario.toLowerCase() : 'anon');
+    }
+    function _marcarChatComoLeidoApp(idMsg) {
+      var idUsar = idMsg || _ultimoIdChatPendiente || _ultimoIdChatNotificado || '';
+      if (!idUsar) return;
+      _ultimoIdChatNotificado = idUsar;
+      try {
+        localStorage.setItem('jr_ultimo_chat_id', idUsar);
+        localStorage.setItem(_claveChatLeidoApp(), idUsar);
+      } catch (e) {}
+    }
 
     function _inicialesChat(nombre) {
       var partes = (nombre || 'U').toString().trim().split(/\s+/);
@@ -2905,6 +2918,7 @@
 
     function abrirChatInternoApp() {
       _chatModalAbierto = true;
+      _marcarChatComoLeidoApp(_ultimoIdChatPendiente);
       var badge = document.getElementById('badgeChatNoLeido');
       if (badge) badge.style.display = 'none';
       var txtBadge = document.getElementById('badgeChatTxtInicio');
@@ -2938,6 +2952,10 @@
         var r = await llamarServidorAPI('chat_obtener', { usuario: sesionApp.usuario, destinatario: 'TODOS' });
         if (r && r.status === 'OK' && r.ultimoParaUsuario && r.ultimoParaUsuario.id) {
           var ult = r.ultimoParaUsuario;
+          var leidoGuardado = '';
+          try { leidoGuardado = localStorage.getItem(_claveChatLeidoApp()) || localStorage.getItem('jr_ultimo_chat_id') || ''; } catch (e) {}
+          if (leidoGuardado) _ultimoIdChatNotificado = leidoGuardado;
+          _ultimoIdChatPendiente = ult.id;
           if (ult.id !== _ultimoIdChatNotificado) {
             if (!_chatModalAbierto) {
               _chatRoomSinLeer = (ult.destinatario && ult.destinatario.toUpperCase() !== 'TODOS') ? ult.usuarioOrigen : 'TODOS';
@@ -7321,5 +7339,90 @@
     }
   </script>
 
+
+  <!-- MODAL NOVEDADES DE ACTUALIZACIÓN Y NUEVOS PERMISOS (v83) -->
+  <div id="modalNovedadesPermisosApp" class="modal-bg" style="z-index:10200;align-items:center;padding:16px;" onclick="if(event.target===this) cerrarModalNovedadesApp()">
+    <div class="modal-sheet" style="border-radius:20px;max-width:440px;border-top:5px solid #0284c7;max-height:85vh;overflow-y:auto;">
+      <div class="modal-hdr">
+        <h3 style="color:#0369a1;margin:0;">🚀 Actualización y Novedades</h3>
+        <button type="button" class="close-x" onclick="cerrarModalNovedadesApp()">✕</button>
+      </div>
+      <div id="novAppContenido" style="font-size:13px;color:#334155;line-height:1.5;margin-bottom:14px;"></div>
+      <button type="button" class="btn-main" style="background:linear-gradient(135deg,#0284c7,#0f766e);" onclick="cerrarModalNovedadesApp()">✅ Entendido</button>
+    </div>
+  </div>
+  <script>
+    var JR_APP_VERSION_ACTUAL = 'v83';
+    var JR_NOVEDADES_VERSION_APP = '• <b>Chat interno corregido:</b> Al abrir y leer un mensaje pendiente, ya no vuelve a aparecer como "1 por leer" al salir y volver a entrar.<br>• <b>Botones visibles en 2 filas:</b> Todas las acciones del cliente (Compromiso, Transf., Anotación, Correo, WhatsApp, Foto/GPS, Ubicación y Foto) ahora se ven directamente sin menú "Ver más".<br>• <b>Compromiso desde Visita Campo:</b> Ahora puedes registrar un compromiso con fecha y monto directamente al guardar una visita.<br>• <b>Alertas de nuevos permisos:</b> Cuando te asignen una nueva opción, la app te avisará para qué sirve.';
+    var JR_DESC_PERMISOS_APP = {
+      'dashboard': 'Ver métricas globales de envíos, aperturas, rebotes y certificados PDF.',
+      'analitica': 'Consultar gráficos y estadísticas de gestión.',
+      'mapa_calor': 'Ver zonas y clientes en mora sobre el mapa de calor.',
+      'ruta_gps_mapa': 'Trazar rutas optimizadas en campo usando GPS.',
+      'historia_notificaciones': 'Revisar en tiempo real qué clientes abrieron sus correos.',
+      'respuestas_clientes': 'Atender respuestas rápidas enviadas por los clientes desde el correo.',
+      'metas_recaudo': 'Consultar el avance de metas de recaudo CREDIJR y cortes del día 15.',
+      'cartera_cliente': 'Consultar clientes por cédula, factura, nombre o zona y registrar gestiones.',
+      'cola_whatsapp': 'Gestionar clientes en mora rápidamente por WhatsApp.',
+      'compromisos_pago': 'Crear, seguir y cerrar compromisos de pago de clientes.',
+      'cartera_cargar_pdf': 'Cargar archivos PDF de cartera para actualizar Google Sheets.',
+      'zonas_cartera': 'Administrar zonas y asignarlas a cada cobrador.',
+      'envios': 'Realizar envíos masivos mediante plantillas.',
+      'reenvio_noabiertos': 'Reenviar correos a destinatarios que no los abrieron.',
+      'fe_erratas': 'Enviar avisos aclaratorios / caso omiso sobre envíos previos.',
+      'envio_unico': 'Enviar un correo individual con rastreo de apertura.',
+      'plantillas': 'Crear y editar plantillas de correo electrónico.',
+      'plantillas_whatsapp': 'Crear y editar mensajes predeterminados de WhatsApp.',
+      'consulta': 'Buscar trazabilidad por correo electrónico o cuenta.',
+      'enviados_correo': 'Consultar la bandeja de enviados de Gmail.',
+      'depuracion': 'Eliminar registros antiguos o gestionar exclusiones.',
+      'informes': 'Generar y enviar informes consolidados y de prueba.',
+      'config': 'Ajustar la configuración general del sistema.',
+      'usuarios': 'Crear usuarios, administrar roles y asignar permisos.'
+    };
+    function cerrarModalNovedadesApp() {
+      var m = document.getElementById('modalNovedadesPermisosApp');
+      if (m) m.classList.remove('open');
+    }
+    function verificarAlertasActualizacionYPermisosApp() {
+      if (!sesionApp || !sesionApp.usuario) return;
+      var uKey = sesionApp.usuario.toLowerCase();
+      var bloques = [];
+      // 1. Novedades de la versión
+      var verKey = 'jr_ver_vista_app_' + uKey;
+      if (localStorage.getItem(verKey) !== JR_APP_VERSION_ACTUAL) {
+        bloques.push('<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:10px;margin-bottom:10px;"><div style="font-weight:900;color:#0369a1;margin-bottom:4px;">🆕 ¿Qué incluye la actualización ' + JR_APP_VERSION_ACTUAL + '?</div>' + JR_NOVEDADES_VERSION_APP + '</div>');
+        try { localStorage.setItem(verKey, JR_APP_VERSION_ACTUAL); } catch (e) {}
+      }
+      // 2. Nuevos permisos asignados
+      var permKey = 'jr_permisos_prev_app_' + uKey;
+      var permsAct = Array.isArray(sesionApp.permisos) ? sesionApp.permisos : [];
+      var prevRaw = localStorage.getItem(permKey);
+      if (prevRaw !== null) {
+        try {
+          var prevArr = JSON.parse(prevRaw) || [];
+          var nuevos = permsAct.filter(function(p) { return prevArr.indexOf(p) === -1; });
+          if (nuevos.length > 0) {
+            var listaH = nuevos.map(function(p) {
+              var desc = JR_DESC_PERMISOS_APP[p] || 'Nueva opción habilitada para tu usuario.';
+              return '<li><b>' + p + ':</b> ' + desc + '</li>';
+            }).join('');
+            bloques.push('<div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;padding:10px;"><div style="font-weight:900;color:#065f46;margin-bottom:4px;">🎉 Se te asignaron nuevas opciones:</div><ul style="margin:4px 0 0 18px;padding:0;">' + listaH + '</ul></div>');
+          }
+        } catch (e) {}
+      }
+      try { localStorage.setItem(permKey, JSON.stringify(permsAct)); } catch (e) {}
+      if (bloques.length > 0) {
+        var c = document.getElementById('novAppContenido');
+        var m = document.getElementById('modalNovedadesPermisosApp');
+        if (c && m) { c.innerHTML = bloques.join(''); m.classList.add('open'); }
+      }
+    }
+    var _origActivarSesionUI = activarSesionEnUI;
+    activarSesionEnUI = function() {
+      _origActivarSesionUI();
+      setTimeout(verificarAlertasActualizacionYPermisosApp, 600);
+    };
+  </script>
 </body>
 </html>
