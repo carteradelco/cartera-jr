@@ -930,6 +930,7 @@
         <label style="font-size:11px;font-weight:800;color:#064e3b;text-transform:uppercase;">🔎 Buscar Cédula, Deudor o Factura:</label>
         <div class="search-row">
           <input type="text" id="inpBuscarCliente" class="inp" placeholder="Ej: 5622 o cédula..." onkeydown="if(event.key==='Enter') buscarClienteApp()">
+          <button type="button" id="btnVozBuscarCliente" class="btn-sm" style="background:linear-gradient(135deg,#0891b2,#0f766e);padding:11px 12px;" onclick="iniciarDictadoVozCampoApp('inpBuscarCliente', 'btnVozBuscarCliente')" title="Dictar cédula o nombre">🎤</button>
           <button type="button" id="btnBuscar" class="btn-sm" onclick="buscarClienteApp()">Buscar</button>
           <button type="button" class="btn-sm btn-gray" onclick="limpiarClienteApp()">✖</button>
         </div>
@@ -1133,6 +1134,7 @@
             <select id="selModoMoraRutaMapa" class="inp" style="padding:9px;font-size:13px;font-weight:700;margin-top:3px;" onchange="toggleRangoDiasRutaMapa()">
               <option value="RANGO">⏳ Rango días vencidos</option>
               <option value="TODOS_VENCIDOS">🚨 Todos los vencidos (&gt;0d)</option>
+              <option value="COMPROMISO_HOY">🤝 Con compromiso HOY</option>
               <option value="TODA_ZONA">📋 Toda la zona (incl. al día)</option>
             </select>
           </div>
@@ -4844,6 +4846,7 @@
             '<button type="button" onclick="abrirModalPagoTransferenciaApp()" style="background:#0891b2;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:800;cursor:pointer;">💳<br>Transf.</button>' +
             '<button type="button" onclick="abrirModalAnotApp()" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:800;cursor:pointer;">📝<br>Anotación</button>' +
             '<button type="button" onclick="abrirModalCorreoApp()" style="background:#0284c7;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:800;cursor:pointer;">📧<br>Correo</button>' +
+            '<button type="button" onclick="llamarClienteDirectoApp()" style="background:#0ea5e9;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:800;cursor:pointer;">📞<br>Llamar</button>' +
             '<button type="button" onclick="abrirModalWhatsAppApp()" style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:800;cursor:pointer;">📲<br>WhatsApp</button>' +
             '<button type="button" onclick="abrirModalVisitaApp()" style="background:#0369a1;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:800;cursor:pointer;">📷<br>Foto / GPS</button>' +
             '<button type="button" onclick="abrirGpsClienteApp()" style="background:#d97706;color:#fff;border:none;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:800;cursor:pointer;">📍<br>Ubicación</button>' +
@@ -5275,7 +5278,7 @@
         quienAtendio: 'Titular',
         gps: gpsActualApp || 'Sin GPS',
         fotoBase64: fotoBase64App,
-        anotacion: document.getElementById('mVisNotas').value.trim()
+        anotacion: document.getElementById('mVisNotas').value.trim() + (typeof calcularCheckInSilenciosoTextoApp === 'function' ? calcularCheckInSilenciosoTextoApp(gpsActualApp, clienteActual.ultimoGps) : '')
       };
       try {
         var r = await ejecutarConRespaldoOffline(
@@ -6682,6 +6685,11 @@
         <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
       </div>
       <div id="mReprogSub" style="font-size:12px;font-weight:700;color:#0f766e;margin-bottom:10px;"></div>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <button type="button" class="btn-sm" style="flex:1;padding:7px 4px;font-size:11px;background:#0284c7;" onclick="aplicarReprogRapidaApp(3)">+3 días</button>
+        <button type="button" class="btn-sm" style="flex:1;padding:7px 4px;font-size:11px;background:#0f766e;" onclick="aplicarReprogRapidaApp(7)">+7 días</button>
+        <button type="button" class="btn-sm" style="flex:1;padding:7px 4px;font-size:11px;background:#d97706;" onclick="aplicarReprogRapidaApp('FIN_MES')">Fin de mes</button>
+      </div>
       <div class="field-grp">
         <label>📅 Selecciona la Nueva Fecha Prometida:</label>
         <input type="date" id="mReprogFecha" class="inp" style="font-size:15px;font-weight:800;padding:12px;" onchange="var v=validarDiaLaboralCompromisoApp(this.value); if(!v.valido){ reproducirSonidoUiApp('error'); alert(v.motivo); this.value=''; }">
@@ -7465,6 +7473,51 @@
         }, 1200);
       }
     });
+  </script>
+
+  <script>
+    // === Mejoras Gestión de Campo (v71) ===
+    function llamarClienteDirectoApp() {
+      if (!clienteActual) return;
+      var tel = ((clienteActual.valoresFila && clienteActual.valoresFila[5]) || '').toString().replace(/\D/g, '');
+      if (!tel) { mostrarToast('⚠️ El cliente no tiene teléfono registrado.'); return; }
+      if (tel.length === 10 && tel.charAt(0) === '3') tel = '57' + tel;
+      ejecutarConRespaldoOffline('registrar_anotacion', {
+        usuario: sesionApp ? sesionApp.usuario : '',
+        empresa: clienteActual.empresa,
+        cedula: clienteActual.cedula,
+        deudor: clienteActual.deudor,
+        factura: clienteActual.factura,
+        tipoGestion: 'Telefónica',
+        quienAtendio: 'Titular',
+        anotacion: '📞 Llamada directa iniciada desde la App (+' + tel + ').'
+      }, 'Llamada: ' + clienteActual.deudor);
+      window.location.href = 'tel:+' + tel;
+    }
+
+    function aplicarReprogRapidaApp(diasOFM) {
+      var d = new Date();
+      if (diasOFM === 'FIN_MES') {
+        d = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      } else {
+        d.setDate(d.getDate() + Number(diasOFM || 3));
+      }
+      // Si cae domingo, pasar a lunes
+      if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+      var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      var inp = document.getElementById('mReprogFecha');
+      if (inp) inp.value = iso;
+      mostrarToast('📅 Fecha ajustada a ' + iso);
+    }
+
+    function calcularCheckInSilenciosoTextoApp(gpsNuevoStr, gpsClienteStr) {
+      var p1 = parsearCoordenadasLatLngApp(gpsNuevoStr);
+      var p2 = parsearCoordenadasLatLngApp(gpsClienteStr);
+      if (!p1 || !p2) return '';
+      var dist = calcularDistanciaMetrosHaversine(p1.lat, p1.lng, p2.lat, p2.lng);
+      if (dist <= 100) return ' [Check-in: ✅ En sitio (~' + Math.round(dist) + ' m)]';
+      return ' [Check-in: ⚠️ A ' + (dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' m') + ' del GPS guardado]';
+    }
   </script>
 </body>
 </html>
