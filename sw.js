@@ -54,3 +54,36 @@ self.addEventListener('fetch', event => {
       .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });
+
+
+self.addEventListener('notificationclick', function(event) {
+  event.notification.close();
+  var action = event.action; // 'cumplido' | 'incumplido' | ''
+  var data = event.notification.data || {};
+  var targetUrl = './index.html';
+
+  if (action && data.idCompromiso) {
+    targetUrl += '?accionComp=' + encodeURIComponent(action) +
+                 '&idComp=' + encodeURIComponent(data.idCompromiso);
+  }
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
+      for (var i = 0; i < clientList.length; i++) {
+        var client = clientList[i];
+        if ('focus' in client) {
+          client.focus();
+          client.postMessage({
+            type: 'ACCION_COMPROMISO_NOTIF',
+            action: action,
+            idCompromiso: data.idCompromiso
+          });
+          return;
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
+    })
+  );
+});
