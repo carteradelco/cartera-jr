@@ -1671,7 +1671,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCSqIJNOC4CYhBNEuZBb8iWeGFN132iv5yRHMGDT9f3MtUQx0DkvAhX5nZZJC6Gy71/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4A5GRjp1S1U4hpeFhJwTmYWLi9yOKTf0pJNYsw2DCzYT-K4lHHYqovYUWn-p9bjKz/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -6659,12 +6659,15 @@
         <button type="button" onclick="cargarChatInternoApp(false)" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;" title="Actualizar">↻</button>
         <button type="button" onclick="cerrarChatInternoApp()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;font-weight:900;cursor:pointer;">✕</button>
       </div>
-      <div style="background:#f8fafc;padding:7px 12px;border-bottom:1px solid #cbd5e1;display:flex;align-items:center;gap:6px;">
-        <select id="chatAppDestSel" class="inp" style="padding:7px 10px;font-size:12px;font-weight:800;border-radius:999px;background:#ffffff;border-color:#94a3b8;" onchange="cargarChatInternoApp(false)">
+      <div id="chatAppActiveRoomBar" style="display:none;background:#f8fafc;padding:7px 12px;border-bottom:1px solid #cbd5e1;align-items:center;gap:8px;">
+        <button type="button" onclick="mostrarGridContactosChatApp()" style="background:#e2e8f0;color:#0f172a;border:none;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;cursor:pointer;">← Contactos</button>
+        <div id="chatAppActiveRoomName" style="font-size:12.5px;font-weight:900;color:#0f766e;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🌐 Chat Grupal</div>
+        <select id="chatAppDestSel" style="display:none;" onchange="cargarChatInternoApp(false)">
           <option value="TODOS">🌐 Chat Grupal (Todos los usuarios)</option>
         </select>
       </div>
-      <div id="chatAppMensajesBox" style="flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(circle at 20% 20%, rgba(16,185,129,0.06), transparent 50%), #e5ddd5;"></div>
+      <div id="chatAppGridUsuarios" style="flex:1;overflow-y:auto;padding:14px 12px;background:#f1f5f9;display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;align-content:start;"></div>
+      <div id="chatAppMensajesBox" style="display:none;flex:1;overflow-y:auto;padding:12px 10px;flex-direction:column;gap:8px;background:radial-gradient(circle at 20% 20%, rgba(16,185,129,0.06), transparent 50%), #e5ddd5;"></div>
       <div id="chatAppFotoPreviewLbl" style="font-size:11px;color:#065f46;background:#dcfce7;font-weight:800;padding:5px 12px;display:none;border-top:1px solid #86efac;"></div>
       <div style="background:#f0f2f5;padding:8px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;display:flex;gap:7px;align-items:center;border-top:1px solid #cbd5e1;">
         <label style="margin:0;background:#ffffff;color:#0f766e;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,0.12);flex-shrink:0;" title="Adjuntar foto">
@@ -7518,6 +7521,100 @@
       if (dist <= 100) return ' [Check-in: ✅ En sitio (~' + Math.round(dist) + ' m)]';
       return ' [Check-in: ⚠️ A ' + (dist >= 1000 ? (dist / 1000).toFixed(2) + ' km' : Math.round(dist) + ' m') + ' del GPS guardado]';
     }
+  </script>
+
+  <script>
+    // === Chat Interno JR: Vista Mosaico (estilo Google Meet) con punto rojo de no leído ===
+    var _chatUsuariosCacheGrid = [];
+    var _chatNoLeidosPorRemitente = {};
+    var _chatColoresAvatar = ['#0f766e', '#0284c7', '#7c3aed', '#db2777', '#ea580c', '#16a34a', '#4f46e5', '#0891b2'];
+
+    function _colorAvatarChat(nombre) {
+      var s = (nombre || 'U').toString();
+      var h = 0;
+      for (var i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+      return _chatColoresAvatar[Math.abs(h) % _chatColoresAvatar.length];
+    }
+
+    function mostrarGridContactosChatApp() {
+      var grid = document.getElementById('chatAppGridUsuarios');
+      var msgs = document.getElementById('chatAppMensajesBox');
+      var bar = document.getElementById('chatAppActiveRoomBar');
+      if (grid) grid.style.display = 'grid';
+      if (msgs) msgs.style.display = 'none';
+      if (bar) bar.style.display = 'none';
+      renderizarGridContactosChatApp();
+    }
+
+    function abrirSalaDesdeGridChatApp(destVal, labelTxt) {
+      var sel = document.getElementById('chatAppDestSel');
+      if (sel) {
+        var existe = Array.from(sel.options).some(function(o) { return o.value === destVal; });
+        if (!existe) sel.add(new Option(labelTxt, destVal));
+        sel.value = destVal;
+      }
+      var nameEl = document.getElementById('chatAppActiveRoomName');
+      if (nameEl) nameEl.textContent = labelTxt;
+      delete _chatNoLeidosPorRemitente[(destVal || '').toLowerCase()];
+      var grid = document.getElementById('chatAppGridUsuarios');
+      var msgs = document.getElementById('chatAppMensajesBox');
+      var bar = document.getElementById('chatAppActiveRoomBar');
+      if (grid) grid.style.display = 'none';
+      if (msgs) msgs.style.display = 'flex';
+      if (bar) bar.style.display = 'flex';
+      if (typeof cargarChatInternoApp === 'function') cargarChatInternoApp(false);
+    }
+
+    function renderizarGridContactosChatApp() {
+      var grid = document.getElementById('chatAppGridUsuarios');
+      if (!grid) return;
+      var sel = document.getElementById('chatAppDestSel');
+      var usuarios = [];
+      if (sel && sel.options.length > 1) {
+        for (var i = 1; i < sel.options.length; i++) {
+          usuarios.push({
+            usuario: sel.options[i].value,
+            nombre: sel.options[i].textContent.replace(/^👤\s*Privado:\s*/i, '').trim()
+          });
+        }
+      } else if (Array.isArray(_chatUsuariosCacheGrid)) {
+        usuarios = _chatUsuariosCacheGrid;
+      }
+
+      var grpNoLeido = Boolean(_chatNoLeidosPorRemitente['todos']);
+      var html = '<button type="button" onclick="abrirSalaDesdeGridChatApp(\'TODOS\', \'🌐 Chat Grupal (Todos)\')" style="position:relative;background:#ffffff;border:2px solid ' + (grpNoLeido ? '#ef4444' : '#cbd5e1') + ';border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,0.06);">' +
+        (grpNoLeido ? '<span style="position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,0.25);"></span>' : '') +
+        '<div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#075e54,#10b981);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;">🌐</div>' +
+        '<div style="font-size:11.5px;font-weight:900;color:#0f172a;text-align:center;line-height:1.2;">Chat Grupal<br><span style="font-size:10px;color:#64748b;font-weight:700;">Todos</span></div>' +
+      '</button>';
+
+      usuarios.forEach(function(u) {
+        var keyLow = (u.usuario || '').toLowerCase();
+        var tienePunto = Boolean(_chatNoLeidosPorRemitente[keyLow]);
+        var col = _colorAvatarChat(u.nombre || u.usuario);
+        var ini = (typeof _inicialesChat === 'function') ? _inicialesChat(u.nombre || u.usuario) : (u.nombre || 'U').substring(0, 2).toUpperCase();
+        var safeNom = (u.nombre || u.usuario).replace(/'/g, "\\'");
+        var safeUsr = (u.usuario || '').replace(/'/g, "\\'");
+        html += '<button type="button" onclick="abrirSalaDesdeGridChatApp(\'' + safeUsr + '\', \'👤 ' + safeNom + '\')" style="position:relative;background:#ffffff;border:2px solid ' + (tienePunto ? '#ef4444' : '#e2e8f0') + ';border-radius:16px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,0.05);">' +
+          (tienePunto ? '<span style="position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,0.28);"></span>' : '') +
+          '<div style="width:48px;height:48px;border-radius:50%;background:' + col + ';color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;">' + ini + '</div>' +
+          '<div style="font-size:11.5px;font-weight:800;color:#0f172a;text-align:center;line-height:1.2;word-break:break-word;">' + (u.nombre || u.usuario) + '</div>' +
+        '</button>';
+      });
+
+      grid.innerHTML = html;
+    }
+
+    // Al abrir el chat, mostrar primero el mosaico de personas y marcar quién envió el mensaje pendiente
+    var _origAbrirChatInternoApp = abrirChatInternoApp;
+    abrirChatInternoApp = function() {
+      if (typeof _chatRoomSinLeer === 'string' && _chatRoomSinLeer) {
+        _chatNoLeidosPorRemitente[_chatRoomSinLeer.toLowerCase()] = true;
+      }
+      _origAbrirChatInternoApp();
+      mostrarGridContactosChatApp();
+      setTimeout(renderizarGridContactosChatApp, 600);
+    };
   </script>
 </body>
 </html>
