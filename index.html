@@ -1604,11 +1604,23 @@
       </div>
       <div class="field-grp">
         <label>📍 Resultado Visita</label>
-        <select id="mVisTipo" class="inp">
+        <select id="mVisTipo" class="inp" onchange="toggleCamposCompromisoVisitaApp(this.value)">
           <option value="Visita Presencial - Acuerdo / Abono">✅ Acuerdo / Abono</option>
+          <option value="Visita Presencial - Compromiso">🤝 Compromiso</option>
           <option value="Visita Presencial - Notificación Entregada">📄 Notificación Entregada</option>
           <option value="Visita Presencial - Predio Cerrado">🏠 Predio Cerrado / No Ubicado</option>
         </select>
+      </div>
+      <div id="mVisCompBox" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px;margin-bottom:10px;">
+        <div style="font-size:11.5px;font-weight:800;color:#7f1d1d;margin-bottom:6px;">🤝 Datos del Compromiso de Pago</div>
+        <div class="field-grp" style="margin-bottom:8px;">
+          <label style="color:#991b1b;">📅 Fecha Prometida de Pago</label>
+          <input type="date" id="mVisCompFecha" class="inp">
+        </div>
+        <div class="field-grp" style="margin-bottom:0;">
+          <label style="color:#991b1b;">💰 Monto Acordado ($)</label>
+          <input type="text" id="mVisCompMonto" class="inp" placeholder="Ej: 221.670">
+        </div>
       </div>
       <div class="field-grp">
         <label>📷 Tomar Foto de Evidencia</label>
@@ -1657,7 +1669,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwkuMD6qvTsuDrARksU0_NwHiJTKIfk1-JGWTttacbdU-8zWdIMYvb9vKGD18_G1wyG/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPb4UbFOv9wizCcnKNMG3n64MIzIb-XM-5UzUMj0M-MxhvrqZFT0G8pPFGH4e6WnpE/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -5196,6 +5208,21 @@
       reader.readAsDataURL(file);
     }
 
+    function toggleCamposCompromisoVisitaApp(val) {
+      var box = document.getElementById('mVisCompBox');
+      if (!box) return;
+      var esComp = (val || '').indexOf('Compromiso') !== -1;
+      box.style.display = esComp ? 'block' : 'none';
+      if (esComp) {
+        var fInp = document.getElementById('mVisCompFecha');
+        if (fInp && !fInp.value) {
+          var d = new Date();
+          d.setDate(d.getDate() + 3);
+          fInp.value = d.toISOString().split('T')[0];
+        }
+      }
+    }
+
     async function guardarVisitaCampoApp() {
       var btn = document.getElementById('btnGuardarVisita');
       btn.disabled = true;
@@ -5218,6 +5245,29 @@
           'Visita Campo: ' + clienteActual.deudor,
           '🟠 Sin internet: Visita con foto/GPS guardada en el celular y se subirá al volver la señal.'
         );
+        if ((payload.tipoGestion || '').indexOf('Compromiso') !== -1) {
+          var fCompApp = (document.getElementById('mVisCompFecha').value || '').trim();
+          var mCompApp = (document.getElementById('mVisCompMonto').value || '0').trim();
+          if (fCompApp) {
+            await ejecutarConRespaldoOffline(
+              'registrar_compromiso',
+              {
+                usuario: sesionApp.usuario,
+                empresa: clienteActual.empresa,
+                cedula: clienteActual.cedula,
+                deudor: clienteActual.deudor,
+                telefono: clienteActual.telefono || '',
+                correoCliente: clienteActual.correo || '',
+                factura: clienteActual.factura,
+                fechaPrometida: fCompApp,
+                montoAcordado: mCompApp,
+                observaciones: '[Desde Visita Campo · GPS: ' + (payload.gps || 'N/A') + '] ' + (payload.anotacion || '')
+              },
+              'Compromiso (Visita): ' + clienteActual.deudor,
+              '🟠 Sin internet: Compromiso guardado localmente.'
+            );
+          }
+        }
         mostrarToast(r.mensaje || 'Visita guardada.');
         if (r.status === 'OK' || r.status === 'OFFLINE_QUEUED') cerrarModales();
       } finally {
