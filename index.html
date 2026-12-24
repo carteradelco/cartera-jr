@@ -703,7 +703,7 @@
     <div class="hdr-actions">
       <button type="button" id="btnInstalarPwaHdr" class="icon-pill" style="display:none;background:#10b981;border-color:#a7f3d0;color:#052e2b;font-weight:900;" onclick="instalarPwaNativa()">📲 Instalar</button>
       <button type="button" id="netStatusPill" class="icon-pill" onclick="alternarModoOfflineManualApp()" title="Toca para alternar entre modo En Línea y modo Offline" style="cursor:pointer;background:rgba(16,185,129,0.28);border-color:#34d399;">🟢 Online</button>
-      <button type="button" id="btnColaSyncHdr" class="icon-pill" style="display:none;background:#f59e0b;border-color:#fde68a;color:#0f172a;font-weight:900;" onclick="procesarColaOfflineApp(true)">⏳ 0 pend.</button>
+      <button type="button" id="btnColaSyncHdr" class="icon-pill" style="display:none;background:#f59e0b;border-color:#fde68a;color:#0f172a;font-weight:900;" onclick="abrirModalColaOfflineApp()">⏳ 0 pend.</button>
       <button type="button" id="btnStreetModeHdr" class="icon-pill" onclick="alternarModoCalleSolApp()" title="Modo Alto Contraste para sol/calle">☀️</button><button type="button" id="btnSoundUiHdr" class="icon-pill" onclick="alternarSonidosUiApp()" title="Activar/Silenciar sonidos táctiles">🔊</button><button type="button" class="icon-pill" onclick="cerrarSesionApp()">🚪 Salir</button>
     </div>
   </header>
@@ -2247,6 +2247,7 @@
       sincronizandoColaAhora = true;
       var restantes = [];
       var procesados = 0;
+      var fallidosBloqueados = [];
 
       for (var i = 0; i < cola.length; i++) {
         var item = cola[i];
@@ -2254,10 +2255,19 @@
           var r = await llamarServidorAPI(item.accion, item.payload);
           if (r && (r.status === 'OK' || r.status === 'SIN_CORREO')) {
             procesados++;
+          } else if (r && (r.status === 'COMPROMISO_ACTIVO_EXISTE' || r.status === 'BLOQUEADO_3DIAS' || r.status === 'ERROR' || r.status === 'BLOQUEADO_LEY2300')) {
+            // El servidor respondió con un bloqueo o error de negocio: quitar de pendientes y notificar el motivo
+            fallidosBloqueados.push({
+              descripcion: item.descripcion || item.accion,
+              status: r.status,
+              mensaje: r.mensaje || 'No se pudo registrar por bloqueo o validación del sistema.',
+              info: r
+            });
           } else {
             restantes.push(item);
           }
         } catch (e) {
+          // Error de red real: conservar en cola para reintentar cuando vuelva el internet
           restantes.push(item);
         }
       }
@@ -2265,12 +2275,62 @@
       guardarColaOffline(restantes);
       sincronizandoColaAhora = false;
 
+      if (document.getElementById('modalColaOfflineApp') && document.getElementById('modalColaOfflineApp').classList.contains('open')) {
+        renderizarListaColaOfflineModalApp();
+      }
+
+      if (fallidosBloqueados.length > 0) {
+        var primero = fallidosBloqueados[0];
+        if (primero.status === 'COMPROMISO_ACTIVO_EXISTE' && typeof mostrarAlertaCompromisoActivoApp === 'function') {
+          mostrarAlertaCompromisoActivoApp(primero.info);
+        } else {
+          var resumenF = fallidosBloqueados.map(function(f) {
+            return '• ' + f.descripcion + ': ' + f.mensaje;
+          }).join('\n\n');
+          alert('⚠️ Se quitaron ' + fallidosBloqueados.length + ' gestión(es) pendiente(s) por bloqueo/error:\n\n' + resumenF);
+        }
+        mostrarToast('⚠️ ' + fallidosBloqueados.length + ' pendiente(s) descartado(s) por bloqueo/falla.');
+      }
+
       if (procesados > 0) {
-        mostrarToast('✅ Conexión restablecida: se sincronizaron ' + procesados + ' gestión(es) pendiente(s).');
+        mostrarToast('✅ Se sincronizaron ' + procesados + ' gestión(es) pendiente(s).');
         if (document.getElementById('viewCompromisos').classList.contains('active')) {
           cargarCompromisosApp();
         }
       }
+    }
+
+    function abrirModalColaOfflineApp() {
+      renderizarListaColaOfflineModalApp();
+      var m = document.getElementById('modalColaOfflineApp');
+      if (m) m.classList.add('open');
+    }
+
+    function renderizarListaColaOfflineModalApp() {
+      var box = document.getElementById('listaColaOfflineModalApp');
+      if (!box) return;
+      var cola = obtenerColaOffline();
+      if (cola.length === 0) {
+        box.innerHTML = '<div style="text-align:center;color:#065f46;font-weight:800;padding:16px;">✅ No hay gestiones pendientes por sincronizar.</div>';
+        return;
+      }
+      box.innerHTML = cola.map(function(it, i) {
+        return '<div style="background:#fffbeb;border:1.5px solid #fcd34d;border-left:4px solid #f59e0b;border-radius:10px;padding:10px;margin-bottom:8px;font-size:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<b style="color:#92400e;">' + (i + 1) + '. ' + (it.descripcion || it.accion) + '</b>' +
+            '<button type="button" onclick="eliminarItemColaOfflineApp(' + i + ')" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:800;cursor:pointer;">🗑️ Quitar</button>' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:#64748b;margin-top:3px;">🕒 Guardado: ' + (it.fechaLocal || '') + ' · Acción: ' + it.accion + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function eliminarItemColaOfflineApp(idx) {
+      var cola = obtenerColaOffline();
+      cola.splice(idx, 1);
+      guardarColaOffline(cola);
+      renderizarListaColaOfflineModalApp();
+      mostrarToast('🗑️ Pendiente eliminado de la cola.');
     }
 
     async function sincronizarTodoAutomatico(silencioso) {
@@ -7659,5 +7719,20 @@
       document.getElementById('modalCompActivoExisteApp').classList.add('open');
     }
   </script>
+
+  <!-- MODAL COLA OFFLINE PENDIENTE POR SINCRONIZAR -->
+  <div id="modalColaOfflineApp" class="modal-bg" style="z-index:10170;align-items:center;padding:16px;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet" style="border-radius:20px;max-width:430px;border-top:5px solid #f59e0b;">
+      <div class="modal-hdr">
+        <h3 style="color:#92400e;margin:0;">⏳ Pendientes por Sincronizar</h3>
+        <button type="button" class="close-x" onclick="cerrarModales()">✕</button>
+      </div>
+      <div id="listaColaOfflineModalApp" style="max-height:50vh;overflow-y:auto;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" onclick="procesarColaOfflineApp(true)" style="flex:1.4;padding:11px;border-radius:12px;border:none;background:linear-gradient(135deg,#0f766e,#10b981);color:#fff;font-weight:900;font-size:13px;cursor:pointer;">🔄 Sincronizar Ahora</button>
+        <button type="button" onclick="cerrarModales()" style="flex:0.8;padding:11px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;font-size:13px;cursor:pointer;">Cerrar</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
