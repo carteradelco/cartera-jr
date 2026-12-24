@@ -1671,7 +1671,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqGtbPtN3Fgh2tltyRQQt2MK70yBnwUoFToVAw9jZNBen1qPmY0novAsdDmS6dhkw2/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8l1Y_zDpyld5SBw3A5iNCZv7Yn_krNyL6MNPTp1mo3MkIj4bXBYK0KdKIRBHKAmWI/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -2280,16 +2280,10 @@
       }
 
       if (fallidosBloqueados.length > 0) {
-        var primero = fallidosBloqueados[0];
-        if (primero.status === 'COMPROMISO_ACTIVO_EXISTE' && typeof mostrarAlertaCompromisoActivoApp === 'function') {
-          mostrarAlertaCompromisoActivoApp(primero.info);
-        } else {
-          var resumenF = fallidosBloqueados.map(function(f) {
-            return '• ' + f.descripcion + ': ' + f.mensaje;
-          }).join('\n\n');
-          alert('⚠️ Se quitaron ' + fallidosBloqueados.length + ' gestión(es) pendiente(s) por bloqueo/error:\n\n' + resumenF);
-        }
-        mostrarToast('⚠️ ' + fallidosBloqueados.length + ' pendiente(s) descartado(s) por bloqueo/falla.');
+        window._colaAlertasSyncApp = (window._colaAlertasSyncApp || []).concat(fallidosBloqueados);
+        window._totalAlertasSyncLoteApp = (window._totalAlertasSyncLoteApp || 0) + fallidosBloqueados.length;
+        mostrarToast('⚠️ ' + fallidosBloqueados.length + ' pendiente(s) con alerta/bloqueo. Mostrando uno a uno...');
+        mostrarSiguienteAlertaSyncApp();
       }
 
       if (procesados > 0) {
@@ -7690,15 +7684,49 @@
       <p id="txtCompActivoExisteApp" style="margin:0 0 14px 0;font-size:13px;color:#334155;line-height:1.45;"></p>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button type="button" id="btnIrCompActivoReprogApp" style="padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;">🔄 Si desea reprogramar el activo, presionar aquí</button>
-        <button type="button" onclick="cerrarModales()" style="padding:10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;font-size:13px;cursor:pointer;">Cerrar</button>
+        <button type="button" id="btnCerrarCompActivoExisteApp" onclick="cerrarModales()" style="padding:10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;font-size:13px;cursor:pointer;">Cerrar</button>
       </div>
     </div>
   </div>
   <script>
-    function mostrarAlertaCompromisoActivoApp(info) {
+
+    window._colaAlertasSyncApp = [];
+    window._totalAlertasSyncLoteApp = 0;
+
+    function mostrarSiguienteAlertaSyncApp() {
+      var cola = window._colaAlertasSyncApp || [];
+      if (cola.length === 0) {
+        window._totalAlertasSyncLoteApp = 0;
+        return;
+      }
+      var actual = cola.shift();
+      var restantes = cola.length;
+      if (actual.status === 'COMPROMISO_ACTIVO_EXISTE' && typeof mostrarAlertaCompromisoActivoApp === 'function') {
+        mostrarAlertaCompromisoActivoApp(actual.info, restantes);
+      } else {
+        alert('⚠️ Error / Bloqueo al sincronizar (' + (restantes > 0 ? ('quedan ' + restantes + ' más') : 'último') + '):\n\n• ' + actual.descripcion + '\n' + actual.mensaje);
+        mostrarSiguienteAlertaSyncApp();
+      }
+    }
+
+    function formatearFechaAlertaCompApp(fRaw) {
+      if (!fRaw) return '';
+      var s = fRaw.toString();
+      var d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+      return s.substring(0, 10);
+    }
+
+    function mostrarAlertaCompromisoActivoApp(info, restantesCola) {
       var txtEl = document.getElementById('txtCompActivoExisteApp');
+      var badgeCola = (typeof restantesCola === 'number' && restantesCola > 0)
+        ? '<div style="margin-bottom:8px;display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:900;">⏳ ' + restantesCola + ' alerta(s) más en cola</div><br>'
+        : '';
+      var fechaFmt = formatearFechaAlertaCompApp(info.fechaPrometida);
       if (txtEl) {
-        txtEl.innerHTML = 'No se puede ingresar un nuevo compromiso porque el cliente <b>' + (info.deudor || '') + '</b> (Fact. <b>' + (info.factura || '') + '</b>) ya tiene uno activo por gestionar (Fecha: <b>' + (info.fechaPrometida || '') + '</b> · Monto: <b>$' + (info.monto || '0') + '</b>).';
+        txtEl.innerHTML = badgeCola + 'No se puede ingresar un nuevo compromiso porque el cliente <b>' + (info.deudor || '') + '</b> (Fact. <b>' + (info.factura || '') + '</b>) ya tiene uno activo por gestionar (Fecha: <b>' + fechaFmt + '</b> · Monto: <b>$' + (info.monto || '0') + '</b>).';
       }
       var btn = document.getElementById('btnIrCompActivoReprogApp');
       if (btn) {
@@ -7714,6 +7742,16 @@
               renderizarCompromisosApp();
             }
           }, 700);
+        };
+      }
+      var btnCerrar = document.getElementById('btnCerrarCompActivoExisteApp');
+      if (btnCerrar) {
+        btnCerrar.textContent = (typeof restantesCola === 'number' && restantesCola > 0)
+          ? 'Siguiente alerta (' + restantesCola + ' restante' + (restantesCola === 1 ? '' : 's') + ') →'
+          : 'Cerrar';
+        btnCerrar.onclick = function() {
+          document.getElementById('modalCompActivoExisteApp').classList.remove('open');
+          setTimeout(function() { mostrarSiguienteAlertaSyncApp(); }, 180);
         };
       }
       document.getElementById('modalCompActivoExisteApp').classList.add('open');
