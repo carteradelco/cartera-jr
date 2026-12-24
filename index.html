@@ -1671,7 +1671,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4A5GRjp1S1U4hpeFhJwTmYWLi9yOKTf0pJNYsw2DCzYT-K4lHHYqovYUWn-p9bjKz/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqGtbPtN3Fgh2tltyRQQt2MK70yBnwUoFToVAw9jZNBen1qPmY0novAsdDmS6dhkw2/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -5063,6 +5063,11 @@
           'Compromiso: ' + clienteActual.deudor + ' ($' + monto + ')',
           '🟠 Sin internet: Compromiso guardado localmente y se registrará en Google Sheets al volver la conexión.'
         );
+        if (r && r.status === 'COMPROMISO_ACTIVO_EXISTE') {
+          cerrarModales();
+          mostrarAlertaCompromisoActivoApp(r);
+          return;
+        }
         mostrarToast(r.mensaje || 'Compromiso guardado.');
         if (r.status === 'OK' || r.status === 'OFFLINE_QUEUED') {
           if (clienteActual.timelineCliente) {
@@ -7615,6 +7620,44 @@
       mostrarGridContactosChatApp();
       setTimeout(renderizarGridContactosChatApp, 600);
     };
+  </script>
+
+  <!-- MODAL ALERTA: YA EXISTE COMPROMISO ACTIVO POR GESTIONAR -->
+  <div id="modalCompActivoExisteApp" class="modal-bg" style="z-index:10160;align-items:center;padding:16px;" onclick="if(event.target===this) cerrarModales()">
+    <div class="modal-sheet" style="border-radius:20px;max-width:410px;border-top:5px solid #dc2626;text-align:center;">
+      <div style="font-size:38px;margin-bottom:6px;">⛔</div>
+      <h3 style="margin:0 0 8px 0;font-size:16.5px;color:#991b1b;">Compromiso Activo Existente</h3>
+      <p id="txtCompActivoExisteApp" style="margin:0 0 14px 0;font-size:13px;color:#334155;line-height:1.45;"></p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btnIrCompActivoReprogApp" style="padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#d97706,#b45309);color:#fff;font-weight:900;font-size:13.5px;cursor:pointer;">🔄 Si desea reprogramar el activo, presionar aquí</button>
+        <button type="button" onclick="cerrarModales()" style="padding:10px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f1f5f9;color:#334155;font-weight:800;font-size:13px;cursor:pointer;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function mostrarAlertaCompromisoActivoApp(info) {
+      var txtEl = document.getElementById('txtCompActivoExisteApp');
+      if (txtEl) {
+        txtEl.innerHTML = 'No se puede ingresar un nuevo compromiso porque el cliente <b>' + (info.deudor || '') + '</b> (Fact. <b>' + (info.factura || '') + '</b>) ya tiene uno activo por gestionar (Fecha: <b>' + (info.fechaPrometida || '') + '</b> · Monto: <b>$' + (info.monto || '0') + '</b>).';
+      }
+      var btn = document.getElementById('btnIrCompActivoReprogApp');
+      if (btn) {
+        btn.onclick = function() {
+          cerrarModales();
+          cambiarVistaApp('compromisos');
+          var fBusq = document.getElementById('filtroCompBusq');
+          if (fBusq) fBusq.value = (info.factura || info.deudor || '');
+          setTimeout(function() {
+            if (info.idCompromiso && typeof reprogramarCompApp === 'function') {
+              reprogramarCompApp(info.idCompromiso);
+            } else if (typeof renderizarCompromisosApp === 'function') {
+              renderizarCompromisosApp();
+            }
+          }, 700);
+        };
+      }
+      document.getElementById('modalCompActivoExisteApp').classList.add('open');
+    }
   </script>
 </body>
 </html>
