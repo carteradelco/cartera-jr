@@ -6966,42 +6966,7 @@
               '</tr>' +
             '</tfoot>' +
           '</table>' +
-        '</div>' +
-        (function() {
-          var _hoy = new Date();
-          var _ultDia = new Date(_hoy.getFullYear(), _hoy.getMonth() + 1, 0).getDate();
-          var _metaMesObj = Math.round(sumDeb * 0.10);
-          var _meta15Obj = Math.round(_metaMesObj * 0.5);
-          var _cumpl15 = sumReal >= _meta15Obj;
-          var _falta15 = Math.max(0, _meta15Obj - sumReal);
-          var _faltaMes = Math.max(0, _metaMesObj - sumReal);
-          try {
-            var _rawMC = localStorage.getItem('jr_pwa_metas_cache');
-            if (_rawMC) {
-              var _mc = JSON.parse(_rawMC);
-              var _itemsMC = (_mc && Array.isArray(_mc.items)) ? _mc.items : [];
-              var _sNorm = (sucActual || '').toString().trim().toLowerCase();
-              var _matchMC = _sNorm && _sNorm !== 'todas'
-                ? _itemsMC.filter(function(m) { return (m.sucursal || '').toString().trim().toLowerCase() === _sNorm; })
-                : _itemsMC;
-              if (_matchMC.length === 1) {
-                var _m0 = _matchMC[0];
-                _faltaMes = Math.max(0, Number(_m0.faltante) || 0);
-                _falta15 = Math.max(0, Number(_m0.faltante15) || 0);
-                _cumpl15 = Boolean(_m0.cumplida15Dias);
-              } else if (_matchMC.length > 1) {
-                _faltaMes = Math.max(0, Number(_mc.totalFaltante) || 0);
-                _falta15 = Math.max(0, Number(_mc.totalFaltante15) || 0);
-                _cumpl15 = (_mc.estadoGlobal15 === 'META CUMPLIDA');
-              }
-            }
-          } catch (_eMC) {}
-          return '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;font-size:11.5px;color:#0f172a;line-height:1.5;">' +
-            '<div style="font-weight:900;color:#0369a1;margin-bottom:4px;">📌 Nota de Cumplimiento de Metas</div>' +
-            '<div>• <b>Meta del 15:</b> ' + (_cumpl15 ? '<span style="color:#166534;font-weight:900;">SÍ cumplió ✅</span>' : '<span style="color:#b91c1c;font-weight:900;">NO cumplió ❌</span> · Le falta: <b>$' + fmtPesosMetaApp(_falta15) + '</b>') + '</div>' +
-            '<div>• <b>Meta fin de mes (día ' + _ultDia + '):</b> ' + (_faltaMes <= 0 ? '<span style="color:#166534;font-weight:900;">Cumplida ✅</span>' : 'Le hace falta: <b style="color:#b91c1c;">$' + fmtPesosMetaApp(_faltaMes) + '</b>') + '</div>' +
-          '</div>';
-        })();
+        '</div>' 
     }
     async function abrirDetalleMetasPorZonaApp() {
       var m = document.getElementById('modalDetalleMetasZonaApp');
