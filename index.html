@@ -1693,7 +1693,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzr0JsHfl0vZI_ui7bJhB8qLBJlp7XzvF20Ii4zwLVh_vVaiUVTG1o-BO-YKdpsnn0t/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_IVbXch4mT4lgrhdYymNI1vVPDkMc5lPGa2huDUhlWKm9HtN3JDKCVDZNM3bJRP11/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -6967,10 +6967,11 @@
         (function() {
           var _hoy = new Date();
           var _ultDia = new Date(_hoy.getFullYear(), _hoy.getMonth() + 1, 0).getDate();
-          var _meta15Obj = Math.round(sumDeb * 0.5);
+          var _metaMesObj = Math.round(sumDeb * 0.10);
+          var _meta15Obj = Math.round(_metaMesObj * 0.5);
           var _cumpl15 = sumReal >= _meta15Obj;
           var _falta15 = Math.max(0, _meta15Obj - sumReal);
-          var _faltaMes = Math.max(0, sumDeb - sumReal);
+          var _faltaMes = Math.max(0, _metaMesObj - sumReal);
           return '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;font-size:11.5px;color:#0f172a;line-height:1.5;">' +
             '<div style="font-weight:900;color:#0369a1;margin-bottom:4px;">📌 Nota de Cumplimiento de Metas</div>' +
             '<div>• <b>Meta del 15:</b> ' + (_cumpl15 ? '<span style="color:#166534;font-weight:900;">SÍ cumplió ✅</span>' : '<span style="color:#b91c1c;font-weight:900;">NO cumplió ❌</span> · Le falta: <b>$' + fmtPesosMetaApp(_falta15) + '</b>') + '</div>' +
