@@ -974,6 +974,28 @@
           <summary style="font-size:12px;font-weight:900;color:#065f46;cursor:pointer;">📊 Tablero Ejecutivo de Productividad por Cobrador y Unidad</summary>
           <div id="tableroProductividadBox" style="margin-top:8px;"></div>
         </details>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+          <button type="button" id="btnCompFltTodos" onclick="setFiltroRapidoCompApp('TODOS')" style="padding:6px 10px;border-radius:999px;border:1.5px solid #0f766e;background:#0f766e;color:#fff;font-size:11px;font-weight:800;cursor:pointer;">📋 Todos</button>
+          <button type="button" id="btnCompFltHoy" onclick="setFiltroRapidoCompApp('HOY')" style="padding:6px 10px;border-radius:999px;border:1.5px solid #d97706;background:#fffbeb;color:#92400e;font-size:11px;font-weight:800;cursor:pointer;">⏰ Por gestionar hoy</button>
+          <button type="button" id="btnCompFltVencidos" onclick="setFiltroRapidoCompApp('VENCIDOS')" style="padding:6px 10px;border-radius:999px;border:1.5px solid #dc2626;background:#fef2f2;color:#991b1b;font-size:11px;font-weight:800;cursor:pointer;">🚨 Vencidos</button>
+          <button type="button" id="btnCompFltPorVencer" onclick="setFiltroRapidoCompApp('POR_VENCER')" style="padding:6px 10px;border-radius:999px;border:1.5px solid #0284c7;background:#f0f9ff;color:#0369a1;font-size:11px;font-weight:800;cursor:pointer;">📅 Por vencer</button>
+          <button type="button" id="btnCompFltFecha" onclick="toggleRangoFechaCompApp()" style="padding:6px 10px;border-radius:999px;border:1.5px solid #475569;background:#f1f5f9;color:#1e293b;font-size:11px;font-weight:800;cursor:pointer;">🗓️ Filtrar por fecha ▾</button>
+        </div>
+        <div id="boxRangoFechaCompApp" style="display:none;margin-top:8px;padding:8px 10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:10px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label style="font-size:10.5px;font-weight:800;color:#334155;">Desde:</label>
+              <input type="date" id="filtroCompDesde" class="inp" style="padding:7px;font-size:12px;" onchange="renderizarCompromisosApp()">
+            </div>
+            <div>
+              <label style="font-size:10.5px;font-weight:800;color:#334155;">Hasta:</label>
+              <input type="date" id="filtroCompHasta" class="inp" style="padding:7px;font-size:12px;" onchange="renderizarCompromisosApp()">
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+            <button type="button" onclick="limpiarRangoFechaCompApp()" style="padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:11px;font-weight:800;cursor:pointer;">🧹 Limpiar fechas</button>
+          </div>
+        </div>
       </div>
       <div id="listaCompromisosBox"></div>
     </section>
@@ -1671,7 +1693,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw8l1Y_zDpyld5SBw3A5iNCZv7Yn_krNyL6MNPTp1mo3MkIj4bXBYK0KdKIRBHKAmWI/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzr0JsHfl0vZI_ui7bJhB8qLBJlp7XzvF20Ii4zwLVh_vVaiUVTG1o-BO-YKdpsnn0t/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -5744,11 +5766,56 @@
       buscarClienteApp();
     }
 
+    window._filtroRapidoCompApp = 'TODOS';
+    function setFiltroRapidoCompApp(tipo) {
+      window._filtroRapidoCompApp = tipo || 'TODOS';
+      var mapEstilos = {
+        TODOS: ['btnCompFltTodos', '#0f766e', '#ffffff', '#0f766e'],
+        HOY: ['btnCompFltHoy', '#d97706', '#92400e', '#fffbeb'],
+        VENCIDOS: ['btnCompFltVencidos', '#dc2626', '#991b1b', '#fef2f2'],
+        POR_VENCER: ['btnCompFltPorVencer', '#0284c7', '#0369a1', '#f0f9ff']
+      };
+      Object.keys(mapEstilos).forEach(function(k) {
+        var cfg = mapEstilos[k];
+        var el = document.getElementById(cfg[0]);
+        if (!el) return;
+        if (k === window._filtroRapidoCompApp) {
+          el.style.background = cfg[1];
+          el.style.color = '#ffffff';
+        } else {
+          el.style.background = cfg[3];
+          el.style.color = cfg[2];
+        }
+      });
+      renderizarCompromisosApp();
+    }
+    function toggleRangoFechaCompApp() {
+      var box = document.getElementById('boxRangoFechaCompApp');
+      if (!box) return;
+      box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+    function limpiarRangoFechaCompApp() {
+      var d1 = document.getElementById('filtroCompDesde');
+      var d2 = document.getElementById('filtroCompHasta');
+      if (d1) d1.value = '';
+      if (d2) d2.value = '';
+      renderizarCompromisosApp();
+    }
+
     function renderizarCompromisosApp() {
       var box = document.getElementById('listaCompromisosBox');
       var q = (document.getElementById('filtroCompBusq').value || '').toLowerCase().trim();
       var hoyIso = new Date().toISOString().split('T')[0];
+      var fRap = window._filtroRapidoCompApp || 'TODOS';
+      var fDesde = (document.getElementById('filtroCompDesde') || {}).value || '';
+      var fHasta = (document.getElementById('filtroCompHasta') || {}).value || '';
       var filtrados = listaCompromisosApp.filter(function(c) {
+        var fc = (c.fechaPrometida || '').toString().substring(0, 10);
+        if (fRap === 'HOY' && fc !== hoyIso) return false;
+        if (fRap === 'VENCIDOS' && !(fc && fc < hoyIso)) return false;
+        if (fRap === 'POR_VENCER' && !(fc && fc > hoyIso)) return false;
+        if (fDesde && fc && fc < fDesde) return false;
+        if (fHasta && fc && fc > fHasta) return false;
         if (!q) return true;
         return (c.deudor + ' ' + c.cedula + ' ' + c.factura).toLowerCase().indexOf(q) !== -1;
       }).slice().sort(function(a, b) {
@@ -6896,7 +6963,20 @@
               '</tr>' +
             '</tfoot>' +
           '</table>' +
-        '</div>';
+        '</div>' +
+        (function() {
+          var _hoy = new Date();
+          var _ultDia = new Date(_hoy.getFullYear(), _hoy.getMonth() + 1, 0).getDate();
+          var _meta15Obj = Math.round(sumDeb * 0.5);
+          var _cumpl15 = sumReal >= _meta15Obj;
+          var _falta15 = Math.max(0, _meta15Obj - sumReal);
+          var _faltaMes = Math.max(0, sumDeb - sumReal);
+          return '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;font-size:11.5px;color:#0f172a;line-height:1.5;">' +
+            '<div style="font-weight:900;color:#0369a1;margin-bottom:4px;">📌 Nota de Cumplimiento de Metas</div>' +
+            '<div>• <b>Meta del 15:</b> ' + (_cumpl15 ? '<span style="color:#166534;font-weight:900;">SÍ cumplió ✅</span>' : '<span style="color:#b91c1c;font-weight:900;">NO cumplió ❌</span> · Le falta: <b>$' + fmtPesosMetaApp(_falta15) + '</b>') + '</div>' +
+            '<div>• <b>Meta fin de mes (día ' + _ultDia + '):</b> ' + (_faltaMes <= 0 ? '<span style="color:#166534;font-weight:900;">Cumplida ✅</span>' : 'Le hace falta: <b style="color:#b91c1c;">$' + fmtPesosMetaApp(_faltaMes) + '</b>') + '</div>' +
+          '</div>';
+        })();
     }
     async function abrirDetalleMetasPorZonaApp() {
       var m = document.getElementById('modalDetalleMetasZonaApp');
