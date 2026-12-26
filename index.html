@@ -1696,7 +1696,7 @@
     // =========================================================================
     // PEGA AQUÍ LA URL /exec DE TU IMPLEMENTACIÓN DE GOOGLE APPS SCRIPT
     // =========================================================================
-    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_IVbXch4mT4lgrhdYymNI1vVPDkMc5lPGa2huDUhlWKm9HtN3JDKCVDZNM3bJRP11/exec";
+    var API_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbydhTgt7RYq4-pehZcGYXLGup1I8aSpTtGuwmmPWOeWq0KufK5AkJhJpMwZT_cOoi8K/exec";
 
     var sesionApp = null;
     var clienteActual = null;
@@ -6975,6 +6975,27 @@
           var _cumpl15 = sumReal >= _meta15Obj;
           var _falta15 = Math.max(0, _meta15Obj - sumReal);
           var _faltaMes = Math.max(0, _metaMesObj - sumReal);
+          try {
+            var _rawMC = localStorage.getItem('jr_pwa_metas_cache');
+            if (_rawMC) {
+              var _mc = JSON.parse(_rawMC);
+              var _itemsMC = (_mc && Array.isArray(_mc.items)) ? _mc.items : [];
+              var _sNorm = (sucActual || '').toString().trim().toLowerCase();
+              var _matchMC = _sNorm && _sNorm !== 'todas'
+                ? _itemsMC.filter(function(m) { return (m.sucursal || '').toString().trim().toLowerCase() === _sNorm; })
+                : _itemsMC;
+              if (_matchMC.length === 1) {
+                var _m0 = _matchMC[0];
+                _faltaMes = Math.max(0, Number(_m0.faltante) || 0);
+                _falta15 = Math.max(0, Number(_m0.faltante15) || 0);
+                _cumpl15 = Boolean(_m0.cumplida15Dias);
+              } else if (_matchMC.length > 1) {
+                _faltaMes = Math.max(0, Number(_mc.totalFaltante) || 0);
+                _falta15 = Math.max(0, Number(_mc.totalFaltante15) || 0);
+                _cumpl15 = (_mc.estadoGlobal15 === 'META CUMPLIDA');
+              }
+            }
+          } catch (_eMC) {}
           return '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-left:5px solid #0284c7;font-size:11.5px;color:#0f172a;line-height:1.5;">' +
             '<div style="font-weight:900;color:#0369a1;margin-bottom:4px;">📌 Nota de Cumplimiento de Metas</div>' +
             '<div>• <b>Meta del 15:</b> ' + (_cumpl15 ? '<span style="color:#166534;font-weight:900;">SÍ cumplió ✅</span>' : '<span style="color:#b91c1c;font-weight:900;">NO cumplió ❌</span> · Le falta: <b>$' + fmtPesosMetaApp(_falta15) + '</b>') + '</div>' +
@@ -7885,17 +7906,33 @@
     </div>
   </div>
   <script>
-    var APP_VERSION_ACTUAL = 'v79';
-    function abrirModalNovedadesActualizacionApp() {
+    // Cambia este ID únicamente cuando se agregue una NUEVA funcionalidad de la aplicación.
+    // Las correcciones o ajustes de configuración NO deben cambiar este ID ni volver a mostrar el aviso.
+    var APP_NOVEDAD_FUNCIONAL_ID = 'func_v79_filtros_comp_y_nota_metas';
+    function abrirModalNovedadesActualizacionApp(forzar) {
       var m = document.getElementById('modalNovedadesActualizacionApp');
-      if (m) m.classList.add('open');
+      if (!m) return;
+      if (forzar) {
+        m.classList.add('open');
+        return;
+      }
+      var yaVisto = false;
+      try {
+        yaVisto = localStorage.getItem('jr_pwa_novedad_func_visto_' + APP_NOVEDAD_FUNCIONAL_ID) === '1';
+      } catch (e) {}
+      if (!yaVisto) {
+        m.classList.add('open');
+      }
     }
     function cerrarModalNovedadesActualizacionApp() {
       var m = document.getElementById('modalNovedadesActualizacionApp');
       if (m) m.classList.remove('open');
+      try {
+        localStorage.setItem('jr_pwa_novedad_func_visto_' + APP_NOVEDAD_FUNCIONAL_ID, '1');
+      } catch (e) {}
     }
     window.addEventListener('DOMContentLoaded', function() {
-      setTimeout(function() { abrirModalNovedadesActualizacionApp(); }, 600);
+      setTimeout(function() { abrirModalNovedadesActualizacionApp(false); }, 600);
     });
   </script>
 </body>
